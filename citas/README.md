@@ -22,8 +22,8 @@ Cada página tiene al inicio de su `<script>` una sola constante:
 const SUPABASE_ANON_KEY = 'REEMPLAZAR_ANON_KEY';
 ```
 
-Reemplaza `REEMPLAZAR_ANON_KEY` por la llave **anon** del proyecto Supabase
-(Dashboard > Settings > API > anon public). Es el único lugar por página
+Reemplaza `REEMPLAZAR_ANON_KEY` por la llave **Publishable** del proyecto Supabase
+(Dashboard > Settings > API Keys > Publishable key, empieza con sb_publishable_). Es el único lugar por página
 donde va la llave. Mientras siga el placeholder, la página muestra un aviso
 de "Configuración pendiente" y las consultas fallan con un mensaje amable.
 
