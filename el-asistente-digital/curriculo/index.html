@@ -113,7 +113,16 @@
   .habilidad-row{display:flex;gap:9px;align-items:center;margin:10px 0}
   .habilidad-row input{flex:1;min-width:0}
   .habilidad-row .quitar-habilidad{flex:0 0 auto;background:#fff;border:1.5px solid var(--borde);color:var(--error);border-radius:999px;padding:9px 13px;font-size:.88rem;font-weight:700;cursor:pointer}
-  @media (max-width:520px){ .fila{flex-direction:column;gap:0} header h1{font-size:1.45rem} .sec-toggle{gap:10px;padding:15px 14px} .sec-title{font-size:1.08rem} .importancia{font-size:.68rem;padding:3px 8px} }
+  /* Selector de modo */
+  .card.modo{border:2px solid var(--aqua);background:linear-gradient(180deg,#fff,#f2fbfc)}
+  .modo-opciones{display:flex;gap:10px;margin-top:10px}
+  .modo-opciones label{flex:1;margin:0;border:2px solid var(--borde);border-radius:13px;padding:14px 12px;cursor:pointer;background:#fbfdfe;text-align:center}
+  .modo-opciones input{accent-color:var(--azul-medio);width:19px;height:19px;vertical-align:-3px;margin-right:7px}
+  .modo-opciones .modo-nombre{font-weight:800;color:var(--azul-oscuro);font-size:1.05rem}
+  .modo-opciones .modo-desc{display:block;font-weight:400;font-size:.88rem;color:var(--suave);margin-top:5px;line-height:1.35}
+  .modo-opciones label:has(input:checked){border-color:var(--azul-medio);background:#e8f5f9;box-shadow:0 0 0 3px rgba(63,188,210,.25)}
+  .card.sec.oculta-modo{display:none}
+  @media (max-width:520px){ .fila{flex-direction:column;gap:0} header h1{font-size:1.45rem} .sec-toggle{gap:10px;padding:15px 14px} .sec-title{font-size:1.08rem} .importancia{font-size:.68rem;padding:3px 8px} .modo-opciones{flex-direction:column} }
 </style>
 </head>
 <body>
@@ -138,6 +147,15 @@
   </section>
 
   <form id="formulario" novalidate>
+    <section class="card modo" aria-label="Elige cómo quieres llenar el formulario">
+      <div class="sec-head" style="margin-bottom:4px"><h2>¿Cómo quieres llenarlo?</h2></div>
+      <p class="hint" style="margin-top:0">El <b>modo sencillo</b> es corto: solo te pedimos lo básico. El <b>modo profesional</b> es completo: incluye estudios, cursos, idiomas y referencias, para un currículo más fuerte. Puedes cambiar de modo cuando quieras, no se borra nada de lo que escribas.</p>
+      <div class="modo-opciones">
+        <label><input type="radio" name="modo" value="sencillo" checked><span class="modo-nombre">Modo sencillo</span><span class="modo-desc">Corto y rápido. Solo lo básico.</span></label>
+        <label><input type="radio" name="modo" value="profesional"><span class="modo-nombre">Modo profesional</span><span class="modo-desc">Completo. Currículo más fuerte.</span></label>
+      </div>
+    </section>
+
     <section class="card sec abierta" data-sec="personales"><button type="button" class="sec-toggle" aria-expanded="true"><span class="sec-num">1</span><span class="sec-heading"><span class="sec-title">Datos personales</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <label for="nombre">Nombre completo <span class="req">*</span></label>
       <input type="text" id="nombre" autocomplete="name" placeholder="Tu nombre y apellidos">
@@ -299,6 +317,23 @@ let fotos = { frente:{}, detras:{}, curriculo:{}, licencia:{} };
 let certificaciones = [];
 const CERT_MAX_ARCHIVOS = 10;
 const CERT_MAX_BYTES = 10 * 1024 * 1024;
+// Modo del formulario: 'sencillo' (corto) o 'profesional' (completo).
+let modo = 'sencillo';
+const SECCIONES_SENCILLO = ['personales', 'puesto', 'experiencia', 'habilidades', 'certificaciones'];
+function aplicarModo(nuevo){
+  modo = (nuevo === 'profesional') ? 'profesional' : 'sencillo';
+  document.querySelectorAll('input[name="modo"]').forEach(r => { r.checked = (r.value === modo); });
+  let n = 0;
+  document.querySelectorAll('.card.sec').forEach(sec => {
+    const visible = modo === 'profesional' || SECCIONES_SENCILLO.includes(sec.dataset.sec);
+    sec.classList.toggle('oculta-modo', !visible);
+    if (visible){
+      n++;
+      const num = sec.querySelector('.sec-num');
+      if (num) num.textContent = n;
+    }
+  });
+}
 
 function headersSB(extra){
   return Object.assign({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, extra || {});
@@ -454,6 +489,9 @@ function faltantesObligatorios(d){
   if (soloDigitos(d.telefono).length < 10) agregar('personales', 'Datos personales: tu número de teléfono completo (10 dígitos)', '#telefono');
   if (!d.direccion) agregar('personales', 'Datos personales: tu dirección', '#direccion');
 
+  // Estudios y referencias solo son obligatorios en modo profesional:
+  // en modo sencillo esas secciones están ocultas y no bloquean el envío.
+  if (modo === 'profesional'){
   if (!d.estudiando) agregar('estudios', 'Estudios: responder si estás estudiando actualmente', 'input[name="estudiando"]');
   else if (d.estudiando === 'Sí' && !d.carrera) agregar('estudios', 'Estudios: la carrera que estás estudiando', '#carrera');
   if (!d.bachillerato) agregar('estudios', 'Estudios: responder si terminaste el bachillerato', 'input[name="bachillerato"]');
@@ -467,10 +505,11 @@ function faltantesObligatorios(d){
     if (!d.tituloNombre) agregar('estudios', 'Estudios: el nombre del técnico o carrera', '#titulo-nombre');
     if (!/^\d{4}$/.test(d.tituloAno)) agregar('estudios', 'Estudios: el año en que terminaste el técnico o título (ej: 2023)', '#titulo-ano');
   }
+  }
 
   if (!habilidadesCompletas(d)) agregar('habilidades', 'Habilidades: escribe al menos 2 habilidades', '.habilidad');
 
-  d.referencias.forEach((r, i) => {
+  if (modo === 'profesional') d.referencias.forEach((r, i) => {
     if (!r.nombre) agregar('referencias', 'Referencias personales: nombre y apellidos de la referencia ' + (i + 1), '.ref:nth-of-type(' + (i + 1) + ') .r-nombre');
     if (!r.telefono) agregar('referencias', 'Referencias personales: teléfono de la referencia ' + (i + 1), '.ref:nth-of-type(' + (i + 1) + ') .r-telefono');
   });
@@ -506,6 +545,7 @@ function recoger(){
     telefono: b.querySelector('.r-telefono').value.trim()
   }));
   return {
+    modo,
     nombre: $('nombre').value.trim(),
     correo: $('correo').value.trim(),
     telefono: $('telefono').value.trim(),
@@ -533,6 +573,7 @@ function recoger(){
 }
 function rellenar(d){
   d = d || {};
+  if (d.modo === 'sencillo' || d.modo === 'profesional') aplicarModo(d.modo);
   $('nombre').value = d.nombre || '';
   $('correo').value = d.correo || '';
   $('telefono').value = d.telefono || '';
@@ -929,6 +970,11 @@ $('toggle-fotos').addEventListener('click', () => {
   const ab = $('cond-fotos').classList.toggle('abierto');
   $('toggle-fotos').setAttribute('aria-expanded', ab ? 'true' : 'false');
 });
+document.querySelectorAll('input[name="modo"]').forEach(r => {
+  r.addEventListener('change', () => {
+    if (r.checked){ aplicarModo(r.value); actualizarResumenes(); guardarLocal(); }
+  });
+});
 // Si la persona cambia el interruptor a «No», se limpia el campo dependiente.
 document.addEventListener('change', (e) => {
   const t = e.target;
@@ -983,6 +1029,10 @@ document.addEventListener('input', actualizarResumenes);
 
 // ---------- Inicio ----------
 if (!restaurarLocal()) rellenar({});
+// ?modo=profesional / ?modo=sencillo preselecciona el modo (gana sobre el guardado).
+const modoUrl = new URLSearchParams(location.search).get('modo');
+if (modoUrl === 'sencillo' || modoUrl === 'profesional') aplicarModo(modoUrl);
+else aplicarModo(modo);
 if (recordId) $('btn-enviar').textContent = 'Actualizar mis datos';
 </script>
 </body>
