@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu cuenta de courier — El Asistente Digital</title>
+<meta name="description" content="Completa tus datos y El Asistente Digital te crea tu cuenta de courier.">
+<style>
+  :root{
+    --azul-oscuro:#155A83; --azul-medio:#2B7FAB; --cian:#3FBCD2;
+    --aqua:#96D4DD; --fondo:#EBF7F8; --naranja:#FFA63D;
+    --texto:#17384a; --suave:#4c6b7a; --borde:#cfe6ec; --error:#c0392b; --ok:#1e7d4f;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.45}
+  header{background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 60%,var(--cian));color:#fff;padding:28px 18px 34px;text-align:center}
+  header .logo{background:#fff;border-radius:18px;padding:10px 16px;display:inline-block;box-shadow:0 6px 20px rgba(21,90,131,.35)}
+  header .logo img{max-width:190px;width:52vw;height:auto;display:block}
+  header h1{margin:18px 0 6px;font-size:1.65rem;line-height:1.2}
+  header p{margin:0 auto;max-width:520px;color:#eaf7fa;font-size:1.02rem}
+  main{max-width:720px;margin:-18px auto 0;padding:0 14px 40px}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:20px 18px;margin:16px 0;box-shadow:0 3px 14px rgba(21,90,131,.08)}
+  .card.recuperar{border:2px solid var(--aqua);background:linear-gradient(180deg,#fff,#f2fbfc)}
+  .sec-head{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+  .sec-num{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--naranja);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+  .sec-head h2{margin:0;font-size:1.22rem;color:var(--azul-oscuro)}
+  .sec-head .opcional{margin-left:auto;font-size:.82rem;color:var(--suave);background:var(--fondo);border:1px solid var(--borde);padding:3px 10px;border-radius:999px}
+  label{display:block;font-weight:600;margin:14px 0 6px;font-size:.98rem}
+  label .req{color:var(--naranja);font-weight:800}
+  .hint{font-size:.88rem;color:var(--suave);margin:2px 0 8px;font-weight:400}
+  input[type=text],input[type=email],input[type=tel],select,textarea{
+    width:100%;padding:13px 14px;font-size:1rem;border:1.5px solid var(--borde);border-radius:11px;background:#fbfdfe;color:var(--texto);outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--cian);box-shadow:0 0 0 3px rgba(63,188,210,.25);background:#fff}
+  textarea{min-height:96px;resize:vertical}
+  .fila{display:flex;gap:10px}
+  .fila>*{flex:1;min-width:0}
+  .radios{display:flex;gap:10px;margin-top:6px}
+  .radios label{flex:1;margin:0;font-weight:600;border:1.5px solid var(--borde);border-radius:11px;padding:12px;text-align:center;cursor:pointer;background:#fbfdfe}
+  .radios input{accent-color:var(--azul-medio);width:18px;height:18px;vertical-align:-3px;margin-right:7px}
+  .radios label:has(input:checked){border-color:var(--azul-medio);background:#e8f5f9;color:var(--azul-oscuro)}
+  .bloque{border:1.5px dashed var(--aqua);border-radius:13px;padding:6px 14px 16px;margin:14px 0;background:#fcfeff;position:relative}
+  .bloque .quitar{position:absolute;top:10px;right:10px;background:#fff;border:1.5px solid var(--borde);color:var(--error);border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:700;cursor:pointer}
+  .agregar{width:100%;margin-top:6px;padding:13px;border:2px dashed var(--cian);background:#f0fafc;color:var(--azul-oscuro);border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer}
+  .agregar:active{background:#dff3f7}
+  .foto{border:1.5px solid var(--borde);border-radius:13px;padding:14px;margin:12px 0;background:#fbfdfe}
+  .foto img{max-width:100%;max-height:220px;border-radius:10px;display:none;margin-top:10px;border:1px solid var(--borde)}
+  .foto .estado-foto{font-size:.88rem;color:var(--ok);font-weight:600;margin-top:8px;display:none}
+  input[type=file]{width:100%;font-size:.95rem;padding:10px 0 2px}
+  .nota{background:#fff7ec;border:1.5px solid var(--naranja);border-radius:11px;padding:11px 14px;font-size:.95rem;margin-top:14px}
+  .guardado{text-align:center;font-size:.86rem;color:var(--suave);margin:4px 0 0;min-height:1.2em}
+  .guardado b{color:var(--azul-medio)}
+  button.principal{width:100%;padding:17px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--azul-medio),var(--azul-oscuro));color:#fff;font-size:1.12rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(21,90,131,.3)}
+  button.principal:disabled{opacity:.6;cursor:wait}
+  button.secundario{padding:13px 18px;border:0;border-radius:11px;background:var(--naranja);color:#fff;font-size:1rem;font-weight:800;cursor:pointer;white-space:nowrap}
+  .aviso{border-radius:12px;padding:14px 16px;margin:16px 0;font-size:1rem;display:none}
+  .aviso.error{display:block;background:#fdecea;border:1.5px solid #f0b8b2;color:#7c241a}
+  .aviso.ok{display:block;background:#e8f7ee;border:1.5px solid #a9dcc0;color:#14532d}
+  footer{text-align:center;padding:6px 18px 42px;color:var(--suave);font-size:.95rem}
+  footer a{color:var(--azul-oscuro);font-weight:800;text-decoration:none}
+
+  /* Secciones desplegables */
+  .card.sec{padding:0;overflow:hidden}
+  .sec-toggle{width:100%;display:flex;align-items:center;gap:12px;padding:17px 18px;background:#fff;border:0;cursor:pointer;text-align:left;font:inherit;color:var(--texto);min-height:64px}
+  .sec-toggle:active{background:#f2fbfc}
+  .sec-title{font-size:1.18rem;font-weight:800;color:var(--azul-oscuro);line-height:1.2}
+  .sec-check{margin-left:auto;flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;font-weight:800;display:none;align-items:center;justify-content:center;font-size:.95rem}
+  .card.sec.completa .sec-check{display:flex}
+  .card.sec.completa .sec-num{background:var(--ok)}
+  .sec-chevron{flex:0 0 auto;color:var(--azul-medio);font-size:1.35rem;font-weight:800;transition:transform .3s ease;line-height:1}
+  .card.sec.abierta .sec-chevron{transform:rotate(180deg)}
+  .sec-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+  .card.sec.abierta .sec-body{grid-template-rows:1fr}
+  .sec-inner{overflow:hidden;padding:0 18px;visibility:hidden;transition:visibility 0s linear .35s}
+  .card.sec.abierta .sec-inner{padding-bottom:20px;visibility:visible;transition-delay:0s}
+  .sec-heading{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;flex:1}
+  .sec-toggle .sec-check{margin-left:0}
+  .importancia{font-size:.72rem;line-height:1.15;padding:4px 9px;border-radius:999px;font-weight:800;letter-spacing:.035em;text-transform:uppercase;white-space:nowrap;border:1.5px solid}
+  .importancia.obligatorio{background:var(--naranja);border-color:#e58a1f;color:var(--texto)}
+  .importancia.valioso{background:#dff3f7;border-color:var(--cian);color:var(--azul-oscuro)}
+  .importancia.opcional{background:var(--fondo);border-color:var(--borde);color:var(--suave)}
+  #aviso-envio{white-space:pre-line}
+  #aviso-envio.error{position:sticky;bottom:12px;z-index:20;box-shadow:0 8px 24px rgba(21,90,131,.22)}
+  /* Campos condicionales */
+  .cond{max-height:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-height .35s ease,opacity .25s ease,visibility 0s linear .35s}
+  .cond.abierto{max-height:360px;opacity:1;visibility:visible;transition-delay:0s}
+  #cond-titulo.abierto{max-height:540px}
+  #cond-fotos.abierto{max-height:1150px}
+  .sub-toggle{width:100%;margin-top:16px;padding:14px;border:1.5px solid var(--aqua);background:#f0fafc;color:var(--azul-oscuro);border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left}
+  .sub-toggle .sec-chevron{margin-left:auto}
+  .sub-toggle[aria-expanded="true"] .sec-chevron{transform:rotate(180deg)}
+  .sub-toggle .cuenta{font-size:.85rem;background:var(--ok);color:#fff;border-radius:999px;padding:2px 9px;display:none}
+  /* Bloques repetibles compactos */
+  .bloque{padding:0;overflow:hidden}
+  .bloque-head{width:100%;display:flex;align-items:center;gap:8px;padding:14px 92px 14px 14px;background:#f2fbfc;border:0;cursor:pointer;text-align:left;font:inherit;color:var(--azul-oscuro);min-height:52px}
+  .bloque.ref .bloque-head{padding-right:14px}
+  .bloque-titulo{font-weight:800;white-space:nowrap}
+  .bloque-resumen{color:var(--suave);font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bloque-head .sec-chevron{margin-left:auto}
+  .bloque.abierto .bloque-head .sec-chevron{transform:rotate(180deg)}
+  .bloque-body{display:none;padding:2px 14px 16px}
+  .bloque.abierto .bloque-body{display:block}
+  .bloque .quitar{top:9px}
+  .habilidad-row{display:flex;gap:9px;align-items:center;margin:10px 0}
+  .habilidad-row input{flex:1;min-width:0}
+  .habilidad-row .quitar-habilidad{flex:0 0 auto;background:#fff;border:1.5px solid var(--borde);color:var(--error);border-radius:999px;padding:9px 13px;font-size:.88rem;font-weight:700;cursor:pointer}
+  @media (max-width:520px){ .fila{flex-direction:column;gap:0} header h1{font-size:1.45rem} .sec-toggle{gap:10px;padding:15px 14px} .sec-title{font-size:1.08rem} .importancia{font-size:.68rem;padding:3px 8px} }
+
+  .courier-info{margin-top:12px}
+  .courier-info:empty{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital"></div>
+  <h1>Tu cuenta de courier</h1>
+  <p>Completa tus datos y te creamos tu cuenta de courier para recibir tus compras. Puedes llenarlo a tu ritmo: lo que escribas se guarda solo en este teléfono.</p>
+</header>
+
+<main>
+  <section class="card recuperar">
+    <div class="sec-head"><h2>¿Ya enviaste tus datos?</h2></div>
+    <p class="hint" style="margin-top:0">Escribe tu número de teléfono y cargamos lo que ya habías enviado, para que lo revises o lo completes.</p>
+    <div class="fila" style="align-items:flex-end">
+      <div>
+        <label for="recuperar-telefono">Tu número de teléfono</label>
+        <input type="tel" id="recuperar-telefono" inputmode="tel" autocomplete="tel" placeholder="Ej: 829-000-0000">
+      </div>
+      <button type="button" class="secundario" id="btn-recuperar">Cargar mis datos</button>
+    </div>
+    <div class="aviso" id="aviso-recuperar" role="status"></div>
+  </section>
+
+  <form id="formulario" novalidate>
+    <section class="card sec abierta" data-sec="courier"><button type="button" class="sec-toggle" aria-expanded="true"><span class="sec-num">1</span><span class="sec-heading"><span class="sec-title">Elige tu courier</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+      <label for="courier">¿Con qué courier quieres tu cuenta? <span class="req">*</span></label>
+      <select id="courier">
+        <option value="">Cargando couriers...</option>
+        <option value="Necesito recomendación">No sé, necesito que me recomienden uno</option>
+        <option value="Otro">Otro courier</option>
+      </select>
+      <p class="hint" id="courier-estado">Estamos cargando la lista de couriers disponibles en Santo Domingo.</p>
+      <div class="nota courier-info" id="courier-info"></div>
+      <div class="cond" id="cond-otro-courier">
+        <label for="otro-courier">Escribe el nombre del courier <span class="req">*</span></label>
+        <input type="text" id="otro-courier" placeholder="Nombre del courier">
+      </div>
+      <label for="sucursal">Sucursal donde prefieres recoger <span class="hint">(opcional)</span></label>
+      <input type="text" id="sucursal" placeholder="Ej: Bella Vista, Naco, Zona Oriental...">
+      <label>¿La cuenta será personal o de empresa? <span class="req">*</span></label>
+      <div class="radios">
+        <label><input type="radio" name="tipo-cuenta" value="Personal" checked>Personal</label>
+        <label><input type="radio" name="tipo-cuenta" value="Empresa">Empresa</label>
+      </div>
+      <div class="cond" id="cond-empresa">
+        <label for="empresa">Nombre de la empresa <span class="req">*</span></label>
+        <input type="text" id="empresa" autocomplete="organization" placeholder="Nombre legal o comercial">
+        <label for="rnc">RNC de la empresa <span class="req">*</span></label>
+        <input type="text" id="rnc" inputmode="numeric" placeholder="Ej: 1-31-00000-0">
+      </div>
+    </div></div></section>
+
+    <section class="card sec" data-sec="personales"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">2</span><span class="sec-heading"><span class="sec-title">Datos personales</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+      <label for="nombre">Nombre completo <span class="req">*</span></label>
+      <input type="text" id="nombre" autocomplete="name" placeholder="Tu nombre y apellidos, como salen en tu cédula">
+      <label for="cedula">Número de cédula <span class="req">*</span></label>
+      <input type="text" id="cedula" inputmode="numeric" autocomplete="off" placeholder="Ej: 001-0000000-0">
+      <label for="correo">Correo electrónico <span class="req">*</span></label>
+      <input type="email" id="correo" autocomplete="email" placeholder="tucorreo@gmail.com">
+      <p class="hint">A este correo llegarán las notificaciones de tus paquetes. Debe ser un correo que revises.</p>
+      <label for="telefono">Número de teléfono <span class="req">*</span></label>
+      <input type="tel" id="telefono" inputmode="tel" autocomplete="tel" placeholder="Ej: 829-000-0000">
+      <label for="whatsapp">WhatsApp <span class="hint">(opcional, solo si es diferente a tu teléfono)</span></label>
+      <input type="tel" id="whatsapp" inputmode="tel" autocomplete="tel" placeholder="Ej: 829-000-0000">
+      <label for="fecha-nacimiento">Fecha de nacimiento <span class="hint">(opcional)</span></label>
+      <input type="text" id="fecha-nacimiento" inputmode="numeric" autocomplete="bday" placeholder="Ej: 15/03/1998">
+    </div></div></section>
+
+    <section class="card sec" data-sec="direccion"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">3</span><span class="sec-heading"><span class="sec-title">Dirección de entrega</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+      <label for="direccion">Dirección <span class="req">*</span></label>
+      <input type="text" id="direccion" autocomplete="street-address" placeholder="Calle, número de casa o apartamento">
+      <label for="sector">Sector <span class="req">*</span></label>
+      <input type="text" id="sector" placeholder="Ej: Los Mina, Bella Vista, Alma Rosa...">
+      <div class="fila">
+        <div>
+          <label for="ciudad">Ciudad <span class="req">*</span></label>
+          <input type="text" id="ciudad" autocomplete="address-level2" placeholder="Ej: Santo Domingo Este">
+        </div>
+        <div>
+          <label for="provincia">Provincia <span class="req">*</span></label>
+          <input type="text" id="provincia" autocomplete="address-level1" placeholder="Ej: Santo Domingo">
+        </div>
+      </div>
+      <label for="referencia">Punto de referencia <span class="hint">(opcional)</span></label>
+      <input type="text" id="referencia" placeholder="Ej: cerca de la farmacia, frente al colmado...">
+    </div></div></section>
+
+    <section class="card sec" data-sec="adicionales"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">4</span><span class="sec-heading"><span class="sec-title">Datos adicionales</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+      <label>¿Cómo prefieres recibir tus paquetes?</label>
+      <div class="radios">
+        <label><input type="radio" name="entrega" value="Recoger en sucursal">Recoger en sucursal</label>
+        <label><input type="radio" name="entrega" value="Delivery a mi dirección">Delivery</label>
+      </div>
+      <div class="foto">
+        <label for="foto-cedula" style="margin-top:0">Foto de tu cédula por delante <span class="hint">(opcional)</span></label>
+        <p class="hint">Algunos couriers la piden para validar tu identidad. Si la subes ahora, avanzamos más rápido.</p>
+        <input type="file" id="foto-cedula" accept="image/*">
+        <img id="prev-cedula" alt="Vista previa de tu cédula">
+        <div class="estado-foto" id="estado-cedula">Foto lista ✓</div>
+      </div>
+      <label for="notas">Algo más que debamos saber</label>
+      <textarea id="notas" placeholder="Ej: ya tengo cuenta en otro courier, quiero cambiarme, compro mucho por internet..."></textarea>
+      <div class="nota">🔒 No te pedimos ninguna contraseña en este formulario. Cuando tu cuenta esté creada, te diremos cómo entrar y poner tu propia clave.</div>
+    </div></div></section>
+
+    <div class="aviso" id="aviso-envio" role="status"></div>
+    <button type="submit" class="principal" id="btn-enviar">Enviar mis datos</button>
+    <p class="guardado" id="guardado"></p>
+  </form>
+</main>
+
+<footer>
+  <p><b>El Asistente Digital</b><br>
+  ¿Tienes alguna duda? Escríbenos por WhatsApp al
+  <a href="https://wa.me/18294256997" target="_blank" rel="noopener">+1 829-425-6997</a></p>
+</footer>
+
+<script>
+// === CONFIGURACION Supabase (proyecto de El Asistente Digital) ===
+const SUPABASE_URL = 'https://iogkqxlnejcrztwhntec.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT';
+const TABLA = 'cuentas_courier';
+const TABLA_COURIERS = 'couriers';
+const BUCKET = 'imagenes';
+const CLAVE_LOCAL = 'ead-cuenta-courier-v1';
+
+const $ = (id) => document.getElementById(id);
+let recordId = null;
+let couriers = [];
+let courierPendiente = '';
+let fotoCedula = {};
+
+function headersSB(extra){
+  return Object.assign({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, extra || {});
+}
+function soloDigitos(t){ return String(t || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function aviso(id, tipo, texto){
+  const el = $(id);
+  el.className = 'aviso ' + tipo;
+  el.textContent = texto;
+  el.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+function radioVal(nombre){
+  const r = document.querySelector('input[name="' + nombre + '"]:checked');
+  return r ? r.value : '';
+}
+function ponerRadio(nombre, valor){
+  document.querySelectorAll('input[name="' + nombre + '"]').forEach(r => { r.checked = (r.value === valor); });
+}
+
+// ---------- Lista de couriers (en vivo desde Supabase) ----------
+async function cargarCouriers(){
+  const select = $('courier');
+  try {
+    const q = new URLSearchParams({ select: 'id,nombre,sitio_web,telefono,whatsapp,direccion,tarifa_libra,notas', order: 'nombre.asc' });
+    const res = await fetch(SUPABASE_URL + '/rest/v1/' + TABLA_COURIERS + '?' + q.toString(), { headers: headersSB() });
+    if (!res.ok) throw new Error('sb-' + res.status);
+    couriers = await res.json();
+    const valorActual = courierPendiente || select.value;
+    select.innerHTML = '<option value="">Elige tu courier</option>' +
+      couriers.map(c => '<option value="' + esc(c.nombre) + '">' + esc(c.nombre) + '</option>').join('') +
+      '<option value="Necesito recomendación">No sé, necesito que me recomienden uno</option>' +
+      '<option value="Otro">Otro courier</option>';
+    if (valorActual) select.value = valorActual;
+    $('courier-estado').textContent = couriers.length
+      ? 'Tenemos ' + couriers.length + ' couriers disponibles en Santo Domingo. Si no sabes cuál elegir, marca que necesitas recomendación.'
+      : 'Elige una opción y te ayudamos a escoger el courier que más te convenga.';
+  } catch (_) {
+    $('courier-estado').textContent = 'No pudimos cargar la lista completa ahora mismo. Elige “necesito recomendación” u “otro courier” y te ayudamos por WhatsApp.';
+    if (!select.value) select.value = '';
+  }
+  actualizarCondicionales();
+  actualizarResumenes();
+}
+function mostrarInfoCourier(){
+  const nombre = $('courier').value;
+  const c = couriers.find(x => x.nombre === nombre);
+  const info = $('courier-info');
+  if (!c){ info.textContent = ''; return; }
+  const partes = [];
+  if (c.tarifa_libra) partes.push('Tarifa publicada: ' + c.tarifa_libra);
+  if (c.direccion) partes.push('Sucursal: ' + c.direccion);
+  if (c.telefono) partes.push('Teléfono: ' + c.telefono);
+  if (c.notas) partes.push(c.notas);
+  info.textContent = partes.join(' · ');
+}
+
+// ---------- Recoger / rellenar ----------
+function recoger(){
+  return {
+    courier: $('courier').value,
+    otroCourier: $('otro-courier').value.trim(),
+    sucursal: $('sucursal').value.trim(),
+    tipoCuenta: radioVal('tipo-cuenta') || 'Personal',
+    empresa: $('empresa').value.trim(),
+    rnc: $('rnc').value.trim(),
+    nombre: $('nombre').value.trim(),
+    cedula: $('cedula').value.trim(),
+    correo: $('correo').value.trim(),
+    telefono: $('telefono').value.trim(),
+    whatsapp: $('whatsapp').value.trim(),
+    fechaNacimiento: $('fecha-nacimiento').value.trim(),
+    direccion: $('direccion').value.trim(),
+    sector: $('sector').value.trim(),
+    ciudad: $('ciudad').value.trim(),
+    provincia: $('provincia').value.trim(),
+    referencia: $('referencia').value.trim(),
+    entrega: radioVal('entrega'),
+    notas: $('notas').value.trim(),
+    fotoCedulaUrl: fotoCedula.url || ''
+  };
+}
+function rellenar(d){
+  d = d || {};
+  courierPendiente = d.courier || '';
+  if (couriers.length || courierPendiente === 'Otro' || courierPendiente === 'Necesito recomendación') $('courier').value = courierPendiente;
+  $('otro-courier').value = d.otroCourier || '';
+  $('sucursal').value = d.sucursal || '';
+  ponerRadio('tipo-cuenta', d.tipoCuenta || 'Personal');
+  $('empresa').value = d.empresa || '';
+  $('rnc').value = d.rnc || '';
+  $('nombre').value = d.nombre || '';
+  $('cedula').value = d.cedula || '';
+  $('correo').value = d.correo || '';
+  $('telefono').value = d.telefono || '';
+  $('whatsapp').value = d.whatsapp || '';
+  $('fecha-nacimiento').value = d.fechaNacimiento || '';
+  $('direccion').value = d.direccion || '';
+  $('sector').value = d.sector || '';
+  $('ciudad').value = d.ciudad || '';
+  $('provincia').value = d.provincia || '';
+  $('referencia').value = d.referencia || '';
+  ponerRadio('entrega', d.entrega || '');
+  $('notas').value = d.notas || '';
+  if (d.fotoCedulaUrl) fotoCedula = { url: d.fotoCedulaUrl, subida: true };
+  mostrarFoto();
+  actualizarCondicionales();
+  actualizarResumenes();
+}
+
+// ---------- Validación ----------
+function faltantesObligatorios(d){
+  const faltan = [];
+  const agregar = (sec, texto, selector) => faltan.push({ sec, texto, selector });
+  if (!d.courier) agregar('courier', 'Elige tu courier (o marca que necesitas recomendación)', '#courier');
+  if (d.courier === 'Otro' && !d.otroCourier) agregar('courier', 'Escribe el nombre del courier que quieres', '#otro-courier');
+  if (d.tipoCuenta === 'Empresa'){
+    if (!d.empresa) agregar('courier', 'Nombre de la empresa', '#empresa');
+    if (soloDigitos(d.rnc).length < 9) agregar('courier', 'RNC de la empresa completo', '#rnc');
+  }
+  if (!d.nombre) agregar('personales', 'Datos personales: tu nombre completo', '#nombre');
+  if (soloDigitos(d.cedula).length !== 11) agregar('personales', 'Datos personales: tu número de cédula completo (11 dígitos)', '#cedula');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)) agregar('personales', 'Datos personales: un correo electrónico válido', '#correo');
+  if (soloDigitos(d.telefono).length < 10) agregar('personales', 'Datos personales: tu número de teléfono completo (10 dígitos)', '#telefono');
+  if (!d.direccion) agregar('direccion', 'Dirección de entrega: tu dirección', '#direccion');
+  if (!d.sector) agregar('direccion', 'Dirección de entrega: tu sector', '#sector');
+  if (!d.ciudad) agregar('direccion', 'Dirección de entrega: tu ciudad', '#ciudad');
+  if (!d.provincia) agregar('direccion', 'Dirección de entrega: tu provincia', '#provincia');
+  return faltan;
+}
+
+// ---------- Foto opcional de la cédula ----------
+function mostrarFoto(){
+  const img = $('prev-cedula'), est = $('estado-cedula');
+  const src = fotoCedula.dataUrl || fotoCedula.url || '';
+  if (src){ img.src = src; img.style.display = 'block'; est.style.display = 'block'; }
+  else { img.removeAttribute('src'); img.style.display = 'none'; est.style.display = 'none'; }
+}
+function comprimirFoto(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const max = 1600;
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if (Math.max(w, h) > max){ const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('foto')); };
+    img.src = url;
+  });
+}
+$('foto-cedula').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const dataUrl = await comprimirFoto(file);
+    fotoCedula = { dataUrl, url: '', subida: false };
+    mostrarFoto();
+    guardarLocal();
+  } catch (_) {
+    aviso('aviso-envio', 'error', 'No pudimos leer esa foto. Intenta con otra imagen, por favor.');
+  }
+});
+async function subirFoto(){
+  if (!fotoCedula.dataUrl || fotoCedula.subida) return fotoCedula.url || '';
+  const blob = await (await fetch(fotoCedula.dataUrl)).blob();
+  const nombre = 'cuentas-courier/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + '-cedula.jpg';
+  const res = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + nombre, {
+    method: 'POST',
+    headers: headersSB({ 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }),
+    body: blob
+  });
+  if (!res.ok) throw new Error('foto');
+  fotoCedula.url = SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + nombre;
+  fotoCedula.subida = true;
+  return fotoCedula.url;
+}
+
+// ---------- Autoguardado en el dispositivo ----------
+let temporizador = null;
+function guardarLocal(){
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => {
+    const paquete = { datos: recoger(), fotoCedula, recordId, guardadoEn: new Date().toISOString() };
+    try {
+      localStorage.setItem(CLAVE_LOCAL, JSON.stringify(paquete));
+    } catch (_) {
+      try {
+        const sinFoto = { datos: paquete.datos, recordId, guardadoEn: paquete.guardadoEn,
+          fotoCedula: { url: fotoCedula.url || '' } };
+        localStorage.setItem(CLAVE_LOCAL, JSON.stringify(sinFoto));
+      } catch (__) {}
+    }
+    $('guardado').innerHTML = '✓ Tus datos se guardan solos en <b>este dispositivo</b> mientras escribes.';
+  }, 350);
+}
+function restaurarLocal(){
+  try {
+    const raw = localStorage.getItem(CLAVE_LOCAL);
+    if (!raw) return false;
+    const p = JSON.parse(raw);
+    if (p.fotoCedula) fotoCedula = p.fotoCedula;
+    if (p.datos) rellenar(p.datos);
+    recordId = p.recordId || null;
+    if (p.datos && (p.datos.nombre || p.datos.telefono))
+      $('guardado').innerHTML = '✓ Recuperamos lo que habías escrito en <b>este dispositivo</b>.';
+    return true;
+  } catch (_) { return false; }
+}
+document.addEventListener('input', guardarLocal);
+document.addEventListener('change', guardarLocal);
+
+// ---------- Supabase: recuperar y enviar ----------
+$('btn-recuperar').addEventListener('click', async () => {
+  const tel = soloDigitos($('recuperar-telefono').value);
+  if (tel.length < 10){
+    aviso('aviso-recuperar', 'error', 'Escribe tu número de teléfono completo (10 dígitos) para cargar tus datos.');
+    return;
+  }
+  const btn = $('btn-recuperar');
+  btn.disabled = true; btn.textContent = 'Buscando...';
+  try {
+    const q = new URLSearchParams({ select: '*', telefono: 'eq.' + tel, order: 'id.desc', limit: '1' });
+    const res = await fetch(SUPABASE_URL + '/rest/v1/' + TABLA + '?' + q.toString(), { headers: headersSB() });
+    if (!res.ok) throw new Error('sb');
+    const filas = await res.json();
+    if (!filas.length){
+      aviso('aviso-recuperar', 'error', 'No encontramos datos guardados con ese número. Si es tu primera vez, completa el formulario de abajo.');
+      return;
+    }
+    const fila = filas[0];
+    recordId = fila.id;
+    const d = Object.assign({}, fila.datos || {}, {
+      nombre: fila.nombre || (fila.datos || {}).nombre || '',
+      correo: fila.correo || (fila.datos || {}).correo || '',
+      cedula: fila.cedula || (fila.datos || {}).cedula || '',
+      telefono: fila.telefono || (fila.datos || {}).telefono || ''
+    });
+    rellenar(d);
+    guardarLocal();
+    aviso('aviso-recuperar', 'ok', '¡Listo, ' + (fila.nombre || '') + '! Cargamos tus datos. Revísalos, completa lo que falte y pulsa «Enviar mis datos» para actualizarlos.');
+  } catch (_) {
+    aviso('aviso-recuperar', 'error', 'Hubo un problema de conexión al buscar tus datos. Revisa tu internet e inténtalo de nuevo.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Cargar mis datos';
+  }
+});
+
+$('formulario').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const d = recoger();
+  const tel = soloDigitos(d.telefono);
+  const faltan = faltantesObligatorios(d);
+  if (faltan.length){
+    const primero = faltan[0];
+    abrirSeccion(primero.sec);
+    const el = $('aviso-envio');
+    el.className = 'aviso error';
+    el.textContent = 'Casi listo. Antes de enviar, completa lo obligatorio:\n• ' +
+      faltan.map(f => f.texto).join('\n• ');
+    const sec = document.querySelector('.card.sec[data-sec="' + primero.sec + '"]');
+    setTimeout(() => {
+      if (sec) sec.scrollIntoView({ behavior:'smooth', block:'start' });
+      const campo = document.querySelector(primero.selector);
+      if (campo) campo.focus({ preventScroll:true });
+    }, 60);
+    return;
+  }
+  const btn = $('btn-enviar');
+  btn.disabled = true; btn.textContent = 'Enviando tus datos...';
+  try {
+    d.fotoCedulaUrl = await subirFoto();
+    const payload = {
+      telefono: tel, nombre: d.nombre, correo: d.correo,
+      cedula: soloDigitos(d.cedula), datos: d,
+      actualizado_en: new Date().toISOString()
+    };
+    let id = recordId;
+    if (!id){
+      const q = new URLSearchParams({ select: 'id', telefono: 'eq.' + tel, order: 'id.desc', limit: '1' });
+      const buscar = await fetch(SUPABASE_URL + '/rest/v1/' + TABLA + '?' + q.toString(), { headers: headersSB() });
+      if (buscar.ok){
+        const filas = await buscar.json();
+        if (filas.length) id = filas[0].id;
+      }
+    }
+    let res;
+    if (id){
+      res = await fetch(SUPABASE_URL + '/rest/v1/' + TABLA + '?id=eq.' + id, {
+        method: 'PATCH',
+        headers: headersSB({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+        body: JSON.stringify(payload)
+      });
+    } else {
+      res = await fetch(SUPABASE_URL + '/rest/v1/' + TABLA, {
+        method: 'POST',
+        headers: headersSB({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+        body: JSON.stringify(payload)
+      });
+    }
+    if (!res.ok) throw new Error('sb-' + res.status);
+    const filas = await res.json();
+    if (filas && filas[0]) recordId = filas[0].id;
+    guardarLocal();
+    aviso('aviso-envio', 'ok', '¡Gracias, ' + d.nombre.split(' ')[0] + '! Tus datos quedaron guardados. Te contactaremos por WhatsApp para crear tu cuenta de courier. Si vuelves otro día, escribe tu número arriba y recuperas todo.');
+    btn.textContent = 'Actualizar mis datos';
+  } catch (_) {
+    aviso('aviso-envio', 'error', 'No pudimos enviar tus datos por un problema de conexión. No se borró nada: revisa tu internet y pulsa «Enviar mis datos» otra vez.');
+  } finally {
+    btn.disabled = false;
+    if (btn.textContent === 'Enviando tus datos...') btn.textContent = 'Enviar mis datos';
+  }
+});
+
+// ---------- Secciones desplegables y campos condicionales ----------
+function abrirSeccion(clave){
+  const sec = document.querySelector('.card.sec[data-sec="' + clave + '"]');
+  if (!sec) return;
+  sec.classList.add('abierta');
+  sec.querySelector('.sec-toggle').setAttribute('aria-expanded', 'true');
+}
+document.querySelectorAll('.card.sec .sec-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const sec = btn.closest('.card.sec');
+    const ab = sec.classList.toggle('abierta');
+    btn.setAttribute('aria-expanded', ab ? 'true' : 'false');
+  });
+});
+function mostrarCond(id, mostrar){ $(id).classList.toggle('abierto', !!mostrar); }
+function actualizarCondicionales(){
+  mostrarCond('cond-otro-courier', $('courier').value === 'Otro' || !!$('otro-courier').value.trim());
+  mostrarCond('cond-empresa', radioVal('tipo-cuenta') === 'Empresa' || !!$('empresa').value.trim() || !!$('rnc').value.trim());
+  mostrarInfoCourier();
+}
+document.addEventListener('change', (e) => {
+  if (e.target.name === 'tipo-cuenta' && e.target.value === 'Personal'){ $('empresa').value = ''; $('rnc').value = ''; }
+  if (e.target.id === 'courier' && e.target.value !== 'Otro') $('otro-courier').value = '';
+  actualizarCondicionales();
+  actualizarResumenes();
+});
+function marcarSeccion(clave, completa){
+  const sec = document.querySelector('.card.sec[data-sec="' + clave + '"]');
+  if (sec) sec.classList.toggle('completa', !!completa);
+}
+function actualizarResumenes(){
+  const d = recoger();
+  marcarSeccion('courier', !!d.courier && (d.courier !== 'Otro' || !!d.otroCourier) &&
+    (d.tipoCuenta !== 'Empresa' || (!!d.empresa && soloDigitos(d.rnc).length >= 9)));
+  marcarSeccion('personales', !!d.nombre && soloDigitos(d.cedula).length === 11 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo) && soloDigitos(d.telefono).length >= 10);
+  marcarSeccion('direccion', !!d.direccion && !!d.sector && !!d.ciudad && !!d.provincia);
+  marcarSeccion('adicionales', !!d.entrega || !!d.notas || !!(fotoCedula.dataUrl || fotoCedula.url));
+}
+document.addEventListener('input', actualizarResumenes);
+
+// ---------- Inicio ----------
+if (!restaurarLocal()) rellenar({});
+if (recordId) $('btn-enviar').textContent = 'Actualizar mis datos';
+cargarCouriers();
+</script>
+</body>
+</html>
