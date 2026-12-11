@@ -73,7 +73,14 @@
   .card.sec.abierta .sec-body{grid-template-rows:1fr}
   .sec-inner{overflow:hidden;padding:0 18px;visibility:hidden;transition:visibility 0s linear .35s}
   .card.sec.abierta .sec-inner{padding-bottom:20px;visibility:visible;transition-delay:0s}
-  .sec-toggle .opcional{font-size:.82rem;color:var(--suave);background:var(--fondo);border:1px solid var(--borde);padding:3px 10px;border-radius:999px;font-weight:600}
+  .sec-heading{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;flex:1}
+  .sec-toggle .sec-check{margin-left:0}
+  .importancia{font-size:.72rem;line-height:1.15;padding:4px 9px;border-radius:999px;font-weight:800;letter-spacing:.035em;text-transform:uppercase;white-space:nowrap;border:1.5px solid}
+  .importancia.obligatorio{background:var(--naranja);border-color:#e58a1f;color:var(--texto)}
+  .importancia.valioso{background:#dff3f7;border-color:var(--cian);color:var(--azul-oscuro)}
+  .importancia.opcional{background:var(--fondo);border-color:var(--borde);color:var(--suave)}
+  #aviso-envio{white-space:pre-line}
+  #aviso-envio.error{position:sticky;bottom:12px;z-index:20;box-shadow:0 8px 24px rgba(21,90,131,.22)}
   /* Campos condicionales */
   .cond{max-height:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-height .35s ease,opacity .25s ease,visibility 0s linear .35s}
   .cond.abierto{max-height:360px;opacity:1;visibility:visible;transition-delay:0s}
@@ -97,7 +104,7 @@
   .habilidad-row{display:flex;gap:9px;align-items:center;margin:10px 0}
   .habilidad-row input{flex:1;min-width:0}
   .habilidad-row .quitar-habilidad{flex:0 0 auto;background:#fff;border:1.5px solid var(--borde);color:var(--error);border-radius:999px;padding:9px 13px;font-size:.88rem;font-weight:700;cursor:pointer}
-  @media (max-width:520px){ .fila{flex-direction:column;gap:0} header h1{font-size:1.45rem} }
+  @media (max-width:520px){ .fila{flex-direction:column;gap:0} header h1{font-size:1.45rem} .sec-toggle{gap:10px;padding:15px 14px} .sec-title{font-size:1.08rem} .importancia{font-size:.68rem;padding:3px 8px} }
 </style>
 </head>
 <body>
@@ -122,14 +129,14 @@
   </section>
 
   <form id="formulario" novalidate>
-    <section class="card sec abierta" data-sec="personales"><button type="button" class="sec-toggle" aria-expanded="true"><span class="sec-num">1</span><span class="sec-title">Datos personales</span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec abierta" data-sec="personales"><button type="button" class="sec-toggle" aria-expanded="true"><span class="sec-num">1</span><span class="sec-heading"><span class="sec-title">Datos personales</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <label for="nombre">Nombre completo <span class="req">*</span></label>
       <input type="text" id="nombre" autocomplete="name" placeholder="Tu nombre y apellidos">
       <label for="correo">Correo electrónico <span class="req">*</span></label>
       <input type="email" id="correo" autocomplete="email" placeholder="tucorreo@gmail.com">
       <label for="telefono">Número de teléfono <span class="req">*</span></label>
       <input type="tel" id="telefono" inputmode="tel" autocomplete="tel" placeholder="Ej: 829-000-0000">
-      <label for="direccion">Dirección</label>
+      <label for="direccion">Dirección <span class="req">*</span></label>
       <input type="text" id="direccion" autocomplete="street-address" placeholder="Sector, calle y ciudad donde vives">
 
       <button type="button" class="sub-toggle" id="toggle-fotos" aria-expanded="false">📷 Fotos: tu cédula y tu foto para el currículo <span class="cuenta" id="cuenta-fotos"></span><span class="sec-chevron">⌄</span></button>
@@ -156,7 +163,7 @@
       </div>
     </div></div></section>
 
-    <section class="card sec" data-sec="puesto"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">2</span><span class="sec-title">Puesto que buscas</span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec" data-sec="puesto"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">2</span><span class="sec-heading"><span class="sec-title">Puesto que buscas</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <label for="puesto">¿Qué puesto o área de trabajo estás buscando?</label>
       <input type="text" id="puesto" placeholder="Ej: auxiliar de almacén, ventas, atención al cliente">
       <label>¿Puedes empezar de inmediato?</label>
@@ -168,40 +175,32 @@
       <input type="text" id="horario" placeholder="Tiempo completo, medio tiempo, turnos, etc.">
     </div></div></section>
 
-    <section class="card sec" data-sec="estudios"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">3</span><span class="sec-title">Estudios</span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
-      <label>¿Estás estudiando actualmente?</label>
+    <section class="card sec" data-sec="estudios"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">3</span><span class="sec-heading"><span class="sec-title">Estudios</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+      <label>¿Estás estudiando actualmente? <span class="req">*</span></label>
       <div class="radios">
         <label><input type="radio" name="estudiando" value="Sí">Sí</label>
         <label><input type="radio" name="estudiando" value="No">No</label>
       </div>
       <div class="cond" id="cond-carrera">
-        <label for="carrera">¿Qué carrera estás estudiando?</label>
+        <label for="carrera">¿Qué carrera estás estudiando? <span class="req">*</span></label>
         <input type="text" id="carrera" placeholder="Ej: Ingeniería Industrial en UTESA">
       </div>
-      <label>¿Terminaste el bachillerato?</label>
+      <label>¿Terminaste el bachillerato? <span class="req">*</span></label>
       <div class="radios">
         <label><input type="radio" name="bachillerato" value="Sí">Sí</label>
         <label><input type="radio" name="bachillerato" value="No">No</label>
       </div>
       <div class="cond" id="cond-colegio">
-        <label for="colegio">¿En qué colegio o escuela?</label>
+        <label for="colegio">¿En qué colegio o escuela? <span class="req">*</span></label>
         <input type="text" id="colegio" placeholder="Nombre del colegio o escuela">
         <label for="ano-bachillerato">Año en que terminaste <span class="req">*</span></label>
         <input type="text" id="ano-bachillerato" inputmode="numeric" placeholder="Ej: 2020">
       </div>
       <div class="cond" id="cond-ultimo-curso">
-        <label for="ultimo-curso">¿Cuál fue el último curso que realizaste?</label>
-        <select id="ultimo-curso">
-          <option value="">Elige tu último curso</option>
-          <option value="6to">6to</option>
-          <option value="7mo">7mo</option>
-          <option value="8vo">8vo</option>
-          <option value="1ro de bachillerato">1ro de bachillerato</option>
-          <option value="2do de bachillerato">2do de bachillerato</option>
-          <option value="3ro de bachillerato">3ro de bachillerato</option>
-        </select>
+        <label for="ultimo-curso">¿Cuál fue el último curso que realizaste? <span class="req">*</span></label>
+        <input type="text" id="ultimo-curso" placeholder="Escríbelo aquí. Ej: 8vo, 2do de bachillerato...">
       </div>
-      <label>¿Tienes algún técnico o título universitario?</label>
+      <label>¿Tienes algún técnico o título universitario? <span class="req">*</span></label>
       <div class="radios">
         <label><input type="radio" name="tiene-titulo" value="Sí">Sí</label>
         <label><input type="radio" name="tiene-titulo" value="No">No</label>
@@ -216,32 +215,32 @@
       </div>
     </div></div></section>
 
-    <section class="card sec" data-sec="experiencia"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">4</span><span class="sec-title">Experiencia laboral</span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec" data-sec="experiencia"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">4</span><span class="sec-heading"><span class="sec-title">Experiencia laboral</span><span class="importancia valioso">Valioso</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <p class="hint" style="margin-top:0">Agrega cada empresa donde hayas trabajado.</p>
       <div class="nota" style="margin:0 0 6px">Si has trabajado en más de 3 lugares, coloca los tres más importantes.</div>
       <div id="experiencias"></div>
       <button type="button" class="agregar" id="agregar-experiencia">+ Agregar otra empresa</button>
     </div></div></section>
 
-    <section class="card sec" data-sec="habilidades"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">5</span><span class="sec-title">Habilidades</span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec" data-sec="habilidades"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">5</span><span class="sec-heading"><span class="sec-title">Habilidades</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <label>¿Qué cosas sabes hacer, aunque no tengas un título que lo avale?</label>
-      <p class="hint">Escribe una habilidad en cada caja.</p>
+      <p class="hint">Escribe una habilidad en cada caja. Completa al menos 2. <span class="req">*</span></p>
       <div id="habilidades-lista"></div>
       <button type="button" class="agregar" id="agregar-habilidad">+ Agregar habilidad</button>
     </div></div></section>
 
-    <section class="card sec" data-sec="cursos"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">6</span><span class="sec-title">Cursos</span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec" data-sec="cursos"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">6</span><span class="sec-heading"><span class="sec-title">Cursos</span><span class="importancia valioso">Valioso</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <p class="hint" style="margin-top:0">Ejemplo: Informática - INFOTEP - 2023</p>
       <div id="cursos"></div>
       <button type="button" class="agregar" id="agregar-curso">+ Agregar un curso</button>
     </div></div></section>
 
-    <section class="card sec" data-sec="idiomas"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">7</span><span class="sec-title">Idiomas</span><span class="opcional">Opcional</span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec" data-sec="idiomas"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">7</span><span class="sec-heading"><span class="sec-title">Idiomas</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <div id="idiomas"></div>
       <button type="button" class="agregar" id="agregar-idioma">+ Agregar un idioma</button>
     </div></div></section>
 
-    <section class="card sec" data-sec="referencias"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">8</span><span class="sec-title">Referencias personales</span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec" data-sec="referencias"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">8</span><span class="sec-heading"><span class="sec-title">Referencias personales</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <p class="hint" style="margin-top:0">Tres personas que puedan dar referencias de ti.</p>
       <div id="referencias"></div>
       <div class="nota">⚠️ Las referencias no pueden tener ninguno de tus apellidos.</div>
@@ -346,9 +345,9 @@ function bloqueReferencia(n, d, abierto){
   div.className = 'bloque ref';
   div.innerHTML = cabeceraBloque('Referencia ' + n) +
     '<div class="bloque-body">' +
-    '<label style="margin-top:10px">Nombre y apellidos</label>' +
+    '<label style="margin-top:10px">Nombre y apellidos <span class="req">*</span></label>' +
     '<input type="text" class="r-nombre" placeholder="Nombre y apellidos de la persona" value="' + esc(d.nombre) + '">' +
-    '<label>Número de teléfono de contacto</label>' +
+    '<label>Número de teléfono de contacto <span class="req">*</span></label>' +
     '<input type="tel" class="r-telefono" inputmode="tel" placeholder="Ej: 809-000-0000" value="' + esc(d.telefono) + '">' +
     '</div>';
   return activarBloque(div, abierto);
@@ -401,6 +400,54 @@ function ponerHabilidades(d){
   actualizarCajasHabilidades();
 }
 
+
+function personalesCompleto(d){
+  return !!(d.nombre && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo) &&
+    soloDigitos(d.telefono).length >= 10 && d.direccion);
+}
+function estudiosCompleto(d){
+  if (!d.estudiando || !d.bachillerato || !d.tieneTitulo) return false;
+  if (d.estudiando === 'Sí' && !d.carrera) return false;
+  if (d.bachillerato === 'Sí' && (!d.colegio || !/^\d{4}$/.test(d.anoBachillerato))) return false;
+  if (d.bachillerato === 'No' && !d.ultimoCurso) return false;
+  if (d.tieneTitulo === 'Sí' && (!d.tituloDonde || !d.tituloNombre || !/^\d{4}$/.test(d.tituloAno))) return false;
+  return true;
+}
+function habilidadesCompletas(d){ return d.habilidades.length >= 2; }
+function referenciasCompletas(d){
+  return d.referencias.length === 3 && d.referencias.every(r => r.nombre && r.telefono);
+}
+function faltantesObligatorios(d){
+  const faltan = [];
+  const agregar = (sec, texto, selector) => faltan.push({ sec, texto, selector });
+  if (!d.nombre) agregar('personales', 'Datos personales: tu nombre completo', '#nombre');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)) agregar('personales', 'Datos personales: un correo electrónico válido', '#correo');
+  if (soloDigitos(d.telefono).length < 10) agregar('personales', 'Datos personales: tu número de teléfono completo (10 dígitos)', '#telefono');
+  if (!d.direccion) agregar('personales', 'Datos personales: tu dirección', '#direccion');
+
+  if (!d.estudiando) agregar('estudios', 'Estudios: responder si estás estudiando actualmente', 'input[name="estudiando"]');
+  else if (d.estudiando === 'Sí' && !d.carrera) agregar('estudios', 'Estudios: la carrera que estás estudiando', '#carrera');
+  if (!d.bachillerato) agregar('estudios', 'Estudios: responder si terminaste el bachillerato', 'input[name="bachillerato"]');
+  else if (d.bachillerato === 'Sí'){
+    if (!d.colegio) agregar('estudios', 'Estudios: el colegio o escuela donde terminaste el bachillerato', '#colegio');
+    if (!/^\d{4}$/.test(d.anoBachillerato)) agregar('estudios', 'Estudios: el año en que terminaste el bachillerato (ej: 2020)', '#ano-bachillerato');
+  } else if (!d.ultimoCurso) agregar('estudios', 'Estudios: cuál fue el último curso que realizaste', '#ultimo-curso');
+  if (!d.tieneTitulo) agregar('estudios', 'Estudios: responder si tienes un técnico o título universitario', 'input[name="tiene-titulo"]');
+  else if (d.tieneTitulo === 'Sí'){
+    if (!d.tituloDonde) agregar('estudios', 'Estudios: dónde hiciste el técnico o título', '#titulo-donde');
+    if (!d.tituloNombre) agregar('estudios', 'Estudios: el nombre del técnico o carrera', '#titulo-nombre');
+    if (!/^\d{4}$/.test(d.tituloAno)) agregar('estudios', 'Estudios: el año en que terminaste el técnico o título (ej: 2023)', '#titulo-ano');
+  }
+
+  if (!habilidadesCompletas(d)) agregar('habilidades', 'Habilidades: escribe al menos 2 habilidades', '.habilidad');
+
+  d.referencias.forEach((r, i) => {
+    if (!r.nombre) agregar('referencias', 'Referencias personales: nombre y apellidos de la referencia ' + (i + 1), '.ref:nth-of-type(' + (i + 1) + ') .r-nombre');
+    if (!r.telefono) agregar('referencias', 'Referencias personales: teléfono de la referencia ' + (i + 1), '.ref:nth-of-type(' + (i + 1) + ') .r-telefono');
+  });
+  return faltan;
+}
+
 // ---------- Recoger / rellenar ----------
 function radioVal(nombre){
   const r = document.querySelector('input[name="' + nombre + '"]:checked');
@@ -442,7 +489,7 @@ function recoger(){
     bachillerato: radioVal('bachillerato'),
     colegio: $('colegio').value.trim(),
     anoBachillerato: $('ano-bachillerato').value.trim(),
-    ultimoCurso: $('ultimo-curso').value,
+    ultimoCurso: $('ultimo-curso').value.trim(),
     tieneTitulo: radioVal('tiene-titulo'),
     tituloDonde: $('titulo-donde').value.trim(),
     tituloNombre: $('titulo-nombre').value.trim(),
@@ -627,14 +674,33 @@ $('formulario').addEventListener('submit', async (e) => {
   e.preventDefault();
   const d = recoger();
   const tel = soloDigitos(d.telefono);
-  if (!d.nombre){ aviso('aviso-envio', 'error', 'Falta tu nombre completo. Escríbelo en la sección 1.'); abrirSeccion('personales'); $('nombre').focus(); return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)){ aviso('aviso-envio', 'error', 'Revisa tu correo electrónico, parece que tiene un error.'); abrirSeccion('personales'); $('correo').focus(); return; }
-  if (tel.length < 10){ aviso('aviso-envio', 'error', 'Escribe tu número de teléfono completo (10 dígitos).'); abrirSeccion('personales'); $('telefono').focus(); return; }
-
-  if (d.bachillerato === 'Sí' && !/^\d{4}$/.test(d.anoBachillerato)){ aviso('aviso-envio', 'error', 'Como terminaste el bachillerato, escribe el año en que terminaste (ej: 2020).'); abrirSeccion('estudios'); $('ano-bachillerato').focus(); return; }
-  if (d.tieneTitulo === 'Sí' && !d.tituloDonde){ aviso('aviso-envio', 'error', 'Como tienes un técnico o título, escribe dónde lo hiciste.'); abrirSeccion('estudios'); $('titulo-donde').focus(); return; }
-  if (d.tieneTitulo === 'Sí' && !d.tituloNombre){ aviso('aviso-envio', 'error', 'Escribe el nombre del técnico o la carrera que terminaste.'); abrirSeccion('estudios'); $('titulo-nombre').focus(); return; }
-  if (d.tieneTitulo === 'Sí' && !/^\d{4}$/.test(d.tituloAno)){ aviso('aviso-envio', 'error', 'Escribe el año en que terminaste el técnico o título (ej: 2023).'); abrirSeccion('estudios'); $('titulo-ano').focus(); return; }
+  const faltan = faltantesObligatorios(d);
+  if (faltan.length){
+    const primero = faltan[0];
+    abrirSeccion(primero.sec);
+    if (primero.sec === 'referencias'){
+      document.querySelectorAll('.ref').forEach(b => {
+        const completa = b.querySelector('.r-nombre').value.trim() && b.querySelector('.r-telefono').value.trim();
+        if (!completa){
+          b.classList.add('abierto');
+          b.querySelector('.bloque-head').setAttribute('aria-expanded', 'true');
+        }
+      });
+    }
+    const el = $('aviso-envio');
+    el.className = 'aviso error';
+    el.textContent = 'Casi listo. Antes de enviar, completa lo obligatorio:\n• ' +
+      faltan.map(f => f.texto).join('\n• ');
+    const sec = document.querySelector('.card.sec[data-sec="' + primero.sec + '"]');
+    setTimeout(() => {
+      if (sec) sec.scrollIntoView({ behavior:'smooth', block:'start' });
+      const campo = primero.selector === '.habilidad'
+        ? [...document.querySelectorAll('.habilidad')].find(x => !x.value.trim())
+        : document.querySelector(primero.selector);
+      if (campo) campo.focus({ preventScroll:true });
+    }, 60);
+    return;
+  }
   const btn = $('btn-enviar');
   btn.disabled = true; btn.textContent = 'Enviando tus datos...';
   try {
@@ -697,7 +763,7 @@ function actualizarCondicionales(){
   // así nunca se pierde un dato al restaurar o recuperar.
   mostrarCond('cond-carrera', radioVal('estudiando') === 'Sí' || !!$('carrera').value.trim());
   mostrarCond('cond-colegio', radioVal('bachillerato') === 'Sí' || !!$('colegio').value.trim() || !!$('ano-bachillerato').value.trim());
-  mostrarCond('cond-ultimo-curso', radioVal('bachillerato') === 'No' || !!$('ultimo-curso').value);
+  mostrarCond('cond-ultimo-curso', radioVal('bachillerato') === 'No' || !!$('ultimo-curso').value.trim());
   mostrarCond('cond-titulo', radioVal('tiene-titulo') === 'Sí' || !!$('titulo-donde').value.trim() || !!$('titulo-nombre').value.trim() || !!$('titulo-ano').value.trim());
 }
 function actualizarToggleFotos(abrirSiHay){
@@ -754,16 +820,14 @@ function actualizarResumenes(){
   });
   $('agregar-experiencia').style.display = document.querySelectorAll('.exp').length >= 3 ? 'none' : '';
   const d = recoger();
-  marcarSeccion('personales', !!(d.nombre && d.correo && soloDigitos(d.telefono).length >= 10));
+  marcarSeccion('personales', personalesCompleto(d));
   marcarSeccion('puesto', !!d.puesto);
-  const tituloCompleto = d.tieneTitulo === 'No' ||
-    (d.tieneTitulo === 'Sí' && d.tituloDonde && d.tituloNombre && /^\d{4}$/.test(d.tituloAno));
-  marcarSeccion('estudios', !!(d.estudiando && d.bachillerato && tituloCompleto));
+  marcarSeccion('estudios', estudiosCompleto(d));
   marcarSeccion('experiencia', d.experiencias.length > 0);
-  marcarSeccion('habilidades', d.habilidades.length > 0);
+  marcarSeccion('habilidades', habilidadesCompletas(d));
   marcarSeccion('cursos', d.cursos.length > 0);
   marcarSeccion('idiomas', d.idiomas.length > 0);
-  marcarSeccion('referencias', d.referencias.every(r => r.nombre && r.telefono));
+  marcarSeccion('referencias', referenciasCompletas(d));
 }
 document.addEventListener('input', actualizarResumenes);
 
