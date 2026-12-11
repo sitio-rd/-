@@ -113,7 +113,7 @@
   .cercana{display:block;width:100%;text-align:left;border:1.5px solid var(--borde);background:#fbfdfe;border-radius:12px;padding:12px 14px;margin:10px 0;cursor:pointer;font:inherit;color:var(--texto)}
   .cercana.elegida{border-color:var(--azul-medio);background:#e8f5f9}
   .cercana b{color:var(--azul-oscuro)}
-  .cercana .dist{float:right;font-weight:800;color:var(--azul-medio)}
+  .cercana .dist{float:right;font-weight:800;color:var(--azul-medio);max-width:46%;text-align:right;line-height:1.3;margin-left:10px}
   .resultado-busqueda{display:block;width:100%;text-align:left;border:1.5px solid var(--borde);background:#fff;border-radius:11px;padding:11px 13px;margin:8px 0;cursor:pointer;font:inherit;color:var(--texto)}
 </style>
 </head>
@@ -277,6 +277,10 @@ let fotoCedula = {};
 let ubicacionCliente = null;
 let mapa = null;
 let pin = null;
+let cercanasActuales = [];
+let cercanasTipo = 'recta';
+let cercanasClave = '';
+let cercanasToken = 0;
 
 function headersSB(extra){
   return Object.assign({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, extra || {});
@@ -320,6 +324,7 @@ async function cargarCouriers(){
   }
   actualizarCondicionales();
   actualizarResumenes();
+  if (ubicacionCliente) mostrarCercanas(!$('courier').value);
 }
 
 function sucursalesDe(nombre){
@@ -437,8 +442,19 @@ function distanciaKm(aLat, aLng, bLat, bLng){
   return 2 * R * Math.asin(Math.sqrt(s));
 }
 function formatoDistancia(km){
-  if (km < 1) return 'a ' + Math.round(km * 1000) + ' m aprox.';
-  return 'a ' + km.toFixed(km < 10 ? 1 : 0) + ' km aprox.';
+  if (km < 1) return 'a ' + Math.round(km * 1000) + ' m en línea recta';
+  return 'a ' + km.toFixed(km < 10 ? 1 : 0) + ' km en línea recta';
+}
+function formatoDistanciaCarretera(km, duracionSeg){
+  const distancia = km < 1
+    ? 'a ' + Math.round(km * 1000) + ' m por carretera'
+    : 'a ' + km.toFixed(km < 10 ? 1 : 0) + ' km por carretera';
+  if (!Number.isFinite(duracionSeg)) return distancia;
+  const minutos = Math.max(1, Math.round(duracionSeg / 60));
+  const tiempo = minutos < 60
+    ? '~' + minutos + ' min en vehículo'
+    : '~' + Math.floor(minutos / 60) + ' h ' + (minutos % 60) + ' min en vehículo';
+  return distancia + ' · ' + tiempo;
 }
 function sucursalesConCoordenadas(){
   const lista = [];
@@ -458,27 +474,25 @@ function elegirCourierSucursal(courierNombre, sucursalValor){
   actualizarResumenes();
   guardarLocal();
 }
-function mostrarCercanas(preseleccionar){
+function renderCercanas(){
   const cont = $('cercanas');
   if (!ubicacionCliente){ cont.innerHTML = ''; return; }
-  const cercanas = sucursalesConCoordenadas()
-    .map(x => Object.assign({}, x, { distancia: distanciaKm(ubicacionCliente.lat, ubicacionCliente.lng, x.lat, x.lng) }))
-    .sort((a, b) => a.distancia - b.distancia)
-    .slice(0, 8);
-  if (!cercanas.length){
+  if (!cercanasActuales.length){
     cont.innerHTML = '<div class="nota">Guardamos tu ubicación. Todavía no tenemos coordenadas de sucursales para calcular cercanía; elige tu courier manualmente en la siguiente sección.</div>';
     return;
   }
-  if (preseleccionar){
-    const primera = cercanas[0];
-    elegirCourierSucursal(primera.courier, valorSucursal(primera.sucursal));
-  }
-  cont.innerHTML = '<label>Sucursales más cercanas a ti</label>' + cercanas.map((x, i) => {
+  const nota = cercanasTipo === 'carretera'
+    ? 'Ordenadas por distancia por carretera. El tiempo es aproximado en vehículo, sin tráfico en vivo. Rutas: OSRM / OpenStreetMap.'
+    : 'Ordenadas por distancia en línea recta, porque no pudimos calcular la ruta por carretera ahora mismo.';
+  cont.innerHTML = '<label>Sucursales más cercanas a ti</label><p class="hint">' + esc(nota) + '</p>' + cercanasActuales.map((x, i) => {
     const valor = valorSucursal(x.sucursal);
     const elegida = $('courier').value === x.courier && $('sucursal').value === valor;
     const enlace = enlaceUbicacion(x.courier, x.sucursal);
+    const distancia = Number.isFinite(x.distanciaCarretera)
+      ? formatoDistanciaCarretera(x.distanciaCarretera, x.duracionCarretera)
+      : formatoDistancia(x.distancia);
     return '<div class="cercana' + (elegida ? ' elegida' : '') + '" role="button" tabindex="0" data-courier="' + esc(x.courier) + '" data-sucursal="' + esc(valor) + '">' +
-      '<span class="dist">' + esc(formatoDistancia(x.distancia)) + '</span>' +
+      '<span class="dist">' + esc(distancia) + '</span>' +
       '<b>' + (i + 1) + '. ' + esc(x.courier) + (x.sucursal.nombre ? ' — ' + esc(x.sucursal.nombre) : '') + '</b><br>' +
       esc(x.sucursal.direccion || '') +
       (enlace ? '<br>📍 <a href="' + esc(enlace) + '" target="_blank" rel="noopener">Ver ubicación</a>' : '') +
@@ -488,11 +502,99 @@ function mostrarCercanas(preseleccionar){
   cont.querySelectorAll('.cercana').forEach(el => {
     const elegir = () => {
       elegirCourierSucursal(el.dataset.courier, el.dataset.sucursal);
-      mostrarCercanas(false);
+      renderCercanas();
     };
     el.addEventListener('click', (e) => { if (e.target.tagName !== 'A') elegir(); });
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
   });
+}
+async function distanciasPorCarretera(candidatas){
+  // OSRM público: gratis, sin llave y con CORS. Una sola petición calcula
+  // distancia y duración por carretera desde el cliente a las candidatas.
+  const coordenadas = [ubicacionCliente.lng + ',' + ubicacionCliente.lat]
+    .concat(candidatas.map(x => x.lng + ',' + x.lat)).join(';');
+  const url = 'https://router.project-osrm.org/table/v1/driving/' + coordenadas +
+    '?sources=0&annotations=distance,duration';
+  const control = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const temporizador = control ? setTimeout(() => control.abort(), 6000) : null;
+  try {
+    const res = await fetch(url, control ? { signal: control.signal } : undefined);
+    if (!res.ok) throw new Error('osrm-' + res.status);
+    const datos = await res.json();
+    const distancias = datos && datos.distances && datos.distances[0];
+    const duraciones = datos && datos.durations && datos.durations[0];
+    if (!datos || datos.code !== 'Ok' || !Array.isArray(distancias) || distancias.length !== candidatas.length + 1) {
+      throw new Error('osrm-respuesta');
+    }
+    return candidatas.map((x, i) => {
+      const metros = Number(distancias[i + 1]);
+      const segundos = Array.isArray(duraciones) ? Number(duraciones[i + 1]) : NaN;
+      return Object.assign({}, x, {
+        distanciaCarretera: Number.isFinite(metros) ? metros / 1000 : NaN,
+        duracionCarretera: Number.isFinite(segundos) ? segundos : NaN
+      });
+    });
+  } finally {
+    if (temporizador) clearTimeout(temporizador);
+  }
+}
+async function mostrarCercanas(preseleccionar){
+  const cont = $('cercanas');
+  if (!ubicacionCliente){
+    cercanasToken++;
+    cercanasActuales = [];
+    cercanasClave = '';
+    cont.innerHTML = '';
+    return;
+  }
+  const clave = ubicacionCliente.lat.toFixed(6) + ',' + ubicacionCliente.lng.toFixed(6) + '|' + couriers.length;
+  if (clave === cercanasClave && cercanasActuales.length){
+    if (preseleccionar) elegirCourierSucursal(cercanasActuales[0].courier, valorSucursal(cercanasActuales[0].sucursal));
+    renderCercanas();
+    return;
+  }
+  const token = ++cercanasToken;
+  const seleccionInicial = $('courier').value + '|' + $('sucursal').value;
+  // La línea recta solo preselecciona 15 candidatas; el orden final de las
+  // 8 mostradas se decide con la distancia real por carretera.
+  const candidatas = sucursalesConCoordenadas()
+    .map(x => Object.assign({}, x, { distancia: distanciaKm(ubicacionCliente.lat, ubicacionCliente.lng, x.lat, x.lng) }))
+    .sort((a, b) => a.distancia - b.distancia)
+    .slice(0, 15);
+  if (!candidatas.length){
+    cercanasActuales = [];
+    cercanasTipo = 'recta';
+    cercanasClave = couriers.length ? clave : '';
+    renderCercanas();
+    return;
+  }
+  cont.innerHTML = '<div class="nota">Calculando la distancia por carretera a las sucursales más cercanas...</div>';
+  let resultado;
+  let tipo;
+  try {
+    const porCarretera = await distanciasPorCarretera(candidatas);
+    const conRuta = porCarretera
+      .filter(x => Number.isFinite(x.distanciaCarretera))
+      .sort((a, b) => a.distanciaCarretera - b.distanciaCarretera);
+    if (!conRuta.length) throw new Error('osrm-sin-rutas');
+    resultado = conRuta.slice(0, 8);
+    if (resultado.length < 8) {
+      resultado = resultado.concat(porCarretera.filter(x => !Number.isFinite(x.distanciaCarretera)))
+        .slice(0, 8);
+    }
+    tipo = 'carretera';
+  } catch (_) {
+    resultado = candidatas.slice(0, 8);
+    tipo = 'recta';
+  }
+  if (token !== cercanasToken) return;
+  cercanasActuales = resultado;
+  cercanasTipo = tipo;
+  cercanasClave = clave;
+  if (preseleccionar && seleccionInicial === $('courier').value + '|' + $('sucursal').value) {
+    elegirCourierSucursal(resultado[0].courier, valorSucursal(resultado[0].sucursal));
+  }
+  renderCercanas();
 }
 function ponerUbicacion(lat, lng, metodo){
   lat = Number(lat); lng = Number(lng);

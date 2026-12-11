@@ -21,7 +21,10 @@ de courier en República Dominicana.
 
 - Ubicación del cliente (opcional): botón de geolocalización, mapa Leaflet +
   OpenStreetMap con buscador Nominatim y pin movible, o link de Google Maps
-  pegado. Calcula distancia haversine a las sucursales con coordenadas,
-  muestra las más cercanas y preselecciona la primera; el cliente puede
-  cambiar courier/sucursal manualmente. El envío guarda
-  `datos.ubicacionCliente` con lat, lng y método.
+  pegado. La distancia en línea recta preselecciona 15 sucursales y OSRM
+  (gratis, sin llave) calcula distancia y tiempo por carretera en una sola
+  petición; muestra las 8 más cercanas por carretera y preselecciona la
+  primera. Si OSRM falla o tarda más de 6 segundos, muestra las 8 por
+  distancia en línea recta, rotuladas como tal. El cliente puede cambiar
+  courier/sucursal manualmente. El envío guarda `datos.ubicacionCliente`
+  con lat, lng y método.
