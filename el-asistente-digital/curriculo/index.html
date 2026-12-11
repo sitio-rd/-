@@ -161,6 +161,13 @@
         <div class="estado-foto" id="estado-curriculo">Foto lista ✓</div>
       </div>
       </div>
+      <div class="foto">
+        <label for="foto-licencia" style="margin-top:0">Foto de la licencia de conducir (parte delantera) <span class="importancia opcional">Opcional</span></label>
+        <p class="hint">Solo si tienes licencia. Si no tienes, déjalo en blanco.</p>
+        <input type="file" id="foto-licencia" accept="image/*">
+        <img id="prev-licencia" alt="Vista previa de la licencia de conducir por delante">
+        <div class="estado-foto" id="estado-licencia">Foto lista ✓</div>
+      </div>
     </div></div></section>
 
     <section class="card sec" data-sec="puesto"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">2</span><span class="sec-heading"><span class="sec-title">Puesto que buscas</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
@@ -268,8 +275,8 @@ const CLAVE_LOCAL = 'ead-curriculo-v1';
 
 const $ = (id) => document.getElementById(id);
 let recordId = null;
-// fotos: { frente|detras|curriculo: {dataUrl, url, subida} }
-let fotos = { frente:{}, detras:{}, curriculo:{} };
+// fotos: { frente|detras|curriculo|licencia: {dataUrl, url, subida} }
+let fotos = { frente:{}, detras:{}, curriculo:{}, licencia:{} };
 
 function headersSB(extra){
   return Object.assign({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, extra || {});
@@ -542,7 +549,7 @@ function mostrarFoto(clave){
   const src = f.dataUrl || f.url || '';
   if (src){ img.src = src; img.style.display = 'block'; est.style.display = 'block'; }
   else { img.removeAttribute('src'); img.style.display = 'none'; est.style.display = 'none'; }
-  actualizarToggleFotos(!!src);
+  if (clave !== 'licencia') actualizarToggleFotos(!!src);
 }
 function comprimirFoto(file){
   return new Promise((resolve, reject) => {
@@ -561,7 +568,7 @@ function comprimirFoto(file){
     img.src = url;
   });
 }
-['frente','detras','curriculo'].forEach(clave => {
+['frente','detras','curriculo','licencia'].forEach(clave => {
   $('foto-' + clave).addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -588,7 +595,7 @@ function guardarLocal(){
       // Si las fotos no caben, guarda al menos los textos.
       try {
         const sinFotos = { datos: paquete.datos, recordId, guardadoEn: paquete.guardadoEn,
-          fotos: { frente:{url:fotos.frente.url||''}, detras:{url:fotos.detras.url||''}, curriculo:{url:fotos.curriculo.url||''} } };
+          fotos: { frente:{url:fotos.frente.url||''}, detras:{url:fotos.detras.url||''}, curriculo:{url:fotos.curriculo.url||''}, licencia:{url:fotos.licencia.url||''} } };
         localStorage.setItem(CLAVE_LOCAL, JSON.stringify(sinFotos));
       } catch (__) {}
     }
@@ -601,9 +608,9 @@ function restaurarLocal(){
     if (!raw) return false;
     const p = JSON.parse(raw);
     if (p.datos) rellenar(p.datos);
-    if (p.fotos) fotos = Object.assign({ frente:{}, detras:{}, curriculo:{} }, p.fotos);
+    if (p.fotos) fotos = Object.assign({ frente:{}, detras:{}, curriculo:{}, licencia:{} }, p.fotos);
     recordId = p.recordId || null;
-    ['frente','detras','curriculo'].forEach(mostrarFoto);
+    ['frente','detras','curriculo','licencia'].forEach(mostrarFoto);
     if (p.datos && (p.datos.nombre || p.datos.telefono))
       $('guardado').innerHTML = '✓ Recuperamos lo que habías escrito en <b>este dispositivo</b>.';
     return true;
@@ -655,12 +662,14 @@ $('btn-recuperar').addEventListener('click', async () => {
     const fila = filas[0];
     recordId = fila.id;
     rellenar(fila.datos || {});
+    const urlLicenciaGuardada = fila.foto_licencia_frente || (fila.datos && fila.datos.fotoLicenciaFrente) || '';
     fotos = {
       frente:    { url: fila.foto_cedula_frente || '', subida: !!fila.foto_cedula_frente },
       detras:    { url: fila.foto_cedula_detras || '', subida: !!fila.foto_cedula_detras },
-      curriculo: { url: fila.foto_curriculo || '', subida: !!fila.foto_curriculo }
+      curriculo: { url: fila.foto_curriculo || '', subida: !!fila.foto_curriculo },
+      licencia:  { url: urlLicenciaGuardada, subida: !!urlLicenciaGuardada }
     };
-    ['frente','detras','curriculo'].forEach(mostrarFoto);
+    ['frente','detras','curriculo','licencia'].forEach(mostrarFoto);
     guardarLocal();
     aviso('aviso-recuperar', 'ok', '¡Listo, ' + (fila.nombre || '') + '! Cargamos tus datos. Revísalos, completa lo que falte y pulsa «Enviar mis datos» para actualizarlos.');
   } catch (_) {
@@ -707,26 +716,32 @@ $('formulario').addEventListener('submit', async (e) => {
     const urlFrente = await subirFoto('frente');
     const urlDetras = await subirFoto('detras');
     const urlCurriculo = await subirFoto('curriculo');
+    const urlLicencia = await subirFoto('licencia');
+    const datosEnviar = Object.assign({}, d, { fotoLicenciaFrente: urlLicencia || null });
     const payload = {
-      telefono: tel, nombre: d.nombre, correo: d.correo, datos: d,
+      telefono: tel, nombre: d.nombre, correo: d.correo, datos: datosEnviar,
       foto_cedula_frente: urlFrente || null,
       foto_cedula_detras: urlDetras || null,
       foto_curriculo: urlCurriculo || null,
+      foto_licencia_frente: urlLicencia || null,
       actualizado_en: new Date().toISOString()
     };
-    let res;
-    if (recordId){
-      res = await fetch(SUPABASE_URL + '/rest/v1/' + TABLA + '?id=eq.' + recordId, {
-        method: 'PATCH',
+    const guardarRegistro = (cuerpo) => fetch(
+      SUPABASE_URL + '/rest/v1/' + TABLA + (recordId ? '?id=eq.' + recordId : ''), {
+        method: recordId ? 'PATCH' : 'POST',
         headers: headersSB({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
-        body: JSON.stringify(payload)
+        body: JSON.stringify(cuerpo)
       });
-    } else {
-      res = await fetch(SUPABASE_URL + '/rest/v1/' + TABLA, {
-        method: 'POST',
-        headers: headersSB({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
-        body: JSON.stringify(payload)
-      });
+    let res = await guardarRegistro(payload);
+    if (!res.ok){
+      // Compatibilidad mientras se agrega la columna: la URL ya va también
+      // en datos.fotoLicenciaFrente, así el envío no se pierde.
+      const detalle = await res.clone().text();
+      if (/foto_licencia_frente|schema cache|42703|PGRST204/.test(detalle)){
+        const payloadSinColumna = Object.assign({}, payload);
+        delete payloadSinColumna.foto_licencia_frente;
+        res = await guardarRegistro(payloadSinColumna);
+      }
     }
     if (!res.ok) throw new Error('sb-' + res.status);
     const filas = await res.json();

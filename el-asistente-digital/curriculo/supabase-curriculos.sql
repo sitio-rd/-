@@ -14,6 +14,7 @@ create table if not exists public.curriculos (
   foto_cedula_frente text,
   foto_cedula_detras text,
   foto_curriculo text,
+  foto_licencia_frente text,
   creado_en timestamptz not null default now(),
   actualizado_en timestamptz not null default now()
 );
@@ -48,3 +49,10 @@ drop policy if exists "anon leer fotos curriculos" on storage.objects;
 create policy "anon leer fotos curriculos" on storage.objects
   for select to anon
   using (bucket_id = 'imagenes' and name like 'curriculos/%');
+
+
+-- Actualización 2026-12-11: foto opcional de la licencia de conducir
+-- (solo parte delantera). Para bases ya creadas, correr esta línea en el
+-- SQL Editor del dashboard de Supabase.
+alter table public.curriculos
+  add column if not exists foto_licencia_frente text;

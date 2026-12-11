@@ -4,7 +4,8 @@ Página pública para que el cliente llene los datos de su currículo:
 `https://sitio-rd.github.io/-/el-asistente-digital/curriculo/`
 
 - Formulario en español, 8 secciones: datos personales (con fotos de la
-  cédula por delante y por detrás y foto para el currículo), puesto que
+  cédula por delante y por detrás, foto para el currículo y foto
+  opcional de la licencia de conducir por delante), puesto que
   busca, estudios, experiencia laboral (repetible), habilidades, cursos
   (repetible), idiomas (opcional, repetible) y 3 referencias personales.
 - **Autoguardado**: cada cambio se guarda en el `localStorage` del
@@ -27,6 +28,10 @@ Correr `supabase-curriculos.sql` en el SQL Editor del dashboard de
 Supabase. Crea la tabla `curriculos`, políticas anon permisivas (mismo
 patrón que citas, orden de Jason de activar todos los permisos) y el
 permiso para subir las fotos a `imagenes/curriculos/`.
+La foto opcional de la licencia se guarda en la columna
+`foto_licencia_frente`; en bases ya creadas hay que correr el
+`alter table ... add column if not exists foto_licencia_frente` que va
+incluido al final del SQL.
 
 ## Vigilante
 
