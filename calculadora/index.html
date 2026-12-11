@@ -1,113 +1,15 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculadora</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
-  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #111827; padding: 16px; }
-  .calc { width: 100%; max-width: 340px; background: #1f2937; border-radius: 20px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
-  .display { background: #111827; color: #fff; font-size: 2.4rem; text-align: right; padding: 14px; border-radius: 12px; min-height: 84px; overflow: hidden; word-break: break-all; }
-  .display small { display: block; font-size: 1rem; color: #9ca3af; min-height: 1.2em; }
-  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
-  button { border: none; border-radius: 12px; font-size: 1.4rem; padding: 18px 0; cursor: pointer; background: #374151; color: #fff; }
-  button:active { filter: brightness(1.25); }
-  .op { background: #f59e0b; }
-  .eq { background: #10b981; }
-  .fn { background: #4b5563; }
-  .zero { grid-column: span 2; }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora — El Asistente Digital</title>
+<link rel="canonical" href="https://sitio-rd.github.io/-/el-asistente-digital/calculadora/">
+<meta http-equiv="refresh" content="0; url=https://sitio-rd.github.io/-/el-asistente-digital/calculadora/">
+<style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#EBF7F8;color:#155A83;display:flex;min-height:100vh;margin:0;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}a{color:#2B7FAB;font-weight:600}</style>
+<script>location.replace("https://sitio-rd.github.io/-/el-asistente-digital/calculadora/"+location.search+location.hash);</script>
 </head>
 <body>
-<div class="calc">
-  <div class="display"><small id="hist"></small><span id="out">0</span></div>
-  <div class="keys">
-    <button class="fn" data-a="clear">C</button>
-    <button class="fn" data-a="back">&#9003;</button>
-    <button class="fn" data-a="pct">%</button>
-    <button class="op" data-a="op" data-v="/">&divide;</button>
-    <button data-a="num" data-v="7">7</button>
-    <button data-a="num" data-v="8">8</button>
-    <button data-a="num" data-v="9">9</button>
-    <button class="op" data-a="op" data-v="*">&times;</button>
-    <button data-a="num" data-v="4">4</button>
-    <button data-a="num" data-v="5">5</button>
-    <button data-a="num" data-v="6">6</button>
-    <button class="op" data-a="op" data-v="-">&minus;</button>
-    <button data-a="num" data-v="1">1</button>
-    <button data-a="num" data-v="2">2</button>
-    <button data-a="num" data-v="3">3</button>
-    <button class="op" data-a="op" data-v="+">+</button>
-    <button class="fn" data-a="sign">&plusmn;</button>
-    <button class="zero" data-a="num" data-v="0">0</button>
-    <button data-a="dot">.</button>
-    <button class="eq" data-a="eq">=</button>
-  </div>
-</div>
-<script>
-  var out = document.getElementById('out');
-  var hist = document.getElementById('hist');
-  var cur = '0', prev = null, op = null, reset = false;
-
-  function show() { out.textContent = cur; }
-  function fmt(n) {
-    var r = Math.round(n * 1e10) / 1e10;
-    return String(r).length > 12 ? r.toExponential(6) : String(r);
-  }
-  function calc(a, b, o) {
-    a = parseFloat(a); b = parseFloat(b);
-    if (o === '+') return a + b;
-    if (o === '-') return a - b;
-    if (o === '*') return a * b;
-    if (o === '/') return b === 0 ? NaN : a / b;
-    return b;
-  }
-  function sym(o) { return { '+': '+', '-': '\u2212', '*': '\u00d7', '/': '\u00f7' }[o] || ''; }
-
-  document.querySelectorAll('button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var a = b.dataset.a, v = b.dataset.v;
-      if (a === 'num') {
-        if (reset) { cur = '0'; reset = false; }
-        if (cur.replace('-', '').replace('.', '').length < 12) {
-          cur = (cur === '0') ? v : cur + v;
-        }
-      } else if (a === 'dot') {
-        if (reset) { cur = '0'; reset = false; }
-        if (cur.indexOf('.') === -1) cur += '.';
-      } else if (a === 'clear') {
-        cur = '0'; prev = null; op = null; hist.textContent = '';
-      } else if (a === 'back') {
-        if (!reset) { cur = cur.length > 1 ? cur.slice(0, -1) : '0'; if (cur === '-') cur = '0'; }
-      } else if (a === 'sign') {
-        if (cur !== '0') cur = cur.charAt(0) === '-' ? cur.slice(1) : '-' + cur;
-      } else if (a === 'pct') {
-        cur = fmt(parseFloat(cur) / 100);
-      } else if (a === 'op') {
-        if (op !== null && !reset) cur = fmt(calc(prev, cur, op));
-        prev = cur; op = v; reset = true;
-        hist.textContent = fmt(parseFloat(prev)) + ' ' + sym(op);
-      } else if (a === 'eq') {
-        if (op !== null) {
-          var r = calc(prev, cur, op);
-          hist.textContent = fmt(parseFloat(prev)) + ' ' + sym(op) + ' ' + fmt(parseFloat(cur)) + ' =';
-          cur = isNaN(r) ? 'Error' : fmt(r);
-          prev = null; op = null; reset = true;
-        }
-      }
-      show();
-    });
-  });
-  document.addEventListener('keydown', function (e) {
-    var k = e.key;
-    if (/^[0-9]$/.test(k)) document.querySelector('[data-v="' + k + '"]').click();
-    else if (k === '.') document.querySelector('[data-a="dot"]').click();
-    else if (k === '+' || k === '-' || k === '*' || k === '/') document.querySelector('[data-a="op"][data-v="' + k + '"]').click();
-    else if (k === 'Enter' || k === '=') document.querySelector('[data-a="eq"]').click();
-    else if (k === 'Backspace') document.querySelector('[data-a="back"]').click();
-    else if (k === 'Escape') document.querySelector('[data-a="clear"]').click();
-  });
-</script>
+<p>Esta página se mudó. Si no eres redirigido automáticamente, <a href="https://sitio-rd.github.io/-/el-asistente-digital/calculadora/">toca aquí para continuar</a>.</p>
 </body>
 </html>
