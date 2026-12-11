@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tu cuenta de courier — El Asistente Digital</title>
 <meta name="description" content="Completa tus datos y El Asistente Digital te crea tu cuenta de courier.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{
     --azul-oscuro:#155A83; --azul-medio:#2B7FAB; --cian:#3FBCD2;
@@ -108,6 +109,12 @@
 
   .courier-info{margin-top:12px}
   .courier-info:empty{display:none}
+  #mapa{height:320px;border:1.5px solid var(--borde);border-radius:13px;margin-top:12px;z-index:0}
+  .cercana{display:block;width:100%;text-align:left;border:1.5px solid var(--borde);background:#fbfdfe;border-radius:12px;padding:12px 14px;margin:10px 0;cursor:pointer;font:inherit;color:var(--texto)}
+  .cercana.elegida{border-color:var(--azul-medio);background:#e8f5f9}
+  .cercana b{color:var(--azul-oscuro)}
+  .cercana .dist{float:right;font-weight:800;color:var(--azul-medio)}
+  .resultado-busqueda{display:block;width:100%;text-align:left;border:1.5px solid var(--borde);background:#fff;border-radius:11px;padding:11px 13px;margin:8px 0;cursor:pointer;font:inherit;color:var(--texto)}
 </style>
 </head>
 <body>
@@ -132,7 +139,27 @@
   </section>
 
   <form id="formulario" novalidate>
-    <section class="card sec abierta" data-sec="courier"><button type="button" class="sec-toggle" aria-expanded="true"><span class="sec-num">1</span><span class="sec-heading"><span class="sec-title">Elige tu courier</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec abierta" data-sec="ubicacion"><button type="button" class="sec-toggle" aria-expanded="true"><span class="sec-num">1</span><span class="sec-heading"><span class="sec-title">Encuentra tu sucursal más cercana</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+      <p class="hint" style="margin-top:0">Indica tu ubicación y te mostramos los couriers y sucursales más cercanos. Si prefieres, puedes saltar esto y elegir tu courier manualmente en la siguiente sección.</p>
+      <button type="button" class="agregar" id="btn-ubicacion-actual">📍 Usar mi ubicación actual</button>
+      <label for="buscar-direccion">O busca una dirección</label>
+      <div class="fila" style="align-items:flex-end">
+        <div><input type="text" id="buscar-direccion" placeholder="Ej: Av. Winston Churchill, Santo Domingo"></div>
+        <button type="button" class="secundario" id="btn-buscar-direccion">Buscar</button>
+      </div>
+      <div id="resultados-busqueda"></div>
+      <div id="mapa" aria-label="Mapa para colocar tu ubicación"></div>
+      <p class="hint">Toca el mapa o arrastra el pin hasta tu casa, tu trabajo o el punto que prefieras.</p>
+      <label for="link-maps">O pega un link de Google Maps de tu ubicación</label>
+      <div class="fila" style="align-items:flex-end">
+        <div><input type="text" id="link-maps" inputmode="url" placeholder="Pega aquí el link de Google Maps"></div>
+        <button type="button" class="secundario" id="btn-link-maps">Usar este link</button>
+      </div>
+      <div class="aviso" id="aviso-ubicacion" role="status"></div>
+      <div id="cercanas"></div>
+    </div></div></section>
+
+    <section class="card sec abierta" data-sec="courier"><button type="button" class="sec-toggle" aria-expanded="true"><span class="sec-num">2</span><span class="sec-heading"><span class="sec-title">Elige tu courier</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <label for="courier">¿Con qué courier quieres tu cuenta? <span class="req">*</span></label>
       <select id="courier">
         <option value="">Cargando couriers...</option>
@@ -166,7 +193,7 @@
       </div>
     </div></div></section>
 
-    <section class="card sec" data-sec="personales"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">2</span><span class="sec-heading"><span class="sec-title">Datos personales</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec" data-sec="personales"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">3</span><span class="sec-heading"><span class="sec-title">Datos personales</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <label for="nombre">Nombre completo <span class="req">*</span></label>
       <input type="text" id="nombre" autocomplete="name" placeholder="Tu nombre y apellidos, como salen en tu cédula">
       <label for="cedula">Número de cédula <span class="req">*</span></label>
@@ -182,7 +209,7 @@
       <input type="text" id="fecha-nacimiento" inputmode="numeric" autocomplete="bday" placeholder="Ej: 15/03/1998">
     </div></div></section>
 
-    <section class="card sec" data-sec="direccion"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">3</span><span class="sec-heading"><span class="sec-title">Dirección de entrega</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec" data-sec="direccion"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">4</span><span class="sec-heading"><span class="sec-title">Dirección de entrega</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <label for="direccion">Dirección <span class="req">*</span></label>
       <input type="text" id="direccion" autocomplete="street-address" placeholder="Calle, número de casa o apartamento">
       <label for="sector">Sector <span class="req">*</span></label>
@@ -201,7 +228,7 @@
       <input type="text" id="referencia" placeholder="Ej: cerca de la farmacia, frente al colmado...">
     </div></div></section>
 
-    <section class="card sec" data-sec="adicionales"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">4</span><span class="sec-heading"><span class="sec-title">Datos adicionales</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec" data-sec="adicionales"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">5</span><span class="sec-heading"><span class="sec-title">Datos adicionales</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <label>¿Cómo prefieres recibir tus paquetes?</label>
       <div class="radios">
         <label><input type="radio" name="entrega" value="Recoger en sucursal">Recoger en sucursal</label>
@@ -231,6 +258,7 @@
   <a href="https://wa.me/18294256997" target="_blank" rel="noopener">+1 829-425-6997</a></p>
 </footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // === CONFIGURACION Supabase (proyecto de El Asistente Digital) ===
 const SUPABASE_URL = 'https://iogkqxlnejcrztwhntec.supabase.co';
@@ -246,6 +274,9 @@ let couriers = [];
 let courierPendiente = '';
 let sucursalPendiente = '';
 let fotoCedula = {};
+let ubicacionCliente = null;
+let mapa = null;
+let pin = null;
 
 function headersSB(extra){
   return Object.assign({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, extra || {});
@@ -346,6 +377,193 @@ function mostrarInfoCourier(){
   info.textContent = partes.join(' · ');
 }
 
+
+// ---------- Ubicación del cliente y sucursales cercanas ----------
+function initMapa(){
+  if (mapa || typeof L === 'undefined') {
+    if (typeof L === 'undefined') $('mapa').innerHTML = '<p class="hint" style="padding:14px">El mapa no cargó. Puedes usar tu ubicación actual, buscar una dirección o pegar un link de Google Maps.</p>';
+    return;
+  }
+  mapa = L.map('mapa').setView([18.4861, -69.9312], 12);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+  }).addTo(mapa);
+  mapa.on('click', (e) => ponerUbicacion(e.latlng.lat, e.latlng.lng, 'pin'));
+  if (ubicacionCliente) ponerPin(ubicacionCliente.lat, ubicacionCliente.lng, true);
+  setTimeout(() => mapa.invalidateSize(), 250);
+}
+function ponerPin(lat, lng, centrar){
+  initMapa();
+  if (!mapa) return;
+  if (!pin){
+    pin = L.marker([lat, lng], { draggable: true }).addTo(mapa);
+    pin.on('dragend', () => {
+      const pos = pin.getLatLng();
+      ponerUbicacion(pos.lat, pos.lng, 'pin');
+    });
+  } else {
+    pin.setLatLng([lat, lng]);
+  }
+  if (centrar) mapa.setView([lat, lng], Math.max(mapa.getZoom(), 14));
+}
+function distanciaKm(aLat, aLng, bLat, bLng){
+  const R = 6371;
+  const dLat = (bLat - aLat) * Math.PI / 180;
+  const dLng = (bLng - aLng) * Math.PI / 180;
+  const s = Math.sin(dLat / 2) ** 2 +
+    Math.cos(aLat * Math.PI / 180) * Math.cos(bLat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+function formatoDistancia(km){
+  if (km < 1) return 'a ' + Math.round(km * 1000) + ' m aprox.';
+  return 'a ' + km.toFixed(km < 10 ? 1 : 0) + ' km aprox.';
+}
+function sucursalesConCoordenadas(){
+  const lista = [];
+  couriers.forEach(c => {
+    (Array.isArray(c.sucursales) ? c.sucursales : []).forEach(s => {
+      const lat = Number(s && s.lat), lng = Number(s && s.lng);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) lista.push({ courier: c.nombre, sucursal: s, lat, lng });
+    });
+  });
+  return lista;
+}
+function elegirCourierSucursal(courierNombre, sucursalValor){
+  courierPendiente = courierNombre;
+  sucursalPendiente = sucursalValor;
+  $('courier').value = courierNombre;
+  actualizarCondicionales();
+  actualizarResumenes();
+  guardarLocal();
+}
+function mostrarCercanas(preseleccionar){
+  const cont = $('cercanas');
+  if (!ubicacionCliente){ cont.innerHTML = ''; return; }
+  const cercanas = sucursalesConCoordenadas()
+    .map(x => Object.assign({}, x, { distancia: distanciaKm(ubicacionCliente.lat, ubicacionCliente.lng, x.lat, x.lng) }))
+    .sort((a, b) => a.distancia - b.distancia)
+    .slice(0, 8);
+  if (!cercanas.length){
+    cont.innerHTML = '<div class="nota">Guardamos tu ubicación. Todavía no tenemos coordenadas de sucursales para calcular cercanía; elige tu courier manualmente en la siguiente sección.</div>';
+    return;
+  }
+  if (preseleccionar){
+    const primera = cercanas[0];
+    elegirCourierSucursal(primera.courier, valorSucursal(primera.sucursal));
+  }
+  cont.innerHTML = '<label>Sucursales más cercanas a ti</label>' + cercanas.map((x, i) => {
+    const valor = valorSucursal(x.sucursal);
+    const elegida = $('courier').value === x.courier && $('sucursal').value === valor;
+    const enlace = enlaceUbicacion(x.courier, x.sucursal);
+    return '<div class="cercana' + (elegida ? ' elegida' : '') + '" role="button" tabindex="0" data-courier="' + esc(x.courier) + '" data-sucursal="' + esc(valor) + '">' +
+      '<span class="dist">' + esc(formatoDistancia(x.distancia)) + '</span>' +
+      '<b>' + (i + 1) + '. ' + esc(x.courier) + (x.sucursal.nombre ? ' — ' + esc(x.sucursal.nombre) : '') + '</b><br>' +
+      esc(x.sucursal.direccion || '') +
+      (enlace ? '<br>📍 <a href="' + esc(enlace) + '" target="_blank" rel="noopener">Ver ubicación</a>' : '') +
+      (elegida ? '<br><b>✓ Elegida</b>' : '') +
+      '</div>';
+  }).join('');
+  cont.querySelectorAll('.cercana').forEach(el => {
+    const elegir = () => {
+      elegirCourierSucursal(el.dataset.courier, el.dataset.sucursal);
+      mostrarCercanas(false);
+    };
+    el.addEventListener('click', (e) => { if (e.target.tagName !== 'A') elegir(); });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
+  });
+}
+function ponerUbicacion(lat, lng, metodo){
+  lat = Number(lat); lng = Number(lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+  ubicacionCliente = { lat, lng, metodo };
+  ponerPin(lat, lng, true);
+  mostrarCercanas(true);
+  actualizarResumenes();
+  guardarLocal();
+}
+function parsearLinkMaps(texto){
+  let t = String(texto || '').trim();
+  try { t = decodeURIComponent(t); } catch (_) {}
+  const patrones = [
+    /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
+    /[?&](?:q|query|ll|center|destination)=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
+    /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,
+    /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/
+  ];
+  for (const re of patrones){
+    const m = t.match(re);
+    if (m) return { lat: Number(m[1]), lng: Number(m[2]) };
+  }
+  return null;
+}
+$('btn-ubicacion-actual').addEventListener('click', () => {
+  if (!navigator.geolocation){
+    aviso('aviso-ubicacion', 'error', 'Este teléfono no permite usar la ubicación automática. Busca tu dirección o coloca el pin en el mapa.');
+    return;
+  }
+  const btn = $('btn-ubicacion-actual');
+  btn.disabled = true; btn.textContent = 'Buscando tu ubicación...';
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      btn.disabled = false; btn.textContent = '📍 Usar mi ubicación actual';
+      ponerUbicacion(pos.coords.latitude, pos.coords.longitude, 'gps');
+      aviso('aviso-ubicacion', 'ok', '¡Listo! Te mostramos las sucursales más cercanas y elegimos la primera. Puedes cambiarla si quieres.');
+    },
+    () => {
+      btn.disabled = false; btn.textContent = '📍 Usar mi ubicación actual';
+      aviso('aviso-ubicacion', 'error', 'No pudimos obtener tu ubicación. Revisa el permiso de ubicación o coloca el pin en el mapa.');
+    },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+  );
+});
+$('btn-buscar-direccion').addEventListener('click', async () => {
+  const q = $('buscar-direccion').value.trim();
+  if (!q){
+    aviso('aviso-ubicacion', 'error', 'Escribe una dirección o un sector para buscarlo en el mapa.');
+    return;
+  }
+  const btn = $('btn-buscar-direccion');
+  btn.disabled = true; btn.textContent = 'Buscando...';
+  try {
+    const params = new URLSearchParams({ format: 'jsonv2', limit: '5', countrycodes: 'do', q: q + ', República Dominicana' });
+    const res = await fetch('https://nominatim.openstreetmap.org/search?' + params.toString(), {
+      headers: { 'Accept-Language': 'es' }
+    });
+    if (!res.ok) throw new Error('nominatim');
+    const resultados = await res.json();
+    const cont = $('resultados-busqueda');
+    if (!resultados.length){
+      cont.innerHTML = '';
+      aviso('aviso-ubicacion', 'error', 'No encontramos esa dirección. Prueba con el sector y la ciudad, o coloca el pin directamente en el mapa.');
+      return;
+    }
+    cont.innerHTML = resultados.map((r, i) =>
+      '<button type="button" class="resultado-busqueda" data-i="' + i + '">📍 ' + esc(r.display_name) + '</button>').join('');
+    cont.querySelectorAll('.resultado-busqueda').forEach(el => {
+      el.addEventListener('click', () => {
+        const r = resultados[Number(el.dataset.i)];
+        cont.innerHTML = '';
+        ponerUbicacion(Number(r.lat), Number(r.lon), 'busqueda');
+        aviso('aviso-ubicacion', 'ok', '¡Listo! Te mostramos las sucursales más cercanas a ese punto.');
+      });
+    });
+  } catch (_) {
+    aviso('aviso-ubicacion', 'error', 'No pudimos buscar la dirección ahora mismo. Coloca el pin en el mapa o pega un link de Google Maps.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Buscar';
+  }
+});
+$('btn-link-maps').addEventListener('click', () => {
+  const coords = parsearLinkMaps($('link-maps').value);
+  if (!coords){
+    aviso('aviso-ubicacion', 'error', 'Ese link no trae las coordenadas visibles (pasa con los links cortos de Google Maps). Mejor coloca el pin en el mapa o busca tu dirección arriba.');
+    return;
+  }
+  ponerUbicacion(coords.lat, coords.lng, 'link-maps');
+  aviso('aviso-ubicacion', 'ok', '¡Listo! Te mostramos las sucursales más cercanas a ese punto.');
+});
+
 // ---------- Recoger / rellenar ----------
 function recoger(){
   return {
@@ -369,7 +587,8 @@ function recoger(){
     referencia: $('referencia').value.trim(),
     entrega: radioVal('entrega'),
     notas: $('notas').value.trim(),
-    fotoCedulaUrl: fotoCedula.url || ''
+    fotoCedulaUrl: fotoCedula.url || '',
+    ubicacionCliente: ubicacionCliente
   };
 }
 function rellenar(d){
@@ -395,7 +614,10 @@ function rellenar(d){
   ponerRadio('entrega', d.entrega || '');
   $('notas').value = d.notas || '';
   if (d.fotoCedulaUrl) fotoCedula = { url: d.fotoCedulaUrl, subida: true };
+  ubicacionCliente = (d.ubicacionCliente && Number.isFinite(Number(d.ubicacionCliente.lat)) && Number.isFinite(Number(d.ubicacionCliente.lng)))
+    ? { lat: Number(d.ubicacionCliente.lat), lng: Number(d.ubicacionCliente.lng), metodo: d.ubicacionCliente.metodo || '' } : null;
   mostrarFoto();
+  if (ubicacionCliente){ ponerPin(ubicacionCliente.lat, ubicacionCliente.lng, true); mostrarCercanas(false); }
   actualizarCondicionales();
   actualizarResumenes();
 }
@@ -642,6 +864,7 @@ function marcarSeccion(clave, completa){
 }
 function actualizarResumenes(){
   const d = recoger();
+  marcarSeccion('ubicacion', !!ubicacionCliente);
   marcarSeccion('courier', !!d.courier && (d.courier !== 'Otro' || !!d.otroCourier) && (sucursalesDe(d.courier).length === 0 || !!d.sucursal) &&
     (d.tipoCuenta !== 'Empresa' || (!!d.empresa && soloDigitos(d.rnc).length >= 9)));
   marcarSeccion('personales', !!d.nombre && soloDigitos(d.cedula).length === 11 &&
@@ -654,6 +877,7 @@ document.addEventListener('input', actualizarResumenes);
 // ---------- Inicio ----------
 if (!restaurarLocal()) rellenar({});
 if (recordId) $('btn-enviar').textContent = 'Actualizar mis datos';
+initMapa();
 cargarCouriers();
 </script>
 </body>

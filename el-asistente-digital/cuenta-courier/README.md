@@ -8,7 +8,8 @@ de courier en República Dominicana.
 - Supabase: proyecto `iogkqxlnejcrztwhntec`
   - `public.couriers`: lista de couriers disponibles en Santo Domingo con sus
     sucursales en la columna `sucursales` (jsonb, objetos
-    `{nombre, direccion, ubicacion}` con link de Google Maps); los
+    `{nombre, direccion, ubicacion, lat, lng}` con link de Google Maps
+    y coordenadas cuando se pudieron obtener); los
     desplegables de courier y sucursal del formulario se cargan en vivo
     desde esta tabla y muestran «Ver ubicación» al elegir sucursal.
   - `public.cuentas_courier`: envíos del formulario (actualiza el mismo
@@ -17,3 +18,10 @@ de courier en República Dominicana.
 - Logo: se carga por link desde Supabase Storage; nunca subirlo a GitHub.
 - Vigilante: hook `cuentas-courier-nuevas`, revisa Supabase cada 5 segundos
   y avisa a Jason en su chat de WhatsApp con los datos faltantes.
+
+- Ubicación del cliente (opcional): botón de geolocalización, mapa Leaflet +
+  OpenStreetMap con buscador Nominatim y pin movible, o link de Google Maps
+  pegado. Calcula distancia haversine a las sucursales con coordenadas,
+  muestra las más cercanas y preselecciona la primera; el cliente puede
+  cambiar courier/sucursal manualmente. El envío guarda
+  `datos.ubicacionCliente` con lat, lng y método.
