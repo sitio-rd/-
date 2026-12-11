@@ -108,8 +108,10 @@
   @media (max-width:520px){ .fila{flex-direction:column;gap:0} header h1{font-size:1.45rem} .sec-toggle{gap:10px;padding:15px 14px} .sec-title{font-size:1.08rem} .importancia{font-size:.68rem;padding:3px 8px} }
 
   #mapa{height:320px;border:1.5px solid var(--borde);border-radius:13px;margin-top:12px;z-index:0}
-  .cercana{display:block;width:100%;text-align:left;border:1.5px solid var(--borde);background:#fbfdfe;border-radius:12px;padding:12px 14px;margin:10px 0;cursor:pointer;font:inherit;color:var(--texto)}
-  .cercana.elegida{border-color:var(--azul-medio);background:#e8f5f9}
+  .carrusel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 2px 14px;margin-top:4px;scrollbar-width:thin}
+  .cercana{flex:0 0 82%;max-width:340px;scroll-snap-align:start;text-align:left;border:1.5px solid var(--borde);background:#fbfdfe;border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--texto)}
+  .cercana.elegida{border:2px solid var(--ok);background:#e8f7ee}
+  .cercana .elegida-txt{color:var(--ok);font-weight:800}
   .cercana b{color:var(--azul-oscuro)}
   .cercana .dist{float:right;font-weight:800;color:var(--azul-medio);max-width:46%;text-align:right;line-height:1.3;margin-left:10px}
   .resultado-busqueda{display:block;width:100%;text-align:left;border:1.5px solid var(--borde);background:#fff;border-radius:11px;padding:11px 13px;margin:8px 0;cursor:pointer;font:inherit;color:var(--texto)}
@@ -137,7 +139,7 @@
   </section>
 
   <form id="formulario" novalidate>
-    <section class="card sec abierta" data-sec="ubicacion"><button type="button" class="sec-toggle" aria-expanded="true"><span class="sec-num">1</span><span class="sec-heading"><span class="sec-title">Encuentra tu sucursal más cercana</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec" data-sec="ubicacion"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">1</span><span class="sec-heading"><span class="sec-title">Encuentra tu sucursal más cercana</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <p class="hint" style="margin-top:0">Indica tu ubicación y te mostramos los couriers y sucursales más cercanos. Si prefieres, puedes saltar esto y elegir tu courier manualmente en la siguiente sección.</p>
       <button type="button" class="agregar" id="btn-ubicacion-actual">📍 Usar mi ubicación actual</button>
       <label for="buscar-direccion">O busca una dirección</label>
@@ -157,7 +159,7 @@
       <div id="cercanas"></div>
     </div></div></section>
 
-    <section class="card sec abierta" data-sec="courier"><button type="button" class="sec-toggle" aria-expanded="true"><span class="sec-num">2</span><span class="sec-heading"><span class="sec-title">Elige tu courier</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+    <section class="card sec" data-sec="courier"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">2</span><span class="sec-heading"><span class="sec-title">Elige tu courier</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <label for="courier">¿Con qué courier quieres tu cuenta? <span class="req">*</span></label>
       <select id="courier">
         <option value="">Cargando couriers...</option>
@@ -204,6 +206,12 @@
       <input type="tel" id="whatsapp" inputmode="tel" autocomplete="tel" placeholder="Ej: 829-000-0000">
       <label for="fecha-nacimiento">Fecha de nacimiento <span class="hint">(opcional)</span></label>
       <input type="text" id="fecha-nacimiento" inputmode="numeric" autocomplete="bday" placeholder="Ej: 15/03/1998">
+      <div class="foto">
+        <label for="foto-cedula" style="margin-top:0">Foto de tu cédula por delante <span class="req">*</span></label>
+        <input type="file" id="foto-cedula" accept="image/*">
+        <img id="prev-cedula" alt="Vista previa de tu cédula">
+        <div class="estado-foto" id="estado-cedula">Foto lista ✓</div>
+      </div>
     </div></div></section>
 
     <section class="card sec" data-sec="direccion"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">4</span><span class="sec-heading"><span class="sec-title">Dirección de entrega</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
@@ -230,13 +238,6 @@
       <div class="radios">
         <label><input type="radio" name="entrega" value="Recoger en sucursal">Recoger en sucursal</label>
         <label><input type="radio" name="entrega" value="Delivery a mi dirección">Delivery</label>
-      </div>
-      <div class="foto">
-        <label for="foto-cedula" style="margin-top:0">Foto de tu cédula por delante <span class="hint">(opcional)</span></label>
-        <p class="hint">Algunos couriers la piden para validar tu identidad. Si la subes ahora, avanzamos más rápido.</p>
-        <input type="file" id="foto-cedula" accept="image/*">
-        <img id="prev-cedula" alt="Vista previa de tu cédula">
-        <div class="estado-foto" id="estado-cedula">Foto lista ✓</div>
       </div>
       <label for="notas">Algo más que debamos saber</label>
       <textarea id="notas" placeholder="Ej: ya tengo cuenta en otro courier, quiero cambiarme, compro mucho por internet..."></textarea>
@@ -469,7 +470,9 @@ function renderCercanas(){
   const nota = cercanasTipo === 'carretera'
     ? 'Ordenadas por distancia por carretera. El tiempo es aproximado en vehículo, sin tráfico en vivo. Rutas: OSRM / OpenStreetMap.'
     : 'Ordenadas por distancia en línea recta, porque no pudimos calcular la ruta por carretera ahora mismo.';
-  cont.innerHTML = '<label>Sucursales más cercanas a ti</label><p class="hint">' + esc(nota) + '</p>' + cercanasActuales.map((x, i) => {
+  const carruselAntes = cont.querySelector('.carrusel');
+  const scrollAntes = carruselAntes ? carruselAntes.scrollLeft : 0;
+  cont.innerHTML = '<label>Sucursales más cercanas a ti</label><p class="hint">' + esc(nota) + ' Desliza hacia el lado para ver más opciones y toca la que prefieras.</p><div class="carrusel">' + cercanasActuales.map((x, i) => {
     const valor = valorSucursal(x.sucursal);
     const elegida = $('courier').value === x.courier && $('sucursal').value === valor;
     const enlace = enlaceUbicacion(x.courier, x.sucursal);
@@ -481,9 +484,11 @@ function renderCercanas(){
       '<b>' + (i + 1) + '. ' + esc(x.courier) + (x.sucursal.nombre ? ' — ' + esc(x.sucursal.nombre) : '') + '</b><br>' +
       esc(x.sucursal.direccion || '') +
       (enlace ? '<br>📍 <a href="' + esc(enlace) + '" target="_blank" rel="noopener">Ver ubicación</a>' : '') +
-      (elegida ? '<br><b>✓ Elegida</b>' : '') +
+      (elegida ? '<br><span class="elegida-txt">✓ Elegida</span>' : '') +
       '</div>';
-  }).join('');
+  }).join('') + '</div>';
+  const carrusel = cont.querySelector('.carrusel');
+  if (carrusel && scrollAntes) carrusel.scrollLeft = scrollAntes;
   cont.querySelectorAll('.cercana').forEach(el => {
     const elegir = () => {
       elegirCourierSucursal(el.dataset.courier, el.dataset.sucursal);
@@ -745,6 +750,7 @@ function faltantesObligatorios(d){
   if (soloDigitos(d.cedula).length !== 11) agregar('personales', 'Datos personales: tu número de cédula completo (11 dígitos)', '#cedula');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)) agregar('personales', 'Datos personales: un correo electrónico válido', '#correo');
   if (soloDigitos(d.telefono).length < 10) agregar('personales', 'Datos personales: tu número de teléfono completo (10 dígitos)', '#telefono');
+  if (!(fotoCedula.dataUrl || fotoCedula.url || d.fotoCedulaUrl)) agregar('personales', 'Datos personales: sube la foto de tu cédula por delante (es obligatoria)', '#foto-cedula');
   if (!d.direccion) agregar('direccion', 'Dirección de entrega: tu dirección', '#direccion');
   if (!d.sector) agregar('direccion', 'Dirección de entrega: tu sector', '#sector');
   if (!d.ciudad) agregar('direccion', 'Dirección de entrega: tu ciudad', '#ciudad');
@@ -752,7 +758,7 @@ function faltantesObligatorios(d){
   return faltan;
 }
 
-// ---------- Foto opcional de la cédula ----------
+// ---------- Foto obligatoria de la cédula (Datos personales) ----------
 function mostrarFoto(){
   const img = $('prev-cedula'), est = $('estado-cedula');
   const src = fotoCedula.dataUrl || fotoCedula.url || '';
@@ -783,6 +789,7 @@ $('foto-cedula').addEventListener('change', async (e) => {
     const dataUrl = await comprimirFoto(file);
     fotoCedula = { dataUrl, url: '', subida: false };
     mostrarFoto();
+    actualizarResumenes();
     guardarLocal();
   } catch (_) {
     aviso('aviso-envio', 'error', 'No pudimos leer esa foto. Intenta con otra imagen, por favor.');
@@ -951,6 +958,15 @@ document.querySelectorAll('.card.sec .sec-toggle').forEach(btn => {
     const sec = btn.closest('.card.sec');
     const ab = sec.classList.toggle('abierta');
     btn.setAttribute('aria-expanded', ab ? 'true' : 'false');
+    if (ab && sec.dataset.sec === 'ubicacion'){
+      setTimeout(() => {
+        initMapa();
+        if (mapa){
+          mapa.invalidateSize();
+          if (ubicacionCliente) ponerPin(ubicacionCliente.lat, ubicacionCliente.lng, true);
+        }
+      }, 380);
+    }
   });
 });
 function mostrarCond(id, mostrar){ $(id).classList.toggle('abierto', !!mostrar); }
@@ -975,9 +991,10 @@ function actualizarResumenes(){
   marcarSeccion('courier', !!d.courier && (d.courier !== 'Otro' || !!d.otroCourier) && (sucursalesDe(d.courier).length === 0 || !!d.sucursal) &&
     (d.tipoCuenta !== 'Empresa' || (!!d.empresa && soloDigitos(d.rnc).length >= 9)));
   marcarSeccion('personales', !!d.nombre && soloDigitos(d.cedula).length === 11 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo) && soloDigitos(d.telefono).length >= 10);
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo) && soloDigitos(d.telefono).length >= 10 &&
+    !!(fotoCedula.dataUrl || fotoCedula.url));
   marcarSeccion('direccion', !!d.direccion && !!d.sector && !!d.ciudad && !!d.provincia);
-  marcarSeccion('adicionales', !!d.entrega || !!d.notas || !!(fotoCedula.dataUrl || fotoCedula.url));
+  marcarSeccion('adicionales', !!d.entrega || !!d.notas);
 }
 document.addEventListener('input', actualizarResumenes);
 
