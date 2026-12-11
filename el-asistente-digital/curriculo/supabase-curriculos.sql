@@ -56,3 +56,10 @@ create policy "anon leer fotos curriculos" on storage.objects
 -- SQL Editor del dashboard de Supabase.
 alter table public.curriculos
   add column if not exists foto_licencia_frente text;
+
+-- Rellena la columna desde el respaldo en datos, por si algún cliente
+-- envió la foto antes de crearse la columna.
+update public.curriculos
+   set foto_licencia_frente = datos->>'fotoLicenciaFrente'
+ where foto_licencia_frente is null
+   and coalesce(datos->>'fotoLicenciaFrente', '') <> '';
