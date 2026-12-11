@@ -144,7 +144,7 @@
       <button type="button" class="agregar" id="btn-ubicacion-actual">📍 Usar mi ubicación actual</button>
       <label for="buscar-direccion">O busca una dirección</label>
       <div class="fila" style="align-items:flex-end">
-        <div><input type="text" id="buscar-direccion" placeholder="Ej: Av. Winston Churchill, Santo Domingo"></div>
+        <div><input type="text" id="buscar-direccion" placeholder="Ej: Av. Winston Churchill"></div>
         <button type="button" class="secundario" id="btn-buscar-direccion">Buscar</button>
       </div>
       <div id="resultados-busqueda"></div>
@@ -379,23 +379,8 @@ function mostrarInfoCourier(){
 
 
 // ---------- Ubicación del cliente y sucursales cercanas ----------
-function initMapa(){
-  if (mapa || typeof L === 'undefined') {
-    if (typeof L === 'undefined') $('mapa').innerHTML = '<p class="hint" style="padding:14px">El mapa no cargó. Puedes usar tu ubicación actual, buscar una dirección o pegar un link de Google Maps.</p>';
-    return;
-  }
-  mapa = L.map('mapa').setView([18.4861, -69.9312], 12);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-  }).addTo(mapa);
-  mapa.on('click', (e) => ponerUbicacion(e.latlng.lat, e.latlng.lng, 'pin'));
-  if (ubicacionCliente) ponerPin(ubicacionCliente.lat, ubicacionCliente.lng, true);
-  setTimeout(() => mapa.invalidateSize(), 250);
-}
-function ponerPin(lat, lng, centrar){
-  initMapa();
-  if (!mapa) return;
+const CENTRO_SANTO_DOMINGO = [18.4861, -69.9312];
+function crearPin(lat, lng){
   if (!pin){
     pin = L.marker([lat, lng], { draggable: true }).addTo(mapa);
     pin.on('dragend', () => {
@@ -405,7 +390,43 @@ function ponerPin(lat, lng, centrar){
   } else {
     pin.setLatLng([lat, lng]);
   }
-  if (centrar) mapa.setView([lat, lng], Math.max(mapa.getZoom(), 14));
+}
+function centrarEnPin(lat, lng){
+  // Recalcular el tamaño antes de centrar: si Leaflet tiene guardado un
+  // tamaño viejo del contenedor, el pin queda fuera del área visible.
+  mapa.invalidateSize();
+  mapa.setView([lat, lng], 15, { animate: false });
+  requestAnimationFrame(() => {
+    mapa.invalidateSize();
+    mapa.panTo([lat, lng], { animate: false });
+  });
+}
+function initMapa(){
+  if (mapa || typeof L === 'undefined') {
+    if (typeof L === 'undefined') $('mapa').innerHTML = '<p class="hint" style="padding:14px">El mapa no cargó. Puedes usar tu ubicación actual, buscar una dirección o pegar un link de Google Maps.</p>';
+    return;
+  }
+  mapa = L.map('mapa').setView(CENTRO_SANTO_DOMINGO, 12);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+  }).addTo(mapa);
+  mapa.on('click', (e) => ponerUbicacion(e.latlng.lat, e.latlng.lng, 'pin'));
+  // Pin inicial visible: en la ubicación guardada si la hay, o en el
+  // centro de Santo Domingo para que se pueda arrastrar desde el inicio.
+  if (ubicacionCliente){
+    crearPin(ubicacionCliente.lat, ubicacionCliente.lng);
+    centrarEnPin(ubicacionCliente.lat, ubicacionCliente.lng);
+  } else {
+    crearPin(CENTRO_SANTO_DOMINGO[0], CENTRO_SANTO_DOMINGO[1]);
+  }
+  setTimeout(() => mapa.invalidateSize(), 250);
+}
+function ponerPin(lat, lng, centrar){
+  initMapa();
+  if (!mapa) return;
+  crearPin(lat, lng);
+  if (centrar) centrarEnPin(lat, lng);
 }
 function distanciaKm(aLat, aLng, bLat, bLng){
   const R = 6371;
@@ -710,7 +731,7 @@ function guardarLocal(){
         localStorage.setItem(CLAVE_LOCAL, JSON.stringify(sinFoto));
       } catch (__) {}
     }
-    $('guardado').innerHTML = '✓ Tus datos se guardan solos en <b>este dispositivo</b> mientras escribes.';
+    $('guardado').textContent = '✓ Tus datos se guardan solos en este dispositivo mientras escribes.';
   }, 350);
 }
 function restaurarLocal(){
@@ -722,7 +743,7 @@ function restaurarLocal(){
     if (p.datos) rellenar(p.datos);
     recordId = p.recordId || null;
     if (p.datos && (p.datos.nombre || p.datos.telefono))
-      $('guardado').innerHTML = '✓ Recuperamos lo que habías escrito en <b>este dispositivo</b>.';
+      $('guardado').textContent = '✓ Recuperamos lo que habías escrito en este dispositivo.';
     return true;
   } catch (_) { return false; }
 }
