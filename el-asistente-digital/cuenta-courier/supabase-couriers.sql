@@ -12,9 +12,13 @@ create table if not exists public.couriers (
   whatsapp text,
   direccion text,
   tarifa_libra text,
+  sucursales jsonb not null default '[]'::jsonb,
   notas text,
   creado_en timestamptz not null default now()
 );
+
+alter table public.couriers
+  add column if not exists sucursales jsonb not null default '[]'::jsonb;
 
 create table if not exists public.cuentas_courier (
   id bigint generated always as identity primary key,

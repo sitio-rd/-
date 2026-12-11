@@ -145,8 +145,14 @@
         <label for="otro-courier">Escribe el nombre del courier <span class="req">*</span></label>
         <input type="text" id="otro-courier" placeholder="Nombre del courier">
       </div>
-      <label for="sucursal">Sucursal donde prefieres recoger <span class="hint">(opcional)</span></label>
-      <input type="text" id="sucursal" placeholder="Ej: Bella Vista, Naco, Zona Oriental...">
+      <div class="cond" id="cond-sucursal">
+        <label for="sucursal">Sucursal donde prefieres recoger <span class="req">*</span></label>
+        <select id="sucursal">
+          <option value="">Elige tu sucursal</option>
+        </select>
+        <p class="hint" id="sucursal-estado"></p>
+        <p class="hint" id="sucursal-ubicacion-wrap" style="display:none">📍 <a id="sucursal-ubicacion" href="#" target="_blank" rel="noopener" style="color:var(--azul-oscuro);font-weight:800">Ver ubicación</a></p>
+      </div>
       <label>¿La cuenta será personal o de empresa? <span class="req">*</span></label>
       <div class="radios">
         <label><input type="radio" name="tipo-cuenta" value="Personal" checked>Personal</label>
@@ -238,6 +244,7 @@ const $ = (id) => document.getElementById(id);
 let recordId = null;
 let couriers = [];
 let courierPendiente = '';
+let sucursalPendiente = '';
 let fotoCedula = {};
 
 function headersSB(extra){
@@ -263,7 +270,7 @@ function ponerRadio(nombre, valor){
 async function cargarCouriers(){
   const select = $('courier');
   try {
-    const q = new URLSearchParams({ select: 'id,nombre,sitio_web,telefono,whatsapp,direccion,tarifa_libra,notas', order: 'nombre.asc' });
+    const q = new URLSearchParams({ select: 'id,nombre,sitio_web,telefono,whatsapp,direccion,tarifa_libra,sucursales,notas', order: 'nombre.asc' });
     const res = await fetch(SUPABASE_URL + '/rest/v1/' + TABLA_COURIERS + '?' + q.toString(), { headers: headersSB() });
     if (!res.ok) throw new Error('sb-' + res.status);
     couriers = await res.json();
@@ -282,6 +289,49 @@ async function cargarCouriers(){
   }
   actualizarCondicionales();
   actualizarResumenes();
+}
+
+function sucursalesDe(nombre){
+  const c = couriers.find(x => x.nombre === nombre);
+  if (!c || !Array.isArray(c.sucursales)) return [];
+  return c.sucursales.filter(s => s && (s.nombre || s.direccion));
+}
+function valorSucursal(s){
+  return [s.nombre, s.direccion].filter(Boolean).join(' — ');
+}
+function enlaceUbicacion(courierNombre, s){
+  if (!s) return '';
+  if (s.ubicacion) return s.ubicacion;
+  const q = [courierNombre, s.nombre, s.direccion].filter(Boolean).join(' ');
+  return q ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) : '';
+}
+function sucursalSeleccionada(){
+  const lista = sucursalesDe($('courier').value);
+  return lista.find(s => valorSucursal(s) === $('sucursal').value) || null;
+}
+function enlaceSucursalSeleccionada(){
+  return enlaceUbicacion($('courier').value, sucursalSeleccionada());
+}
+function actualizarSucursales(){
+  const nombre = $('courier').value;
+  const lista = sucursalesDe(nombre);
+  const select = $('sucursal');
+  const valorActual = sucursalPendiente || select.value;
+  select.innerHTML = '<option value="">Elige tu sucursal</option>' +
+    lista.map(s => '<option value="' + esc(valorSucursal(s)) + '">' + esc(valorSucursal(s)) + '</option>').join('');
+  if (valorActual && lista.some(s => valorSucursal(s) === valorActual)) select.value = valorActual;
+  else if (valorActual && !lista.length) {
+    // Conserva una sucursal guardada aunque el courier ya no la publique.
+    select.innerHTML += '<option value="' + esc(valorActual) + '">' + esc(valorActual) + '</option>';
+    select.value = valorActual;
+  }
+  mostrarCond('cond-sucursal', lista.length > 0 || !!select.value);
+  $('sucursal-estado').textContent = lista.length
+    ? 'Este courier tiene ' + lista.length + ' sucursal' + (lista.length === 1 ? '' : 'es') + ' registrada' + (lista.length === 1 ? '' : 's') + '. Elige la que te quede más cerca.'
+    : '';
+  const enlace = enlaceSucursalSeleccionada();
+  $('sucursal-ubicacion-wrap').style.display = enlace ? 'block' : 'none';
+  if (enlace) $('sucursal-ubicacion').href = enlace;
 }
 function mostrarInfoCourier(){
   const nombre = $('courier').value;
@@ -302,6 +352,7 @@ function recoger(){
     courier: $('courier').value,
     otroCourier: $('otro-courier').value.trim(),
     sucursal: $('sucursal').value.trim(),
+    sucursalUbicacion: enlaceSucursalSeleccionada(),
     tipoCuenta: radioVal('tipo-cuenta') || 'Personal',
     empresa: $('empresa').value.trim(),
     rnc: $('rnc').value.trim(),
@@ -326,7 +377,7 @@ function rellenar(d){
   courierPendiente = d.courier || '';
   if (couriers.length || courierPendiente === 'Otro' || courierPendiente === 'Necesito recomendación') $('courier').value = courierPendiente;
   $('otro-courier').value = d.otroCourier || '';
-  $('sucursal').value = d.sucursal || '';
+  sucursalPendiente = d.sucursal || '';
   ponerRadio('tipo-cuenta', d.tipoCuenta || 'Personal');
   $('empresa').value = d.empresa || '';
   $('rnc').value = d.rnc || '';
@@ -355,6 +406,7 @@ function faltantesObligatorios(d){
   const agregar = (sec, texto, selector) => faltan.push({ sec, texto, selector });
   if (!d.courier) agregar('courier', 'Elige tu courier (o marca que necesitas recomendación)', '#courier');
   if (d.courier === 'Otro' && !d.otroCourier) agregar('courier', 'Escribe el nombre del courier que quieres', '#otro-courier');
+  if (sucursalesDe(d.courier).length > 0 && !d.sucursal) agregar('courier', 'Elige la sucursal donde prefieres recoger', '#sucursal');
   if (d.tipoCuenta === 'Empresa'){
     if (!d.empresa) agregar('courier', 'Nombre de la empresa', '#empresa');
     if (soloDigitos(d.rnc).length < 9) agregar('courier', 'RNC de la empresa completo', '#rnc');
@@ -573,13 +625,14 @@ document.querySelectorAll('.card.sec .sec-toggle').forEach(btn => {
 });
 function mostrarCond(id, mostrar){ $(id).classList.toggle('abierto', !!mostrar); }
 function actualizarCondicionales(){
+  actualizarSucursales();
   mostrarCond('cond-otro-courier', $('courier').value === 'Otro' || !!$('otro-courier').value.trim());
   mostrarCond('cond-empresa', radioVal('tipo-cuenta') === 'Empresa' || !!$('empresa').value.trim() || !!$('rnc').value.trim());
   mostrarInfoCourier();
 }
 document.addEventListener('change', (e) => {
   if (e.target.name === 'tipo-cuenta' && e.target.value === 'Personal'){ $('empresa').value = ''; $('rnc').value = ''; }
-  if (e.target.id === 'courier' && e.target.value !== 'Otro') $('otro-courier').value = '';
+  if (e.target.id === 'courier'){ sucursalPendiente = ''; if (e.target.value !== 'Otro') $('otro-courier').value = ''; }
   actualizarCondicionales();
   actualizarResumenes();
 });
@@ -589,7 +642,7 @@ function marcarSeccion(clave, completa){
 }
 function actualizarResumenes(){
   const d = recoger();
-  marcarSeccion('courier', !!d.courier && (d.courier !== 'Otro' || !!d.otroCourier) &&
+  marcarSeccion('courier', !!d.courier && (d.courier !== 'Otro' || !!d.otroCourier) && (sucursalesDe(d.courier).length === 0 || !!d.sucursal) &&
     (d.tipoCuenta !== 'Empresa' || (!!d.empresa && soloDigitos(d.rnc).length >= 9)));
   marcarSeccion('personales', !!d.nombre && soloDigitos(d.cedula).length === 11 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo) && soloDigitos(d.telefono).length >= 10);
