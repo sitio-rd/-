@@ -107,8 +107,6 @@
   .habilidad-row .quitar-habilidad{flex:0 0 auto;background:#fff;border:1.5px solid var(--borde);color:var(--error);border-radius:999px;padding:9px 13px;font-size:.88rem;font-weight:700;cursor:pointer}
   @media (max-width:520px){ .fila{flex-direction:column;gap:0} header h1{font-size:1.45rem} .sec-toggle{gap:10px;padding:15px 14px} .sec-title{font-size:1.08rem} .importancia{font-size:.68rem;padding:3px 8px} }
 
-  .courier-info{margin-top:12px}
-  .courier-info:empty{display:none}
   #mapa{height:320px;border:1.5px solid var(--borde);border-radius:13px;margin-top:12px;z-index:0}
   .cercana{display:block;width:100%;text-align:left;border:1.5px solid var(--borde);background:#fbfdfe;border-radius:12px;padding:12px 14px;margin:10px 0;cursor:pointer;font:inherit;color:var(--texto)}
   .cercana.elegida{border-color:var(--azul-medio);background:#e8f5f9}
@@ -167,7 +165,6 @@
         <option value="Otro">Otro courier</option>
       </select>
       <p class="hint" id="courier-estado">Estamos cargando la lista de couriers disponibles en Santo Domingo.</p>
-      <div class="nota courier-info" id="courier-info"></div>
       <div class="cond" id="cond-otro-courier">
         <label for="otro-courier">Escribe el nombre del courier <span class="req">*</span></label>
         <input type="text" id="otro-courier" placeholder="Nombre del courier">
@@ -305,7 +302,7 @@ function ponerRadio(nombre, valor){
 async function cargarCouriers(){
   const select = $('courier');
   try {
-    const q = new URLSearchParams({ select: 'id,nombre,sitio_web,telefono,whatsapp,direccion,tarifa_libra,sucursales,notas', order: 'nombre.asc' });
+    const q = new URLSearchParams({ select: 'id,nombre,sucursales', order: 'nombre.asc' });
     const res = await fetch(SUPABASE_URL + '/rest/v1/' + TABLA_COURIERS + '?' + q.toString(), { headers: headersSB() });
     if (!res.ok) throw new Error('sb-' + res.status);
     couriers = await res.json();
@@ -368,18 +365,6 @@ function actualizarSucursales(){
   const enlace = enlaceSucursalSeleccionada();
   $('sucursal-ubicacion-wrap').style.display = enlace ? 'block' : 'none';
   if (enlace) $('sucursal-ubicacion').href = enlace;
-}
-function mostrarInfoCourier(){
-  const nombre = $('courier').value;
-  const c = couriers.find(x => x.nombre === nombre);
-  const info = $('courier-info');
-  if (!c){ info.textContent = ''; return; }
-  const partes = [];
-  if (c.tarifa_libra) partes.push('Tarifa publicada: ' + c.tarifa_libra);
-  if (c.direccion) partes.push('Sucursal: ' + c.direccion);
-  if (c.telefono) partes.push('Teléfono: ' + c.telefono);
-  if (c.notas) partes.push(c.notas);
-  info.textContent = partes.join(' · ');
 }
 
 
@@ -973,7 +958,6 @@ function actualizarCondicionales(){
   actualizarSucursales();
   mostrarCond('cond-otro-courier', $('courier').value === 'Otro' || !!$('otro-courier').value.trim());
   mostrarCond('cond-empresa', radioVal('tipo-cuenta') === 'Empresa' || !!$('empresa').value.trim() || !!$('rnc').value.trim());
-  mostrarInfoCourier();
 }
 document.addEventListener('change', (e) => {
   if (e.target.name === 'tipo-cuenta' && e.target.value === 'Personal'){ $('empresa').value = ''; $('rnc').value = ''; }
