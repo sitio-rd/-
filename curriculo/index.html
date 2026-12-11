@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu currículo profesional — El Asistente Digital</title>
+<meta name="description" content="Completa tus datos y El Asistente Digital te crea tu currículo profesional.">
+<style>
+  :root{
+    --azul-oscuro:#155A83; --azul-medio:#2B7FAB; --cian:#3FBCD2;
+    --aqua:#96D4DD; --fondo:#EBF7F8; --naranja:#FFA63D;
+    --texto:#17384a; --suave:#4c6b7a; --borde:#cfe6ec; --error:#c0392b; --ok:#1e7d4f;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.45}
+  header{background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 60%,var(--cian));color:#fff;padding:28px 18px 34px;text-align:center}
+  header .logo{background:#fff;border-radius:18px;padding:10px 16px;display:inline-block;box-shadow:0 6px 20px rgba(21,90,131,.35)}
+  header .logo img{max-width:190px;width:52vw;height:auto;display:block}
+  header h1{margin:18px 0 6px;font-size:1.65rem;line-height:1.2}
+  header p{margin:0 auto;max-width:520px;color:#eaf7fa;font-size:1.02rem}
+  main{max-width:720px;margin:-18px auto 0;padding:0 14px 40px}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:20px 18px;margin:16px 0;box-shadow:0 3px 14px rgba(21,90,131,.08)}
+  .card.recuperar{border:2px solid var(--aqua);background:linear-gradient(180deg,#fff,#f2fbfc)}
+  .sec-head{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+  .sec-num{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--naranja);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+  .sec-head h2{margin:0;font-size:1.22rem;color:var(--azul-oscuro)}
+  .sec-head .opcional{margin-left:auto;font-size:.82rem;color:var(--suave);background:var(--fondo);border:1px solid var(--borde);padding:3px 10px;border-radius:999px}
+  label{display:block;font-weight:600;margin:14px 0 6px;font-size:.98rem}
+  label .req{color:var(--naranja);font-weight:800}
+  .hint{font-size:.88rem;color:var(--suave);margin:2px 0 8px;font-weight:400}
+  input[type=text],input[type=email],input[type=tel],select,textarea{
+    width:100%;padding:13px 14px;font-size:1rem;border:1.5px solid var(--borde);border-radius:11px;background:#fbfdfe;color:var(--texto);outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--cian);box-shadow:0 0 0 3px rgba(63,188,210,.25);background:#fff}
+  textarea{min-height:96px;resize:vertical}
+  .fila{display:flex;gap:10px}
+  .fila>*{flex:1;min-width:0}
+  .radios{display:flex;gap:10px;margin-top:6px}
+  .radios label{flex:1;margin:0;font-weight:600;border:1.5px solid var(--borde);border-radius:11px;padding:12px;text-align:center;cursor:pointer;background:#fbfdfe}
+  .radios input{accent-color:var(--azul-medio);width:18px;height:18px;vertical-align:-3px;margin-right:7px}
+  .radios label:has(input:checked){border-color:var(--azul-medio);background:#e8f5f9;color:var(--azul-oscuro)}
+  .bloque{border:1.5px dashed var(--aqua);border-radius:13px;padding:6px 14px 16px;margin:14px 0;background:#fcfeff;position:relative}
+  .bloque .quitar{position:absolute;top:10px;right:10px;background:#fff;border:1.5px solid var(--borde);color:var(--error);border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:700;cursor:pointer}
+  .agregar{width:100%;margin-top:6px;padding:13px;border:2px dashed var(--cian);background:#f0fafc;color:var(--azul-oscuro);border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer}
+  .agregar:active{background:#dff3f7}
+  .foto{border:1.5px solid var(--borde);border-radius:13px;padding:14px;margin:12px 0;background:#fbfdfe}
+  .foto img{max-width:100%;max-height:220px;border-radius:10px;display:none;margin-top:10px;border:1px solid var(--borde)}
+  .foto .estado-foto{font-size:.88rem;color:var(--ok);font-weight:600;margin-top:8px;display:none}
+  input[type=file]{width:100%;font-size:.95rem;padding:10px 0 2px}
+  .nota{background:#fff7ec;border:1.5px solid var(--naranja);border-radius:11px;padding:11px 14px;font-size:.95rem;margin-top:14px}
+  .guardado{text-align:center;font-size:.86rem;color:var(--suave);margin:4px 0 0;min-height:1.2em}
+  .guardado b{color:var(--azul-medio)}
+  button.principal{width:100%;padding:17px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--azul-medio),var(--azul-oscuro));color:#fff;font-size:1.12rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(21,90,131,.3)}
+  button.principal:disabled{opacity:.6;cursor:wait}
+  button.secundario{padding:13px 18px;border:0;border-radius:11px;background:var(--naranja);color:#fff;font-size:1rem;font-weight:800;cursor:pointer;white-space:nowrap}
+  .aviso{border-radius:12px;padding:14px 16px;margin:16px 0;font-size:1rem;display:none}
+  .aviso.error{display:block;background:#fdecea;border:1.5px solid #f0b8b2;color:#7c241a}
+  .aviso.ok{display:block;background:#e8f7ee;border:1.5px solid #a9dcc0;color:#14532d}
+  footer{text-align:center;padding:6px 18px 42px;color:var(--suave);font-size:.95rem}
+  footer a{color:var(--azul-oscuro);font-weight:800;text-decoration:none}
+  @media (max-width:520px){ .fila{flex-direction:column;gap:0} header h1{font-size:1.45rem} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital"></div>
+  <h1>Tu currículo profesional</h1>
+  <p>Completa tus datos y te creamos tu currículo profesional. Puedes llenarlo a tu ritmo: lo que escribas se guarda solo en este teléfono.</p>
+</header>
+
+<main>
+  <section class="card recuperar">
+    <div class="sec-head"><h2>¿Ya enviaste tus datos?</h2></div>
+    <p class="hint" style="margin-top:0">Escribe tu número de teléfono y cargamos lo que ya habías enviado, para que lo revises o lo completes.</p>
+    <div class="fila" style="align-items:flex-end">
+      <div>
+        <label for="recuperar-telefono">Tu número de teléfono</label>
+        <input type="tel" id="recuperar-telefono" inputmode="tel" autocomplete="tel" placeholder="Ej: 829-000-0000">
+      </div>
+      <button type="button" class="secundario" id="btn-recuperar">Cargar mis datos</button>
+    </div>
+    <div class="aviso" id="aviso-recuperar" role="status"></div>
+  </section>
+
+  <form id="formulario" novalidate>
+    <section class="card">
+      <div class="sec-head"><span class="sec-num">1</span><h2>Datos personales</h2></div>
+      <label for="nombre">Nombre completo <span class="req">*</span></label>
+      <input type="text" id="nombre" autocomplete="name" placeholder="Tu nombre y apellidos">
+      <label for="correo">Correo electrónico <span class="req">*</span></label>
+      <input type="email" id="correo" autocomplete="email" placeholder="tucorreo@gmail.com">
+      <label for="telefono">Número de teléfono <span class="req">*</span></label>
+      <input type="tel" id="telefono" inputmode="tel" autocomplete="tel" placeholder="Ej: 829-000-0000">
+      <label for="direccion">Dirección</label>
+      <input type="text" id="direccion" autocomplete="street-address" placeholder="Sector, calle y ciudad donde vives">
+
+      <div class="foto">
+        <label for="foto-frente" style="margin-top:0">Foto de tu cédula por delante</label>
+        <input type="file" id="foto-frente" accept="image/*">
+        <img id="prev-frente" alt="Vista previa de la cédula por delante">
+        <div class="estado-foto" id="estado-frente">Foto lista ✓</div>
+      </div>
+      <div class="foto">
+        <label for="foto-detras" style="margin-top:0">Foto de tu cédula por detrás</label>
+        <input type="file" id="foto-detras" accept="image/*">
+        <img id="prev-detras" alt="Vista previa de la cédula por detrás">
+        <div class="estado-foto" id="estado-detras">Foto lista ✓</div>
+      </div>
+      <div class="foto">
+        <label for="foto-curriculo" style="margin-top:0">Una foto tuya para el currículo</label>
+        <p class="hint">De frente y con buena luz.</p>
+        <input type="file" id="foto-curriculo" accept="image/*">
+        <img id="prev-curriculo" alt="Vista previa de tu foto">
+        <div class="estado-foto" id="estado-curriculo">Foto lista ✓</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head"><span class="sec-num">2</span><h2>Puesto que buscas</h2></div>
+      <label for="puesto">¿Qué puesto o área de trabajo estás buscando?</label>
+      <input type="text" id="puesto" placeholder="Ej: auxiliar de almacén, ventas, atención al cliente">
+      <label>¿Puedes empezar de inmediato?</label>
+      <div class="radios">
+        <label><input type="radio" name="inmediato" value="Sí">Sí</label>
+        <label><input type="radio" name="inmediato" value="No">No</label>
+      </div>
+      <label for="horario">¿Qué horario puedes trabajar?</label>
+      <input type="text" id="horario" placeholder="Tiempo completo, medio tiempo, turnos, etc.">
+    </section>
+
+    <section class="card">
+      <div class="sec-head"><span class="sec-num">3</span><h2>Estudios</h2></div>
+      <label>¿Estás estudiando actualmente?</label>
+      <div class="radios">
+        <label><input type="radio" name="estudiando" value="Sí">Sí</label>
+        <label><input type="radio" name="estudiando" value="No">No</label>
+      </div>
+      <label for="carrera">Si estudias, ¿qué carrera?</label>
+      <input type="text" id="carrera" placeholder="Ej: Ingeniería Industrial en UTESA">
+      <label>¿Terminaste el bachillerato?</label>
+      <div class="radios">
+        <label><input type="radio" name="bachillerato" value="Sí">Sí</label>
+        <label><input type="radio" name="bachillerato" value="No">No</label>
+      </div>
+      <label for="colegio">¿En qué colegio o escuela?</label>
+      <input type="text" id="colegio" placeholder="Nombre del colegio o escuela">
+      <label for="titulo">¿Tienes algún técnico o título universitario? ¿Cuál?</label>
+      <input type="text" id="titulo" placeholder="Ej: Técnico en informática, Licenciatura en...">
+    </section>
+
+    <section class="card">
+      <div class="sec-head"><span class="sec-num">4</span><h2>Experiencia laboral</h2></div>
+      <p class="hint" style="margin-top:0">Agrega cada empresa donde hayas trabajado.</p>
+      <div id="experiencias"></div>
+      <button type="button" class="agregar" id="agregar-experiencia">+ Agregar otra empresa</button>
+    </section>
+
+    <section class="card">
+      <div class="sec-head"><span class="sec-num">5</span><h2>Habilidades</h2></div>
+      <label for="habilidades">¿Qué cosas sabes hacer, aunque no tengas un título que lo avale?</label>
+      <textarea id="habilidades" placeholder="Ej: uso de la computadora, aprendizaje rápido, trabajo en equipo..."></textarea>
+    </section>
+
+    <section class="card">
+      <div class="sec-head"><span class="sec-num">6</span><h2>Cursos</h2></div>
+      <p class="hint" style="margin-top:0">Ejemplo: Informática - INFOTEP - 2023</p>
+      <div id="cursos"></div>
+      <button type="button" class="agregar" id="agregar-curso">+ Agregar otro curso</button>
+    </section>
+
+    <section class="card">
+      <div class="sec-head"><span class="sec-num">7</span><h2>Idiomas</h2><span class="opcional">Opcional</span></div>
+      <div id="idiomas"></div>
+      <button type="button" class="agregar" id="agregar-idioma">+ Agregar otro idioma</button>
+    </section>
+
+    <section class="card">
+      <div class="sec-head"><span class="sec-num">8</span><h2>Referencias personales</h2></div>
+      <p class="hint" style="margin-top:0">Tres personas que puedan dar referencias de ti.</p>
+      <div id="referencias"></div>
+      <div class="nota">⚠️ Las referencias no pueden tener ninguno de tus apellidos.</div>
+    </section>
+
+    <div class="aviso" id="aviso-envio" role="status"></div>
+    <button type="submit" class="principal" id="btn-enviar">Enviar mis datos</button>
+    <p class="guardado" id="guardado"></p>
+  </form>
+</main>
+
+<footer>
+  <p><b>El Asistente Digital</b><br>
+  ¿Tienes alguna duda? Escríbenos por WhatsApp al
+  <a href="https://wa.me/18294256997" target="_blank" rel="noopener">+1 829-425-6997</a></p>
+</footer>
+
+<script>
+// === CONFIGURACION Supabase (proyecto de El Asistente Digital) ===
+const SUPABASE_URL = 'https://iogkqxlnejcrztwhntec.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT';
+const TABLA = 'curriculos';
+const BUCKET = 'imagenes';
+const CLAVE_LOCAL = 'ead-curriculo-v1';
+
+const $ = (id) => document.getElementById(id);
+let recordId = null;
+// fotos: { frente|detras|curriculo: {dataUrl, url, subida} }
+let fotos = { frente:{}, detras:{}, curriculo:{} };
+
+function headersSB(extra){
+  return Object.assign({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, extra || {});
+}
+function soloDigitos(t){ return String(t || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function aviso(id, tipo, texto){
+  const el = $(id);
+  el.className = 'aviso ' + tipo;
+  el.textContent = texto;
+  el.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+// ---------- Bloques repetibles ----------
+function bloqueExperiencia(d){
+  d = d || {};
+  const div = document.createElement('div');
+  div.className = 'bloque exp';
+  div.innerHTML =
+    '<button type="button" class="quitar">Quitar</button>' +
+    '<label>Empresa</label><input type="text" class="e-empresa" placeholder="Nombre de la empresa" value="' + esc(d.empresa) + '">' +
+    '<label>Posición que ocupaste</label><input type="text" class="e-posicion" placeholder="Ej: auxiliar de almacén" value="' + esc(d.posicion) + '">' +
+    '<label>¿A qué se dedica la empresa?</label><input type="text" class="e-dedica" placeholder="Ej: supermercado, call center, tienda..." value="' + esc(d.dedica) + '">' +
+    '<label>Tiempo que duraste <span class="hint">(opcional)</span></label><input type="text" class="e-tiempo" placeholder="ej: may 2025 - abr 2026" value="' + esc(d.tiempo) + '">';
+  div.querySelector('.quitar').addEventListener('click', () => { div.remove(); guardarLocal(); });
+  return div;
+}
+function bloqueCurso(d){
+  d = d || {};
+  const div = document.createElement('div');
+  div.className = 'bloque cur';
+  div.innerHTML =
+    '<button type="button" class="quitar">Quitar</button>' +
+    '<label>Nombre del curso</label><input type="text" class="c-nombre" placeholder="Ej: Informática" value="' + esc(d.nombre) + '">' +
+    '<div class="fila"><div><label>Institución donde lo hiciste</label><input type="text" class="c-institucion" placeholder="Ej: INFOTEP" value="' + esc(d.institucion) + '"></div>' +
+    '<div><label>Año en que lo hiciste</label><input type="text" class="c-ano" inputmode="numeric" placeholder="Ej: 2023" value="' + esc(d.ano) + '"></div></div>';
+  div.querySelector('.quitar').addEventListener('click', () => { div.remove(); guardarLocal(); });
+  return div;
+}
+function bloqueIdioma(d){
+  d = d || {};
+  const div = document.createElement('div');
+  div.className = 'bloque idi';
+  const niveles = ['Básico','Intermedio','Avanzado'].map(n =>
+    '<option value="' + n + '"' + (d.nivel === n ? ' selected' : '') + '>' + n + '</option>').join('');
+  div.innerHTML =
+    '<button type="button" class="quitar">Quitar</button>' +
+    '<div class="fila"><div><label>Idioma</label><input type="text" class="i-idioma" placeholder="Ej: Inglés" value="' + esc(d.idioma) + '"></div>' +
+    '<div><label>Nivel</label><select class="i-nivel"><option value="">Elige tu nivel</option>' + niveles + '</select></div></div>';
+  div.querySelector('.quitar').addEventListener('click', () => { div.remove(); guardarLocal(); });
+  return div;
+}
+function bloqueReferencia(n, d){
+  d = d || {};
+  const div = document.createElement('div');
+  div.className = 'bloque ref';
+  div.innerHTML =
+    '<label style="margin-top:10px">Referencia ' + n + ' — Nombre y apellidos</label>' +
+    '<input type="text" class="r-nombre" placeholder="Nombre y apellidos de la persona" value="' + esc(d.nombre) + '">' +
+    '<label>Número de teléfono de contacto</label>' +
+    '<input type="tel" class="r-telefono" inputmode="tel" placeholder="Ej: 809-000-0000" value="' + esc(d.telefono) + '">';
+  return div;
+}
+
+// ---------- Recoger / rellenar ----------
+function radioVal(nombre){
+  const r = document.querySelector('input[name="' + nombre + '"]:checked');
+  return r ? r.value : '';
+}
+function ponerRadio(nombre, valor){
+  document.querySelectorAll('input[name="' + nombre + '"]').forEach(r => { r.checked = (r.value === valor); });
+}
+function recoger(){
+  const experiencias = [...document.querySelectorAll('.exp')].map(b => ({
+    empresa: b.querySelector('.e-empresa').value.trim(),
+    posicion: b.querySelector('.e-posicion').value.trim(),
+    dedica: b.querySelector('.e-dedica').value.trim(),
+    tiempo: b.querySelector('.e-tiempo').value.trim()
+  })).filter(x => x.empresa || x.posicion || x.dedica || x.tiempo);
+  const cursos = [...document.querySelectorAll('.cur')].map(b => ({
+    nombre: b.querySelector('.c-nombre').value.trim(),
+    institucion: b.querySelector('.c-institucion').value.trim(),
+    ano: b.querySelector('.c-ano').value.trim()
+  })).filter(x => x.nombre || x.institucion || x.ano);
+  const idiomas = [...document.querySelectorAll('.idi')].map(b => ({
+    idioma: b.querySelector('.i-idioma').value.trim(),
+    nivel: b.querySelector('.i-nivel').value
+  })).filter(x => x.idioma || x.nivel);
+  const referencias = [...document.querySelectorAll('.ref')].map(b => ({
+    nombre: b.querySelector('.r-nombre').value.trim(),
+    telefono: b.querySelector('.r-telefono').value.trim()
+  }));
+  return {
+    nombre: $('nombre').value.trim(),
+    correo: $('correo').value.trim(),
+    telefono: $('telefono').value.trim(),
+    direccion: $('direccion').value.trim(),
+    puesto: $('puesto').value.trim(),
+    inmediato: radioVal('inmediato'),
+    horario: $('horario').value.trim(),
+    estudiando: radioVal('estudiando'),
+    carrera: $('carrera').value.trim(),
+    bachillerato: radioVal('bachillerato'),
+    colegio: $('colegio').value.trim(),
+    titulo: $('titulo').value.trim(),
+    experiencias, habilidades: $('habilidades').value.trim(),
+    cursos, idiomas, referencias
+  };
+}
+function rellenar(d){
+  d = d || {};
+  $('nombre').value = d.nombre || '';
+  $('correo').value = d.correo || '';
+  $('telefono').value = d.telefono || '';
+  $('direccion').value = d.direccion || '';
+  $('puesto').value = d.puesto || '';
+  ponerRadio('inmediato', d.inmediato || '');
+  $('horario').value = d.horario || '';
+  ponerRadio('estudiando', d.estudiando || '');
+  $('carrera').value = d.carrera || '';
+  ponerRadio('bachillerato', d.bachillerato || '');
+  $('colegio').value = d.colegio || '';
+  $('titulo').value = d.titulo || '';
+  $('habilidades').value = d.habilidades || '';
+  const exps = (d.experiencias && d.experiencias.length) ? d.experiencias : [{}];
+  $('experiencias').innerHTML = '';
+  exps.forEach(x => $('experiencias').appendChild(bloqueExperiencia(x)));
+  const curs = (d.cursos && d.cursos.length) ? d.cursos : [{}];
+  $('cursos').innerHTML = '';
+  curs.forEach(x => $('cursos').appendChild(bloqueCurso(x)));
+  const idis = (d.idiomas && d.idiomas.length) ? d.idiomas : [{}];
+  $('idiomas').innerHTML = '';
+  idis.forEach(x => $('idiomas').appendChild(bloqueIdioma(x)));
+  const refs = d.referencias || [];
+  $('referencias').innerHTML = '';
+  for (let i = 0; i < 3; i++) $('referencias').appendChild(bloqueReferencia(i + 1, refs[i] || {}));
+}
+
+// ---------- Fotos ----------
+function mostrarFoto(clave){
+  const f = fotos[clave] || {};
+  const img = $('prev-' + clave), est = $('estado-' + clave);
+  const src = f.dataUrl || f.url || '';
+  if (src){ img.src = src; img.style.display = 'block'; est.style.display = 'block'; }
+  else { img.removeAttribute('src'); img.style.display = 'none'; est.style.display = 'none'; }
+}
+function comprimirFoto(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const max = 1600;
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if (Math.max(w, h) > max){ const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('foto')); };
+    img.src = url;
+  });
+}
+['frente','detras','curriculo'].forEach(clave => {
+  $('foto-' + clave).addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const dataUrl = await comprimirFoto(file);
+      fotos[clave] = { dataUrl, url: '', subida: false };
+      mostrarFoto(clave);
+      guardarLocal();
+    } catch (_) {
+      aviso('aviso-envio', 'error', 'No pudimos leer esa foto. Intenta con otra imagen, por favor.');
+    }
+  });
+});
+
+// ---------- Autoguardado en el dispositivo ----------
+let temporizador = null;
+function guardarLocal(){
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => {
+    const paquete = { datos: recoger(), fotos, recordId, guardadoEn: new Date().toISOString() };
+    try {
+      localStorage.setItem(CLAVE_LOCAL, JSON.stringify(paquete));
+    } catch (_) {
+      // Si las fotos no caben, guarda al menos los textos.
+      try {
+        const sinFotos = { datos: paquete.datos, recordId, guardadoEn: paquete.guardadoEn,
+          fotos: { frente:{url:fotos.frente.url||''}, detras:{url:fotos.detras.url||''}, curriculo:{url:fotos.curriculo.url||''} } };
+        localStorage.setItem(CLAVE_LOCAL, JSON.stringify(sinFotos));
+      } catch (__) {}
+    }
+    $('guardado').innerHTML = '✓ Tus datos se guardan solos en <b>este dispositivo</b> mientras escribes.';
+  }, 350);
+}
+function restaurarLocal(){
+  try {
+    const raw = localStorage.getItem(CLAVE_LOCAL);
+    if (!raw) return false;
+    const p = JSON.parse(raw);
+    if (p.datos) rellenar(p.datos);
+    if (p.fotos) fotos = Object.assign({ frente:{}, detras:{}, curriculo:{} }, p.fotos);
+    recordId = p.recordId || null;
+    ['frente','detras','curriculo'].forEach(mostrarFoto);
+    if (p.datos && (p.datos.nombre || p.datos.telefono))
+      $('guardado').innerHTML = '✓ Recuperamos lo que habías escrito en <b>este dispositivo</b>.';
+    return true;
+  } catch (_) { return false; }
+}
+document.addEventListener('input', guardarLocal);
+document.addEventListener('change', guardarLocal);
+
+// ---------- Botones de agregar ----------
+$('agregar-experiencia').addEventListener('click', () => { $('experiencias').appendChild(bloqueExperiencia()); guardarLocal(); });
+$('agregar-curso').addEventListener('click', () => { $('cursos').appendChild(bloqueCurso()); guardarLocal(); });
+$('agregar-idioma').addEventListener('click', () => { $('idiomas').appendChild(bloqueIdioma()); guardarLocal(); });
+
+// ---------- Supabase ----------
+async function subirFoto(clave){
+  const f = fotos[clave];
+  if (!f || !f.dataUrl || f.subida) return f ? (f.url || '') : '';
+  const blob = await (await fetch(f.dataUrl)).blob();
+  const nombre = 'curriculos/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + '-' + clave + '.jpg';
+  const res = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + nombre, {
+    method: 'POST',
+    headers: headersSB({ 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }),
+    body: blob
+  });
+  if (!res.ok) throw new Error('foto-' + clave);
+  f.url = SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + nombre;
+  f.subida = true;
+  return f.url;
+}
+
+$('btn-recuperar').addEventListener('click', async () => {
+  const tel = soloDigitos($('recuperar-telefono').value);
+  if (tel.length < 10){
+    aviso('aviso-recuperar', 'error', 'Escribe tu número de teléfono completo (10 dígitos) para cargar tus datos.');
+    return;
+  }
+  const btn = $('btn-recuperar');
+  btn.disabled = true; btn.textContent = 'Buscando...';
+  try {
+    const q = new URLSearchParams({ select: '*', telefono: 'eq.' + tel, order: 'id.desc', limit: '1' });
+    const res = await fetch(SUPABASE_URL + '/rest/v1/' + TABLA + '?' + q.toString(), { headers: headersSB() });
+    if (!res.ok) throw new Error('sb');
+    const filas = await res.json();
+    if (!filas.length){
+      aviso('aviso-recuperar', 'error', 'No encontramos datos guardados con ese número. Si es tu primera vez, completa el formulario de abajo.');
+      return;
+    }
+    const fila = filas[0];
+    recordId = fila.id;
+    rellenar(fila.datos || {});
+    fotos = {
+      frente:    { url: fila.foto_cedula_frente || '', subida: !!fila.foto_cedula_frente },
+      detras:    { url: fila.foto_cedula_detras || '', subida: !!fila.foto_cedula_detras },
+      curriculo: { url: fila.foto_curriculo || '', subida: !!fila.foto_curriculo }
+    };
+    ['frente','detras','curriculo'].forEach(mostrarFoto);
+    guardarLocal();
+    aviso('aviso-recuperar', 'ok', '¡Listo, ' + (fila.nombre || '') + '! Cargamos tus datos. Revísalos, completa lo que falte y pulsa «Enviar mis datos» para actualizarlos.');
+  } catch (_) {
+    aviso('aviso-recuperar', 'error', 'Hubo un problema de conexión al buscar tus datos. Revisa tu internet e inténtalo de nuevo.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Cargar mis datos';
+  }
+});
+
+$('formulario').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const d = recoger();
+  const tel = soloDigitos(d.telefono);
+  if (!d.nombre){ aviso('aviso-envio', 'error', 'Falta tu nombre completo. Escríbelo en la sección 1.'); $('nombre').focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)){ aviso('aviso-envio', 'error', 'Revisa tu correo electrónico, parece que tiene un error.'); $('correo').focus(); return; }
+  if (tel.length < 10){ aviso('aviso-envio', 'error', 'Escribe tu número de teléfono completo (10 dígitos).'); $('telefono').focus(); return; }
+
+  const btn = $('btn-enviar');
+  btn.disabled = true; btn.textContent = 'Enviando tus datos...';
+  try {
+    const urlFrente = await subirFoto('frente');
+    const urlDetras = await subirFoto('detras');
+    const urlCurriculo = await subirFoto('curriculo');
+    const payload = {
+      telefono: tel, nombre: d.nombre, correo: d.correo, datos: d,
+      foto_cedula_frente: urlFrente || null,
+      foto_cedula_detras: urlDetras || null,
+      foto_curriculo: urlCurriculo || null,
+      actualizado_en: new Date().toISOString()
+    };
+    let res;
+    if (recordId){
+      res = await fetch(SUPABASE_URL + '/rest/v1/' + TABLA + '?id=eq.' + recordId, {
+        method: 'PATCH',
+        headers: headersSB({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+        body: JSON.stringify(payload)
+      });
+    } else {
+      res = await fetch(SUPABASE_URL + '/rest/v1/' + TABLA, {
+        method: 'POST',
+        headers: headersSB({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+        body: JSON.stringify(payload)
+      });
+    }
+    if (!res.ok) throw new Error('sb-' + res.status);
+    const filas = await res.json();
+    if (filas && filas[0]) recordId = filas[0].id;
+    guardarLocal();
+    aviso('aviso-envio', 'ok', '¡Gracias, ' + d.nombre.split(' ')[0] + '! Tus datos quedaron guardados. Te contactaremos por WhatsApp. Si vuelves otro día, escribe tu número arriba y recuperas todo.');
+    btn.textContent = 'Actualizar mis datos';
+  } catch (_) {
+    aviso('aviso-envio', 'error', 'No pudimos enviar tus datos por un problema de conexión. No se borró nada: revisa tu internet y pulsa «Enviar mis datos» otra vez.');
+  } finally {
+    btn.disabled = false;
+    if (btn.textContent === 'Enviando tus datos...') btn.textContent = 'Enviar mis datos';
+  }
+});
+
+// ---------- Inicio ----------
+if (!restaurarLocal()) rellenar({});
+if (recordId) $('btn-enviar').textContent = 'Actualizar mis datos';
+</script>
+</body>
+</html>
