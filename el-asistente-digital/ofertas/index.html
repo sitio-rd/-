@@ -506,8 +506,10 @@ function tarjetaOferta(oferta, esAntigua) {
   if (oferta.empresa) tarjeta.appendChild(crearElemento("p", "empresa", oferta.empresa));
   if (oferta.codigo) tarjeta.appendChild(crearElemento("p", "codigo", "Código de la oferta: " + oferta.codigo));
   const precio = precioOferta(oferta);
-  tarjeta.appendChild(crearElemento("span", "etiqueta-precio",
-    precio === 0 ? "Información para aplicar: gratis" : "Información para aplicar: RD$" + precio));
+  if (precio > 0) {
+    tarjeta.appendChild(crearElemento("span", "etiqueta-precio",
+      "Información para aplicar: RD$" + precio));
+  }
   if (precio === PRECIO_RD) {
     tarjeta.appendChild(crearElemento("p", "promo-2x1",
       "2x1: al pagar esta oferta, puedes aplicar a otra de RD$50 o de RD$25 sin pagar nada."));
