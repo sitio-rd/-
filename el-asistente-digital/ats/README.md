@@ -31,9 +31,10 @@ Link: https://sitio-rd.github.io/-/el-asistente-digital/ats/
    identifica los puntos de mejora y escribe las recomendaciones en la
    tabla. La página consulta su evaluación cada pocos segundos y muestra
    las recomendaciones debajo del ATS como tarjetas en carrusel horizontal
-   deslizable, en una sección destacada con banda azul oscuro, título
-   blanco y tarjetas blancas con acento naranja para que se distinga del
-   resto de la página (cambio pedido por Jason el 2026-12-12). Sin pedir
+   deslizable, en una sección destacada con recuadro rojizo suave estilo
+   del recuadro «Así funciona», título rojo oscuro y tarjetas blancas con
+   acento rojizo para que se distinga del resto de la página (elección de
+   Jason el 2026-12-12, fuera de la paleta a propósito). Sin pedir
    nombre ni teléfono.
 5. Al escribir las recomendaciones, el trabajador extrae del texto del
    currículum el nombre y el teléfono si aparecen y los guarda en la tabla
