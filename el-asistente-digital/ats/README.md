@@ -60,15 +60,18 @@ Link: https://sitio-rd.github.io/-/el-asistente-digital/ats/
    prellenado específico:
    - Currículum sencillo RD$350.
    - Currículum profesional RD$500.
-   - Plan de búsqueda de empleo RD$700: una semana completa (5 días
-     laborables) buscando ofertas activas de empresas que buscan
-     personas con el perfil del cliente, indicándole el correo o
-     WhatsApp donde enviar su currículum (precio nuevo dictado por
-     Jason el 2026-12-12; antes RD$500). Se dice «una semana (5 días
-     laborables)», no solo «7 días», precisión de Jason el mismo día.
+   - Plan de búsqueda de empleo RD$700: siete días buscando ofertas
+     activas de empresas que buscan personas con el perfil del
+     cliente, indicándole el correo o WhatsApp donde enviar su
+     currículum (precio nuevo dictado por Jason el 2026-12-12; antes
+     RD$500). Se dice «siete días», sin «5 días laborables» ni «una
+     semana»: corrección de Jason el mismo día.
    El precio por correo no va en la página. La página es la puerta de
    una campaña: el cliente ve los modelos, evalúa su currículum y ahí
    mismo puede orientarse, crear su currículum o tomar el plan.
+   Botón flotante de WhatsApp fijo en la esquina inferior, siempre
+   visible, con mensaje general de orientación (orden de Jason el
+   2026-12-12).
 7. Debajo está la sección «Modelos de currículum», con el espacio listo
    para las tarjetas de modelos que Jason enviará luego.
 
