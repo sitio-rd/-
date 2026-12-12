@@ -53,17 +53,23 @@ Link: https://sitio-rd.github.io/-/el-asistente-digital/ats/
    WhatsApp, a Jason se le entrega el número y, por separado, el mensaje
    listo para enviarle; él decide si se comunica (decisión de Jason el
    2026-12-12).
-6. Cierre con botón de WhatsApp al negocio (+1 829-425-6997), sin precios
-   en la acción de crear currículum.
-7. Tarjeta de oferta visible antes de los modelos: plan de búsqueda de
-   empleo por 7 días, buscando ofertas activas de empresas que buscan
-   personas con el perfil del cliente e indicándole el correo o
-   WhatsApp donde enviar su currículum, por RD$700 (precio nuevo
-   dictado por Jason el 2026-12-12; antes RD$500), con botón de
-   WhatsApp y mensaje prellenado del plan. La página es la puerta de
+6. Sección «Nuestros servicios» con precios a la vista (orden de Jason
+   el 2026-12-12, reemplaza la decisión anterior de no mostrar
+   precios), tras el resultado y antes de los modelos, cada servicio
+   con botón de WhatsApp al negocio (+1 829-425-6997) y mensaje
+   prellenado específico:
+   - Currículum sencillo RD$350.
+   - Currículum profesional RD$500.
+   - Plan de búsqueda de empleo RD$700: una semana completa (5 días
+     laborables) buscando ofertas activas de empresas que buscan
+     personas con el perfil del cliente, indicándole el correo o
+     WhatsApp donde enviar su currículum (precio nuevo dictado por
+     Jason el 2026-12-12; antes RD$500). Se dice «una semana (5 días
+     laborables)», no solo «7 días», precisión de Jason el mismo día.
+   El precio por correo no va en la página. La página es la puerta de
    una campaña: el cliente ve los modelos, evalúa su currículum y ahí
    mismo puede orientarse, crear su currículum o tomar el plan.
-8. Debajo está la sección «Modelos de currículum», con el espacio listo
+7. Debajo está la sección «Modelos de currículum», con el espacio listo
    para las tarjetas de modelos que Jason enviará luego.
 
 Es un plus de confianza para que el cliente se anime a crear su currículum

@@ -120,13 +120,16 @@
   .rec-seccion .desliza{color:#8c2b1f;font-weight:600}
   a.whatsapp{display:block;text-align:center;text-decoration:none;width:100%;padding:17px;border-radius:14px;background:#1faa55;color:#fff;font-size:1.1rem;font-weight:800;box-shadow:0 6px 18px rgba(31,170,85,.3);margin-top:18px}
   a.whatsapp:active{background:#178a44}
-  /* Oferta del plan de 7 días de búsqueda de empleo */
-  .oferta{background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 65%,var(--cian));color:#fff;border:0}
-  .oferta .oferta-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .oferta h2{margin:0;font-size:1.28rem;line-height:1.25}
-  .oferta .precio{flex:0 0 auto;background:var(--naranja);color:#fff;font-weight:800;font-size:1.15rem;padding:7px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
-  .oferta p{margin:10px 0 0;color:#eaf7fa;font-size:1rem}
-  .oferta a.whatsapp{margin-top:16px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+  /* Sección de servicios con precios a la vista (orden de Jason) */
+  .servicio{border:1.5px solid var(--borde);border-radius:14px;padding:16px;margin:14px 0;background:#fcfeff}
+  .servicio.destacado{background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 65%,var(--cian));color:#fff;border:0}
+  .servicio .servicio-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .servicio h3{margin:0;font-size:1.12rem;line-height:1.25}
+  .servicio.destacado h3{color:#fff}
+  .servicio .precio{flex:0 0 auto;background:var(--naranja);color:#fff;font-weight:800;font-size:1.08rem;padding:6px 15px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  .servicio p{margin:8px 0 0;font-size:.98rem;color:var(--suave)}
+  .servicio.destacado p{color:#eaf7fa}
+  .servicio a.whatsapp{margin-top:14px;padding:14px;font-size:1.02rem}
   /* Modelos */
   .modelos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
   .modelos-vacio{border:2px dashed var(--aqua);border-radius:13px;padding:26px 16px;text-align:center;color:var(--suave);background:#fcfeff;font-size:.98rem}
@@ -217,17 +220,29 @@
       <p class="desliza" id="rec-desliza" style="display:none">Desliza para ver todas tus recomendaciones →</p>
     </div>
 
-    <div class="nota">¿Quieres un currículum hecho para pasar este filtro? En El Asistente Digital lo creamos por ti, con el formato y las palabras que el sistema busca.</div>
-    <a class="whatsapp" href="https://wa.me/18294256997?text=Hola%2C%20quiero%20crear%20mi%20curr%C3%ADculum" target="_blank" rel="noopener">Quiero crear mi currículum por WhatsApp</a>
   </section>
 
-  <section class="card oferta" id="oferta-7-dias">
-    <div class="oferta-head">
-      <h2>Plan de búsqueda de empleo: 7 días</h2>
-      <span class="precio">RD$700</span>
+  <section class="card" id="servicios">
+    <div class="sec-head"><span class="sec-num">★</span><h2>Nuestros servicios</h2></div>
+    <p class="hint">Elige cómo quieres que te ayudemos a conseguir empleo.</p>
+
+    <div class="servicio">
+      <div class="servicio-head"><h3>Currículum sencillo</h3><span class="precio">RD$350</span></div>
+      <p>Completo y directo, hecho con nosotros para pasar el filtro ATS.</p>
+      <a class="whatsapp" href="https://wa.me/18294256997?text=Hola%2C%20quiero%20mi%20curr%C3%ADculum%20sencillo%20por%20RD%24350" target="_blank" rel="noopener">Quiero mi currículum sencillo</a>
     </div>
-    <p>Buscamos ofertas activas de empresas que buscan personas con tu perfil durante 7 días y te indicamos el correo o WhatsApp donde enviar tu currículum.</p>
-    <a class="whatsapp" href="https://wa.me/18294256997?text=Hola%2C%20quiero%20el%20plan%20de%207%20d%C3%ADas%20de%20b%C3%BAsqueda%20de%20empleo%20por%20RD%24700" target="_blank" rel="noopener">Quiero el plan de 7 días por WhatsApp</a>
+
+    <div class="servicio">
+      <div class="servicio-head"><h3>Currículum profesional</h3><span class="precio">RD$500</span></div>
+      <p>Todo lo del sencillo, más objetivo, valores y referencias laborales.</p>
+      <a class="whatsapp" href="https://wa.me/18294256997?text=Hola%2C%20quiero%20mi%20curr%C3%ADculum%20profesional%20por%20RD%24500" target="_blank" rel="noopener">Quiero mi currículum profesional</a>
+    </div>
+
+    <div class="servicio destacado">
+      <div class="servicio-head"><h3>Plan de búsqueda de empleo: una semana</h3><span class="precio">RD$700</span></div>
+      <p>Una semana completa (5 días laborables) buscando ofertas activas de empresas que buscan personas con tu perfil, con el correo o WhatsApp donde enviar tu currículum.</p>
+      <a class="whatsapp" href="https://wa.me/18294256997?text=Hola%2C%20quiero%20el%20plan%20de%20b%C3%BAsqueda%20de%20empleo%20de%20una%20semana%20por%20RD%24700" target="_blank" rel="noopener">Quiero el plan de una semana</a>
+    </div>
   </section>
 
   <section class="card" id="modelos">
