@@ -134,6 +134,20 @@
   a.whatsapp-flotante{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:999;width:60px;height:60px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.28);text-decoration:none}
   a.whatsapp-flotante:active{background:#1eb85a}
   a.whatsapp-flotante svg{width:34px;height:34px;display:block}
+
+  .pestanas{display:flex;gap:8px;margin:16px 0 0;background:#fff;border:1px solid var(--borde);border-radius:999px;padding:6px;box-shadow:0 3px 14px rgba(21,90,131,.08)}
+  .pestanas button{flex:1;padding:12px 8px;border:0;border-radius:999px;background:transparent;color:var(--azul-oscuro);font-family:inherit;font-size:1rem;font-weight:800;cursor:pointer}
+  .pestanas button.activa{background:linear-gradient(135deg,var(--azul-medio),var(--azul-oscuro));color:#fff;box-shadow:0 5px 14px rgba(21,90,131,.28)}
+  .feria-fecha{flex:0 0 auto;text-align:center;background:var(--fondo);border:1.5px solid var(--aqua);border-radius:13px;padding:8px 12px;min-width:76px}
+  .feria-fecha .dia{display:block;font-size:1.55rem;font-weight:900;line-height:1;color:var(--azul-oscuro)}
+  .feria-fecha .mes{display:block;margin-top:3px;font-size:.8rem;font-weight:800;text-transform:uppercase;color:var(--suave)}
+  .etiqueta-costo{display:inline-block;margin-top:10px;background:#fff7ec;border:1.5px solid var(--naranja);color:#7a4a08;font-weight:800;padding:6px 13px;border-radius:999px;font-size:.92rem}
+  .feria .etiqueta-gratis{margin-left:0;margin-top:10px}
+  .feria-banner{width:100%;height:auto;display:block;border-radius:13px;margin:0 0 14px;border:1px solid var(--borde)}
+  .feria-banner-diseno{border-radius:13px;margin:0 0 14px;padding:26px 20px;color:#fff;background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 60%,var(--cian))}
+  .feria-banner-diseno .feria-banner-etiqueta{display:inline-block;background:var(--naranja);color:#fff;font-weight:900;font-size:.8rem;letter-spacing:.05em;padding:5px 12px;border-radius:999px}
+  .feria-banner-diseno h3{color:#fff;margin:12px 0 4px;font-size:1.45rem}
+  .feria-banner-diseno p{margin:0;color:#eaf7fa;font-weight:700}
   @media (max-width:430px){
     header h1{font-size:1.45rem}
     .buscador-fila{flex-direction:row;align-items:flex-end}
@@ -161,6 +175,12 @@
 </header>
 <main>
 
+  <nav class="pestanas" aria-label="Secciones de empleo">
+    <button type="button" id="pestana-ofertas" class="activa" aria-pressed="true">Ofertas</button>
+    <button type="button" id="pestana-ferias" aria-pressed="false">Ferias de empleo</button>
+  </nav>
+
+  <div id="panel-ofertas">
   <section class="card" id="buscador">
     <div class="sec-head"><span class="sec-num">1</span><h2>Busca tu empleo</h2></div>
     <p class="hint">Escribe una palabra, por ejemplo servicio al cliente, o elige uno de los 44 puestos más buscados. Las ofertas aparecen de inmediato.</p>
@@ -247,6 +267,21 @@
     <p>Antes de aplicar, analiza gratis tu currículum y descubre si pasa el filtro ATS de las empresas.</p>
     <a class="boton-secundario" href="https://sitio-rd.github.io/-/el-asistente-digital/ats/" target="_blank" rel="noopener">Analizar mi currículum gratis</a>
   </section>
+  </div>
+
+  <div id="panel-ferias" hidden>
+    <section class="card">
+      <div class="sec-head"><span class="sec-num">★</span><h2>Ferias de empleo en Santo Domingo</h2></div>
+      <p class="hint">Ferias y jornadas de empleo próximas en Santo Domingo, con su fecha, ubicación y lo que hay que llevar. La información es gratis. Revisa siempre la publicación oficial antes de asistir.</p>
+      <p class="conteo" id="conteo-ferias" aria-live="polite"></p>
+    </section>
+    <div id="lista-ferias" aria-live="polite"></div>
+    <section class="card ats-llamado">
+      <h2>Prepárate para la feria</h2>
+      <p>Lleva tu currículum listo. Analízalo gratis antes de asistir o crea uno profesional con nosotros.</p>
+      <a class="boton-secundario" href="https://sitio-rd.github.io/-/el-asistente-digital/ats/" target="_blank" rel="noopener">Analizar mi currículum gratis</a>
+    </section>
+  </div>
 
 </main>
 <footer>
@@ -822,6 +857,118 @@ function estadoError(alReintentar) {
   return tarjeta;
 }
 
+
+/* ---------- Ferias de empleo (solo lectura, desde Supabase) ---------- */
+
+function esFeriaVisible(feria, hoy) {
+  if (!feria || feria.activo === false) return false;
+  if (!esZonaSantoDomingo(feria.zona)) return false;
+  const dias = diasDesdePublicacion(feria.fecha, hoy);
+  /* diasDesdePublicacion recorta el futuro a 0, así que se compara la
+     fecha completa: la feria se muestra hasta el día en que se celebra. */
+  const fechaFeria = String(feria.fecha || "").slice(0, 10);
+  const referencia = partesDeHoy(hoy);
+  if (!analizarFecha(fechaFeria) || !referencia) return false;
+  const hoyISO = referencia.anio + "-" + String(referencia.mes).padStart(2, "0") + "-" + String(referencia.dia).padStart(2, "0");
+  return dias !== null && fechaFeria >= hoyISO;
+}
+
+function tarjetaFeria(feria) {
+  const tarjeta = crearElemento("article", "oferta feria");
+  const partes = analizarFecha(feria.fecha);
+
+  /* Banner de la feria: la imagen guardada en Supabase (el post de la
+     publicación cuando se pudo obtener, o un banner del diseño del
+     negocio). Si una feria no tiene imagen, se arma el banner con el
+     diseño del negocio y el nombre de la feria. */
+  if (feria.imagen_url) {
+    const banner = crearElemento("img", "feria-banner");
+    banner.src = feria.imagen_url;
+    banner.alt = feria.nombre || "Feria de empleo";
+    banner.loading = "lazy";
+    tarjeta.appendChild(banner);
+  } else {
+    const banner = crearElemento("div", "feria-banner-diseno");
+    banner.appendChild(crearElemento("span", "feria-banner-etiqueta", "FERIA DE EMPLEO"));
+    banner.appendChild(crearElemento("h3", "", feria.nombre || "Feria de empleo"));
+    banner.appendChild(crearElemento("p", "", formatearFecha(feria.fecha) + (feria.lugar ? " · " + feria.lugar : "")));
+    tarjeta.appendChild(banner);
+  }
+
+  const cabeza = crearElemento("div", "oferta-head");
+  const titulo = crearElemento("div", "");
+  titulo.appendChild(crearElemento("h3", "", feria.nombre || "Feria de empleo"));
+  if (feria.organizador) titulo.appendChild(crearElemento("p", "empresa", feria.organizador));
+  cabeza.appendChild(titulo);
+  if (partes) {
+    const fechaCaja = crearElemento("div", "feria-fecha");
+    fechaCaja.appendChild(crearElemento("span", "dia", String(partes.dia)));
+    fechaCaja.appendChild(crearElemento("span", "mes", MESES[partes.mes - 1] + " " + partes.anio));
+    cabeza.appendChild(fechaCaja);
+  }
+  tarjeta.appendChild(cabeza);
+
+  if (feria.es_gratis) {
+    tarjeta.appendChild(crearElemento("span", "etiqueta-gratis", "GRATIS"));
+  } else if (feria.costo) {
+    tarjeta.appendChild(crearElemento("span", "etiqueta-costo", "Costo: " + feria.costo));
+  }
+
+  const datos = crearElemento("div", "datos");
+  datos.appendChild(datoTarjeta("Fecha", formatearFecha(feria.fecha)));
+  if (feria.hora) datos.appendChild(datoTarjeta("Hora", feria.hora));
+  if (feria.lugar) datos.appendChild(datoTarjeta("Lugar", feria.lugar, true));
+  if (feria.direccion) datos.appendChild(datoTarjeta("Dirección", feria.direccion, true));
+  tarjeta.appendChild(datos);
+
+  function bloqueFeria(tituloBloque, texto) {
+    if (!texto) return;
+    const bloque = crearElemento("div", "bloque");
+    bloque.appendChild(crearElemento("h4", "", tituloBloque));
+    bloque.appendChild(crearElemento("p", "", texto));
+    tarjeta.appendChild(bloque);
+  }
+  bloqueFeria("Qué llevar", feria.que_llevar);
+  bloqueFeria("Sobre la feria", feria.descripcion);
+  bloqueFeria("Empresas y puestos", feria.puestos_empresas);
+  bloqueFeria("Contacto del organizador", feria.contacto_publico);
+
+  const acciones = crearElemento("div", "acciones-oferta");
+  if (feria.url_fuente) {
+    const botonFuente = crearElemento("a", "whatsapp", "Ver publicación oficial");
+    botonFuente.href = feria.url_fuente;
+    botonFuente.target = "_blank";
+    botonFuente.rel = "noopener";
+    acciones.appendChild(botonFuente);
+  }
+  const botonCv = crearElemento("a", "boton-cv", "Crea tu CV");
+  botonCv.href = enlaceWhatsApp("Hola, quiero prepararme para la feria de empleo " +
+    (feria.nombre || "") + " del " + formatearFecha(feria.fecha) +
+    " y quiero crear o mejorar mi currículum con El Asistente Digital.");
+  botonCv.target = "_blank";
+  botonCv.rel = "noopener";
+  acciones.appendChild(botonCv);
+  tarjeta.appendChild(acciones);
+  return tarjeta;
+}
+
+function estadoFeriasVacio() {
+  const tarjeta = crearElemento("section", "card estado");
+  tarjeta.appendChild(crearElemento("div", "icono", "🎪"));
+  tarjeta.appendChild(crearElemento("h2", "", "Estamos buscando las próximas ferias"));
+  tarjeta.appendChild(crearElemento("p", "",
+    "Todavía no hay ferias de empleo confirmadas en Santo Domingo para los próximos días. Estamos revisando a diario y publicaremos aquí cada feria con su fecha, ubicación y lo que hay que llevar."));
+  const acciones = crearElemento("div", "acciones");
+  const botonWhatsApp = crearElemento("a", "whatsapp", "Avísame de las ferias");
+  botonWhatsApp.href = enlaceWhatsApp(
+    "Hola, vi la sección de ferias de empleo de El Asistente Digital y quiero que me avisen cuando haya una feria en Santo Domingo.");
+  botonWhatsApp.target = "_blank";
+  botonWhatsApp.rel = "noopener";
+  acciones.appendChild(botonWhatsApp);
+  tarjeta.appendChild(acciones);
+  return tarjeta;
+}
+
 function iniciarPagina() {
   const resultados = document.getElementById("resultados");
   const conteo = document.getElementById("conteo");
@@ -1072,6 +1219,78 @@ function iniciarPagina() {
     });
   }
 
+
+  /* Pestañas Ofertas / Ferias de empleo. Las ferias se leen de Supabase
+     (tabla ferias_empleo, solo lectura pública) la primera vez que se
+     abre la pestaña. Nadie escribe información en esta sección, así que
+     no necesita vigilante. */
+  const pestanaOfertas = document.getElementById("pestana-ofertas");
+  const pestanaFerias = document.getElementById("pestana-ferias");
+  const panelOfertas = document.getElementById("panel-ofertas");
+  const panelFerias = document.getElementById("panel-ferias");
+  const listaFerias = document.getElementById("lista-ferias");
+  const conteoFerias = document.getElementById("conteo-ferias");
+  let feriasCargadas = false;
+
+  async function cargarFerias() {
+    if (feriasCargadas) return;
+    feriasCargadas = true;
+    listaFerias.textContent = "";
+    const tarjetaCargando = crearElemento("section", "card estado");
+    const parrafoCargando = crearElemento("p", "");
+    parrafoCargando.appendChild(crearElemento("span", "cargando-punto"));
+    parrafoCargando.appendChild(document.createTextNode("Cargando las ferias de empleo..."));
+    tarjetaCargando.appendChild(parrafoCargando);
+    listaFerias.appendChild(tarjetaCargando);
+    let ferias = [];
+    try {
+      const parametrosFerias = new URLSearchParams({
+        select: "codigo,nombre,organizador,fecha,hora,lugar,direccion,zona,que_llevar,descripcion,puestos_empresas,costo,es_gratis,contacto_publico,url_fuente,imagen_url,activo",
+        activo: "eq.true",
+        order: "fecha.asc",
+        limit: "200"
+      });
+      const respuestaFerias = await fetch(SUPABASE_URL + "/rest/v1/ferias_empleo?" + parametrosFerias.toString(), {
+        headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+      });
+      if (respuestaFerias.ok) {
+        const datosFerias = await respuestaFerias.json();
+        ferias = Array.isArray(datosFerias) ? datosFerias : [];
+      }
+    } catch (errorFerias) {
+      ferias = [];
+    }
+    const visibles = ferias.filter(function (feria) { return esFeriaVisible(feria); });
+    listaFerias.textContent = "";
+    if (visibles.length === 0) {
+      conteoFerias.textContent = "";
+      listaFerias.appendChild(estadoFeriasVacio());
+      return;
+    }
+    conteoFerias.textContent = visibles.length === 1
+      ? "1 feria próxima en Santo Domingo."
+      : visibles.length + " ferias próximas en Santo Domingo.";
+    visibles.forEach(function (feria) { listaFerias.appendChild(tarjetaFeria(feria)); });
+  }
+
+  function mostrarPestana(nombre) {
+    const esFerias = nombre === "ferias";
+    panelOfertas.hidden = esFerias;
+    panelFerias.hidden = !esFerias;
+    pestanaOfertas.classList.toggle("activa", !esFerias);
+    pestanaFerias.classList.toggle("activa", esFerias);
+    pestanaOfertas.setAttribute("aria-pressed", String(!esFerias));
+    pestanaFerias.setAttribute("aria-pressed", String(esFerias));
+    if (esFerias) cargarFerias();
+  }
+  if (pestanaOfertas && pestanaFerias && panelOfertas && panelFerias) {
+    pestanaOfertas.addEventListener("click", function () { mostrarPestana("ofertas"); });
+    pestanaFerias.addEventListener("click", function () { mostrarPestana("ferias"); });
+    try {
+      if (window.location.hash === "#ferias") mostrarPestana("ferias");
+    } catch (errorHash) { /* sin hash se sigue en ofertas */ }
+  }
+
   cargarOfertas();
 }
 
@@ -1098,7 +1317,8 @@ if (typeof module !== "undefined" && module.exports) {
     enlaceWhatsApp: enlaceWhatsApp,
     numeroWhatsAppInternacional: numeroWhatsAppInternacional,
     esErrorTablaInexistente: esErrorTablaInexistente,
-    fechaCorteISO: fechaCorteISO
+    fechaCorteISO: fechaCorteISO,
+    esFeriaVisible: esFeriaVisible
   };
 }
 </script>
