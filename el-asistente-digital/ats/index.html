@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analiza tu currículum | El Asistente Digital</title>
+<meta name="description" content="Sube tu currículum, elige el puesto al que quieres aplicar y descubre tu porcentaje ATS con recomendaciones personalizadas. Gratis y sin registrarte.">
+<style>
+  :root{
+    --azul-oscuro:#155A83; --azul-medio:#2B7FAB; --cian:#3FBCD2;
+    --aqua:#96D4DD; --fondo:#EBF7F8; --naranja:#FFA63D;
+    --texto:#17384a; --suave:#4c6b7a; --borde:#cfe6ec; --error:#c0392b; --ok:#1e7d4f;
+    --verde:#1e9e57; --amarillo:#e8a13a; --rojo:#d64541;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.45}
+  header{background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 60%,var(--cian));color:#fff;padding:28px 18px 34px;text-align:center}
+  header .logo{background:#fff;border-radius:18px;padding:10px 16px;display:inline-block;box-shadow:0 6px 20px rgba(21,90,131,.35)}
+  header .logo img{max-width:190px;width:52vw;height:auto;display:block}
+  header h1{margin:18px 0 6px;font-size:1.65rem;line-height:1.2}
+  header p{margin:0 auto;max-width:540px;color:#eaf7fa;font-size:1.02rem}
+  main{max-width:720px;margin:-18px auto 0;padding:0 14px 40px}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:20px 18px;margin:16px 0;box-shadow:0 3px 14px rgba(21,90,131,.08)}
+  .sec-head{display:flex;align-items:center;gap:12px;margin:0 0 8px}
+  .sec-num{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--naranja);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+  .sec-head h2{margin:0;font-size:1.22rem;color:var(--azul-oscuro)}
+  .hint{font-size:.92rem;color:var(--suave);margin:4px 0 10px}
+  label{display:block;font-weight:600;margin:12px 0 6px;font-size:.98rem}
+  input[type=text],select,textarea{width:100%;padding:13px 14px;font-size:1rem;border:1.5px solid var(--borde);border-radius:11px;background:#fbfdfe;color:var(--texto);outline:none;font-family:inherit}
+  input:focus,select:focus,textarea:focus{border-color:var(--cian);box-shadow:0 0 0 3px rgba(63,188,210,.25);background:#fff}
+  textarea{min-height:130px;resize:vertical}
+  .campo-falta{border-color:var(--error) !important;box-shadow:0 0 0 3px rgba(192,57,43,.18) !important;background:#fff7f6 !important}
+  .subir{border:2px dashed var(--aqua);border-radius:13px;padding:18px 14px;text-align:center;background:#fcfeff;cursor:pointer}
+  .subir:active{background:#f0fafc}
+  .subir .icono{font-size:1.9rem;line-height:1}
+  .subir b{color:var(--azul-oscuro)}
+  .subir .formatos{font-size:.88rem;color:var(--suave);margin-top:4px}
+  .archivo-listo{display:none;margin-top:12px;background:#e8f7ee;border:1.5px solid #a9dcc0;color:#14532d;border-radius:11px;padding:11px 14px;font-size:.95rem;font-weight:600;word-break:break-word}
+  .o{text-align:center;color:var(--suave);font-weight:700;margin:16px 0 4px;font-size:.9rem;letter-spacing:.06em}
+  .privacidad{display:flex;gap:10px;background:#f0fafc;border:1.5px solid var(--aqua);border-radius:12px;padding:12px 14px;font-size:.94rem;margin-top:16px}
+  .privacidad .candado{font-size:1.25rem;line-height:1.2}
+  button.principal{width:100%;padding:17px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--azul-medio),var(--azul-oscuro));color:#fff;font-size:1.12rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(21,90,131,.3);font-family:inherit}
+  button.principal:disabled{opacity:.6;cursor:wait}
+  .aviso{border-radius:12px;padding:14px 16px;margin:14px 0 0;font-size:1rem;display:none}
+  .aviso.error{display:block;background:#fdecea;border:1.5px solid #f0b8b2;color:#7c241a}
+  /* Resultado */
+  #resultado{display:none}
+  .puntaje{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .circulo{flex:0 0 auto;width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;margin:0 auto}
+  .circulo .centro{background:#fff;width:102px;height:102px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .circulo .numero{font-size:2rem;font-weight:800;line-height:1;color:var(--azul-oscuro)}
+  .circulo .de{font-size:.8rem;color:var(--suave);font-weight:700}
+  .nivel{flex:1;min-width:200px}
+  .nivel .etiqueta{display:inline-block;padding:5px 14px;border-radius:999px;color:#fff;font-weight:800;font-size:.95rem}
+  .nivel.alto .etiqueta{background:var(--verde)}
+  .nivel.medio .etiqueta{background:var(--amarillo)}
+  .nivel.bajo .etiqueta{background:var(--rojo)}
+  .nivel p{margin:10px 0 0;font-size:1rem}
+  .desglose{margin-top:18px}
+  .barra-fila{margin:12px 0}
+  .barra-fila .barra-head{display:flex;justify-content:space-between;font-size:.95rem;font-weight:700;color:var(--azul-oscuro)}
+  .barra{height:12px;background:var(--fondo);border:1px solid var(--borde);border-radius:999px;overflow:hidden;margin-top:5px}
+  .barra i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cian),var(--azul-medio));transition:width .6s ease}
+  h3{color:var(--azul-oscuro);font-size:1.08rem;margin:22px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:6px 12px;border-radius:999px;font-size:.9rem;font-weight:600;border:1.5px solid}
+  .chip.si{background:#e8f7ee;border-color:#a9dcc0;color:#14532d}
+  .chip.no{background:#fff7ec;border-color:var(--naranja);color:#7a4a08}
+  ul.lista{margin:6px 0;padding-left:22px}
+  ul.lista li{margin:6px 0}
+  .check{display:flex;gap:10px;align-items:flex-start;margin:9px 0;font-size:1rem}
+  .check .marca{flex:0 0 auto;width:24px;height:24px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.85rem;margin-top:1px}
+  .check.si .marca{background:var(--ok)}
+  .check.no .marca{background:var(--error)}
+  .check small{display:block;color:var(--suave);font-size:.88rem}
+  .nota{background:#fff7ec;border:1.5px solid var(--naranja);border-radius:11px;padding:11px 14px;font-size:.95rem;margin-top:16px}
+  /* Recomendaciones en carrusel horizontal deslizable */
+  .carrusel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;-webkit-overflow-scrolling:touch}
+  .rec-card{flex:0 0 84%;max-width:340px;scroll-snap-align:start;background:linear-gradient(180deg,#f0fafc,#fff);border:1.5px solid var(--aqua);border-radius:14px;padding:16px;box-shadow:0 3px 10px rgba(21,90,131,.07)}
+  .rec-card .rec-num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--naranja);color:#fff;font-weight:800;align-items:center;justify-content:center;font-size:.85rem;margin-bottom:8px}
+  .rec-card h4{margin:0 0 6px;color:var(--azul-oscuro);font-size:1.05rem;line-height:1.25}
+  .rec-card p{margin:0;font-size:.96rem}
+  .rec-estado{display:flex;gap:10px;align-items:center;background:#f0fafc;border:1.5px solid var(--aqua);border-radius:12px;padding:13px 15px;font-size:.98rem}
+  .rec-estado .punto{flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:var(--cian);animation:pulso 1.1s ease-in-out infinite}
+  @keyframes pulso{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.35);opacity:1}}
+  .desliza{font-size:.86rem;color:var(--suave);text-align:center;margin:2px 0 0}
+  a.whatsapp{display:block;text-align:center;text-decoration:none;width:100%;padding:17px;border-radius:14px;background:#1faa55;color:#fff;font-size:1.1rem;font-weight:800;box-shadow:0 6px 18px rgba(31,170,85,.3);margin-top:18px}
+  a.whatsapp:active{background:#178a44}
+  .explica{font-size:.96rem;color:var(--texto)}
+  .explica li{margin:7px 0}
+  /* Modelos */
+  .modelos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
+  .modelos-vacio{border:2px dashed var(--aqua);border-radius:13px;padding:26px 16px;text-align:center;color:var(--suave);background:#fcfeff;font-size:.98rem}
+  .modelos-vacio b{color:var(--azul-oscuro);display:block;font-size:1.05rem;margin-bottom:5px}
+  footer{text-align:center;padding:6px 18px 42px;color:var(--suave);font-size:.95rem}
+  footer a{color:var(--azul-oscuro);font-weight:800;text-decoration:none}
+  @media (max-width:480px){
+    header h1{font-size:1.45rem}
+    .puntaje{flex-direction:column;text-align:center}
+    .nivel{text-align:center}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital"></div>
+  <h1>¿Tu currículum pasa el filtro ATS?</h1>
+  <p>Muchas empresas usan un sistema automático (ATS) que lee tu currículum antes que una persona. Elige el puesto, sube tu currículum y descubre tu porcentaje en segundos.</p>
+</header>
+<main>
+
+  <section class="card" id="paso-puesto">
+    <div class="sec-head"><span class="sec-num">1</span><h2>Elige el puesto</h2></div>
+    <p class="hint">Escribe para buscar entre los 30 puestos más buscados, o toca la flecha para verlos todos.</p>
+    <label for="puesto">Puesto al que quieres aplicar</label>
+    <input type="text" id="puesto" list="lista-puestos" placeholder="Ejemplo: Auxiliar de almacén" autocomplete="off">
+    <datalist id="lista-puestos"></datalist>
+  </section>
+
+  <section class="card" id="paso-subir">
+    <div class="sec-head"><span class="sec-num">2</span><h2>Sube tu currículum</h2></div>
+    <div class="subir" id="zona-subir" role="button" tabindex="0" aria-label="Subir tu currículum">
+      <div class="icono">📄</div>
+      <b>Toca aquí para elegir tu currículum</b>
+      <div class="formatos">PDF, Word (.docx) o texto (.txt)</div>
+    </div>
+    <input type="file" id="archivo" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
+    <div class="archivo-listo" id="archivo-listo"></div>
+    <div class="o">O PEGA EL TEXTO</div>
+    <label for="texto">Texto de tu currículum</label>
+    <textarea id="texto" placeholder="Pega aquí todo el texto de tu currículum si no tienes el archivo a mano."></textarea>
+    <div class="privacidad">
+      <span class="candado">🔒</span>
+      <span><b>Así funciona:</b> tu porcentaje se calcula al instante en tu teléfono y tu currículum se envía a El Asistente Digital para preparar tus recomendaciones personalizadas. No te pedimos nombre ni teléfono.</span>
+    </div>
+    <div class="aviso error" id="aviso"></div>
+  </section>
+
+  <button class="principal" id="analizar" type="button">Analizar mi currículum</button>
+
+  <section class="card" id="resultado" aria-live="polite">
+    <div class="sec-head"><span class="sec-num">3</span><h2>Tu resultado</h2></div>
+    <div class="puntaje">
+      <div class="circulo" id="circulo"><div class="centro"><span class="numero" id="numero">0%</span><span class="de">porcentaje ATS</span></div></div>
+      <div class="nivel" id="nivel">
+        <span class="etiqueta" id="nivel-etiqueta"></span>
+        <p id="nivel-texto"></p>
+      </div>
+    </div>
+    <div class="desglose" id="desglose"></div>
+
+    <h3>Palabras del puesto que sí tienes</h3>
+    <div class="chips" id="chips-si"></div>
+    <h3>Palabras del puesto que te faltan</h3>
+    <p class="hint">Si tienes esa experiencia, agrégala con esas palabras. No inventes experiencia que no tienes.</p>
+    <div class="chips" id="chips-no"></div>
+
+    <h3>Estructura de tu currículum</h3>
+    <div id="estructura"></div>
+
+    <div id="problemas-wrap">
+      <h3>Problemas que un ATS no lee bien</h3>
+      <ul class="lista" id="problemas"></ul>
+    </div>
+
+    <h3>Consejos para subir tu porcentaje</h3>
+    <ul class="lista" id="consejos"></ul>
+
+    <h3>Tus recomendaciones personalizadas</h3>
+    <div class="rec-estado" id="rec-estado"><span class="punto"></span><span id="rec-estado-texto">Enviando tu currículum a El Asistente Digital...</span></div>
+    <div class="carrusel" id="rec-carrusel" style="display:none"></div>
+    <p class="desliza" id="rec-desliza" style="display:none">Desliza para ver todas tus recomendaciones →</p>
+
+    <div class="nota">¿Quieres un currículum hecho para pasar este filtro? En El Asistente Digital lo creamos por ti, con el formato y las palabras que el sistema busca.</div>
+    <a class="whatsapp" href="https://wa.me/18294256997?text=Hola%2C%20quiero%20crear%20mi%20curr%C3%ADculum" target="_blank" rel="noopener">Quiero crear mi currículum por WhatsApp</a>
+  </section>
+
+  <section class="card" id="modelos">
+    <div class="sec-head"><span class="sec-num">★</span><h2>Modelos de currículum</h2></div>
+    <p class="hint">Nuestros modelos están hechos para certificar un alto porcentaje ATS. Elige el estilo que más te guste y nosotros lo llenamos con tus datos.</p>
+    <!-- Espacio para las tarjetas de modelos que Jason enviará. Cada modelo irá como una tarjeta dentro de .modelos-grid. -->
+    <div class="modelos-grid" id="modelos-grid"></div>
+    <div class="modelos-vacio" id="modelos-vacio">
+      <b>Modelos en camino</b>
+      Aquí verás los modelos de currículum disponibles para elegir. Mientras tanto, escríbenos por WhatsApp y te mostramos las opciones.
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="sec-num">?</span><h2>¿Qué revisa este análisis?</h2></div>
+    <ul class="lista explica">
+      <li><b>Palabras clave del puesto:</b> comparamos tu currículum con las palabras que las empresas buscan para ese puesto, incluyendo sinónimos comunes.</li>
+      <li><b>Estructura:</b> que se encuentren tus datos de contacto, tu experiencia con fechas, tus estudios, tus habilidades y tus idiomas.</li>
+      <li><b>Legibilidad:</b> que el texto se pueda leer completo y tenga suficiente información.</li>
+    </ul>
+    <p class="hint">Es una guía cercana a cómo filtran los sistemas ATS, no el sistema exacto de ninguna empresa. El mismo currículum con el mismo puesto siempre da el mismo porcentaje.</p>
+  </section>
+
+</main>
+<footer>
+  El Asistente Digital · WhatsApp <a href="https://wa.me/18294256997" target="_blank" rel="noopener">+1 829-425-6997</a>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+"use strict";
+/* Palabras clave por puesto. La primera forma es la que se muestra;
+   las demás son sinónimos que cuentan igual. */
+const PUESTOS = {
+"Vendedor / Representante de ventas": ["ventas|venta","captación de clientes|prospección de clientes","visitas presenciales|ventas puerta a puerta|puerta a puerta","zonas asignadas|ruta de ventas","asesoría comercial|asesor comercial","atención al cliente|servicio al cliente","técnicas de venta","cierre de ventas","manejo de objeciones|negociación","cumplimiento de metas|metas de ventas|objetivos comerciales","facturación electrónica|facturación","cartera de clientes","cotizaciones|cotizar","microsoft office|office","excel","licencia de conducir","vehículo propio"],
+"Cajero": ["caja|cajero|cajera","manejo de efectivo|efectivo","cobros y pagos|cobros|cobro","conciliación de caja|cuadre de caja|cuadre|arqueo","punto de venta|pos","sistemas erp|erp","tarjetas de crédito y débito|tarjetas de crédito|tarjetas","transferencias|cheques","facturación|facturas","comprobantes fiscales|ncf","terminales verifone|verifone","detección de billetes falsos|billetes falsos","manejo de valores|valores","atención al cliente|servicio al cliente","excel","digitación"],
+"Atención al cliente / Servicio al cliente": ["atención al cliente|servicio al cliente","atención por chat|chat","atención telefónica|llamadas|atención por voz","correo electrónico","whatsapp","expresión oral y escrita|comunicación efectiva","mecanografía|digitación","windows","crm|plataformas crm","resolución de problemas|solución de problemas","reclamos|quejas","empatía|paciencia","seguimiento a clientes|seguimiento","satisfacción del cliente","turnos rotativos|fines de semana","trabajo en equipo"],
+"Auxiliar de almacén": ["almacén|bodega","preparación de pedidos|armado de pedidos","picking","packing|empaque|embalaje","exactitud en órdenes|órdenes de clientes","centro de distribución|centros de distribución","manejo de mercadería|mercancía","inventario|inventarios","recepción de mercancía|recepción","despacho|despachar","etiquetado|etiquetas","conteo cíclico|conteo de inventario","código de barras|escáner|scanner","excel","turnos rotativos","trabajo en equipo","orden y limpieza"],
+"Agente de call center (bilingüe español-inglés)": ["inglés|english","bilingüe","inglés b2|nivel b2|inglés avanzado","atención al cliente|customer service","llamadas|atención por voz","chat|correo electrónico","redes sociales|mensajes","expresión oral y escrita en inglés","comprensión auditiva","mecanografía|digitación","windows","aplicaciones simultáneas|varias aplicaciones","turnos rotativos","centro de contacto|call center","resolución de problemas","crm"],
+"Asistente administrativo": ["soporte administrativo|apoyo administrativo|asistente administrativo","atención a clientes|atención al cliente","gestión de información|registros","registros contables básicos|contabilidad básica","facturación","seguimiento de cobros|cobros","cotizaciones comerciales|cotizaciones","caja chica","reportes de cobros|reportes","conciliaciones","llamadas telefónicas|atención telefónica","crm|actualización de crm","seguimiento de leads|leads","inventario de oficina|suministros","organización de documentos|archivo|archivar","excel|herramientas ofimáticas|microsoft office"],
+"Recepcionista": ["recepción|recepcionista","servicio al cliente|atención al cliente|atención al público","atención al paciente|pacientes","manejo de ars|ars|seguros de salud","verificación de cobertura|cobertura","autorizaciones médicas|autorizaciones","agenda de citas|citas|agenda","seguimiento a pacientes|seguimiento","promoción de servicios","ventas","computadora|herramientas de oficina","microsoft office|office","atención telefónica|central telefónica","correo electrónico","buena presentación","organización"],
+"Mensajero / Delivery": ["mensajería|mensajero","entrega y recogida de documentos|entregas|reparto","correspondencia","materiales y pagos|pagos","licencia de conducir","motor propio|motocicleta|motor","conocimiento de zonas|zonas de la ciudad|rutas","teléfono inteligente|smartphone","aplicaciones de ubicación|gps|google maps|waze","organización de rutas|rutas","tiempos de entrega|puntualidad","discreción|confidencialidad","delivery|entrega a domicilio","pedidos","trabajo bajo presión","responsabilidad"],
+"Chofer": ["chofer|conductor","licencia de conducir|licencia categoría 3|licencia categoría","traslado de personal","transporte de materiales|transporte de mercancías|mercancías","cuidado del vehículo|vehículo asignado","normas de tránsito|seguridad vial","conocimiento de rutas|rutas","inspecciones del vehículo|inspección del vehículo","reporte de mantenimiento|mantenimiento del vehículo","manejo defensivo|conducción segura","disponibilidad de horario","responsabilidad|puntualidad","prudencia|honestidad","orientación al servicio","entregas","gps|waze"],
+"Seguridad / Vigilante": ["seguridad física|seguridad|vigilancia","vigilante|agente de seguridad","control de acceso de personas|control de acceso","control de acceso de vehículos|vehículos","rondas de seguridad|rondas|patrullaje","inspecciones","radios de comunicación|radio","cámaras de vigilancia|cámaras de seguridad|cctv","alarmas","manejo de conflictos|incidentes","prevención de incidentes|prevención de pérdidas","respuesta ante emergencias|emergencias","orientación al servicio","atención al detalle","comunicación asertiva|comunicación","primeros auxilios"],
+"Limpieza / Conserje": ["limpieza|limpiar","conserje|conserjería","limpieza de áreas comunes|áreas comunes","orden y limpieza","manejo de desechos|desechos|basura","productos de limpieza|desinfección","checklist de limpieza|lista de verificación","reporte de daños|reportes de incidencias|anomalías","whatsapp","certificado de buena conducta|buena conducta","referencias laborales|referencias","trabajo de pie|cargar bolsas|escaleras","turnos rotativos|fines de semana","puntualidad|responsabilidad","atención al detalle","trabajo en equipo"],
+"Cocinero / Ayudante de cocina": ["cocina|cocinero","ayudante de cocina","manejo de alimentos|manipulación de alimentos","preparación de ingredientes|preparación de alimentos","producción de alimentos","montaje de platos|presentación de platos","recetas|seguir recetas","limpieza de utensilios|utensilios","higiene del área de trabajo|organización e higiene","proactividad","agilidad|alta demanda","trabajo en equipo","responsabilidad","menú|platos","fechas de vencimiento","control de calidad"],
+"Camarero / Mesero": ["mesero|camarero|camarera","atención de mesas|servicio de mesa|atención directa a clientes","toma de órdenes|toma de pedidos|órdenes","manejo del menú|menú|carta","recomendaciones al cliente|venta sugestiva","coordinación con cocina y barra|cocina y barra","tiempos de servicio","entrega de cuentas|cuentas","cobros|cobro","montaje de mesas|organización de mesas","limpieza del salón|orden del salón","restaurante|bar","buena presencia|buena presentación","comunicación|trato amable","trabajo bajo presión","horario nocturno"],
+"Bartender": ["bartender|barman","preparación de bebidas|servicio de bebidas","coctelería|cocteles|tragos","coctelería clásica|coctelería internacional","atención al cliente|orientación al servicio","limpieza del bar|organización del bar","abastecimiento del bar|abastecimiento","inventario de bebidas|inventarios|insumos","normas de higiene|higiene y seguridad","horarios rotativos|horario nocturno","presentación personal|buena presentación","trabajo bajo presión","trabajo en equipo","puntualidad|responsabilidad","conocimiento de licores|licores"],
+"Housekeeping / Camarista de hotel": ["housekeeping|camarista|camarera de habitaciones","limpieza de habitaciones|preparación de habitaciones|habitaciones","limpieza de baños|baños","áreas comunes|lobby","lavandería|lavado y secado","sábanas y toallas|ropa de cama|textiles","cambio de ropa de cama","reposición de artículos de higiene|artículos de higiene|amenidades","atención a huéspedes|huéspedes","comunicación de solicitudes|quejas","hotel|hotelería|airbnb","puntualidad|honestidad","proactividad","atención a los detalles|atención al detalle","orientación al servicio"],
+"Operario de producción (zona franca)": ["producción|operario|operador de producción","zona franca","línea de producción|operación de línea","clasificación de materiales|materiales","pesaje de producción|pesaje","orden y limpieza","normas de seguridad|seguridad industrial","conocimiento de plásticos|plásticos","metodología 5s|5s","trabajo en equipo","turnos rotativos","procesos de producción","control de calidad|calidad","empaque","ensamblaje|ensamble","compromiso|proactividad"],
+"Empacador": ["empaque|empacador|empacar","selección de productos|clasificación de productos","frutas y vegetales|productos agrícolas","verificación de calidad|control de calidad","pesaje de productos|pesaje","etiquetado|etiquetas","organización de mercancía|mercancía","preparación para distribución|distribución","limpieza del área de trabajo|organización del área","normas de higiene|manipulación de alimentos","trabajo en equipo","responsabilidad|puntualidad","agilidad|rapidez","atención al detalle","embalaje","inventario"],
+"Encargado de inventario / Despachador": ["inventario|inventarios","control de inventario|administración de inventarios","organización de la mercancía|organización física","entradas y salidas|supervisión de entradas y salidas","exactitud de existencias|existencias","reducción de pérdidas|pérdidas","inventarios físicos|conteo cíclico","análisis de diferencias|diferencias de inventario","codificación de mercancía|código de barras","sistemas de inventario|software administrativo|erp","excel","supervisión de personal|personal operativo","planificación y organización|organización","atención al detalle","liderazgo|trabajo en equipo","despacho|almacén"],
+"Promotor de ventas": ["promoción|promotor|promotora|promotoría","ventas","colocación de productos|punto de venta","promoción directa al cliente|promoción directa","asesoría al cliente|asesoría","línea blanca|electrodomésticos","cartera de clientes","inventarios|inventario","metas de ventas|cumplimiento de metas","exhibición|material pop","atención al cliente","comunicación","negociación","proactividad|creatividad","capacidad de análisis","disponibilidad de horario"],
+"Community manager / Manejo de redes sociales": ["redes sociales|social media","community manager","gestión de presencia digital|presencia digital","posicionamiento de marca|marca","creación de contenido|contenido","programación de contenido|calendario de contenido","instagram","facebook","tiktok","respuesta a mensajes|mensajes y comentarios|interacciones","canva","photoshop|herramientas de diseño|diseño gráfico","meta business suite","google analytics|analítica","métricas digitales|métricas","marketing digital|facebook ads|publicidad digital","redacción|ortografía","tendencias digitales|tendencias"],
+"Auxiliar de contabilidad": ["contabilidad","auxiliar contable|auxiliar de contabilidad","registros contables|asientos contables","registro de facturas|facturas de compras y gastos","conciliación bancaria|conciliaciones bancarias","cuentas por pagar","pago a proveedores|proveedores","cuentas por cobrar","retenciones","análisis de cuentas","obligaciones fiscales|itbis|dgii|impuestos","excel","sistema contable|erp|dynamics 365|business central","nómina","facturación","confidencialidad|atención al detalle"],
+"Auxiliar de enfermería": ["enfermería|auxiliar de enfermería","cuidado de pacientes|atención de pacientes|pacientes","signos vitales|presión arterial","cuidados de enfermería","apoyo al equipo médico|equipo médico","soporte vital básico|primeros auxilios","administración de medicamentos|medicamentos","curaciones|curas","higiene del paciente|aseo del paciente","hospital|clínica","registro clínico|historial clínico","manejo de computadoras|sistemas informáticos","trabajo en equipo","empatía|paciencia|trato humano","turnos rotativos","inglés"],
+"Dependiente de farmacia": ["farmacia","medicamentos","técnico en farmacia|estudiante de farmacia","atención al cliente|servicio al cliente","dispensación|despacho de medicamentos","recetas médicas|recetas","procesos de ars|ars|seguros médicos|autorizaciones","inventario de medicamentos","fechas de vencimiento","caja|cobro","dermocosmética|cuidado personal","medicamentos genéricos|genéricos","atención al detalle","trabajo en equipo","disponibilidad de horario","orden y limpieza"],
+"Electricista": ["electricidad|electricista","instalaciones eléctricas|instalación eléctrica","mantenimiento eléctrico","interpretación de planos|planos eléctricos","cableado","trabajo en alturas|alturas","postes de energía|redes de distribución eléctrica","herramientas eléctricas","equipos de medición|multímetro","tableros eléctricos|paneles eléctricos","seguridad eléctrica","reparación de averías|averías","plantas eléctricas|generadores","iluminación|lámparas","licencia de conducir","trabajo en equipo"],
+"Técnico en refrigeración y aire acondicionado": ["refrigeración","aire acondicionado|aires acondicionados","instalación de aires|instalación de split|split","mantenimiento preventivo|mantenimiento de sistemas","diagnóstico de fallas|reparación","gas refrigerante|refrigerantes|r410a|r22|r32","contactores|relés|termostatos|sensores","compresores","circuitos eléctricos|electricidad básica","sistemas vrf|vrf","planos de climatización|planos eléctricos","trabajo en altura","protocolos de seguridad","visitas técnicas|servicio a domicilio","atención al cliente","neveras|cuartos fríos"],
+"Mecánico automotriz": ["mecánica automotriz","mecánico","diagnóstico de vehículos|diagnóstico de fallas|diagnóstico","reparación de vehículos","motor|motores","frenos","suspensión","transmisión","cambio de aceite|mantenimiento preventivo","equipos de diagnóstico|escáner automotriz","diagramas eléctricos|electricidad automotriz","voltajes y continuidad|voltajes","programación de módulos|módulos electrónicos","datos técnicos","licencia de conducir|licencia categoría 02","herramientas"],
+"Estilista / Peluquero / Barbero": ["estilista|peluquero|barbero","corte de cabello|cortes|cortes de hombre","fades|degradado","arreglo de barba|barba","coloración|tintes|mechas","peinado|blower|planchado","tratamientos capilares|keratina","consulta al cliente|atención al cliente","actitud de servicio|servicio al cliente","higiene|esterilización de herramientas","productos capilares","agenda de citas|citas","venta de productos","puntualidad","tendencias|estilos"],
+"Manicurista / Técnica de uñas": ["manicurista|técnica de uñas","manicura|manicure","pedicura|pedicure","uñas acrílicas|acrílico","aplicación de uñas","relleno de uñas|relleno","esmalte en gel|gel|semipermanente","diseño de uñas|decoración de uñas|nail art","bioseguridad|protocolos de higiene|esterilización","atención al cliente|servicio al cliente","atención al detalle|precisión","creatividad|sentido estético","presentación personal","agenda de citas|citas","organización|puntualidad","productos de uñas"],
+"Maestro / Tutor de inglés": ["inglés|english","enseñanza|docencia|maestro|profesor","tutor|tutorías","impartir clases|clases de inglés","enseñanza de inglés como segunda lengua|esl","lenguas modernas","planificación de clases|planes de clase","gramática|vocabulario|conversación","fluidez|nivel avanzado|bilingüe|dominio del inglés","evaluación de estudiantes|evaluaciones","material didáctico","clases virtuales|zoom|google meet","facilitación|capacitaciones","informes técnicos","paciencia|comunicación","toefl|tefl|tesol|certificación"],
+"Soporte técnico / Desarrollador de software": ["soporte técnico|soporte","help desk|mesa de ayuda","windows|windows 10|windows 11","microsoft 365|office 365","hardware|ensamblaje de computadoras","periféricos","redes y conectividad|redes","impresoras","diagnóstico de hardware|diagnóstico de software|diagnóstico","resolución de incidencias|incidencias técnicas","gestión de tickets|tickets","monitoreo remoto|administración remota|rmm","programación|desarrollo de software","javascript|python|java|php|html|css","bases de datos|sql|mysql","visitas técnicas|soporte de campo"]
+};
+
+const $ = id => document.getElementById(id);
+const listaPuestos = $("lista-puestos");
+Object.keys(PUESTOS).forEach(nombre => {
+  const op = document.createElement("option");
+  op.value = nombre;
+  listaPuestos.appendChild(op);
+});
+
+function normalizar(texto){
+  return " " + texto.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9ñ]+/g, " ")
+    .replace(/\s+/g, " ").trim() + " ";
+}
+function contiene(textoNorm, frase){
+  const f = normalizar(frase).trim();
+  return textoNorm.includes(" " + f + " ") || textoNorm.includes(" " + f + "s ");
+}
+
+function revisarEstructura(texto, norm){
+  const tieneTelefono = /(\+?1[\s.-]?)?(809|829|849)[\s.-]?\d{3}[\s.-]?\d{4}/.test(texto);
+  const tieneCorreo = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(texto);
+  const tieneFechas = /\b(19|20)\d{2}\b/.test(texto);
+  const tieneExperiencia = contiene(norm,"experiencia") || contiene(norm,"experiencia laboral") ||
+    contiene(norm,"trayectoria") || contiene(norm,"trabajé") || contiene(norm,"trabaje");
+  const tieneEstudios = ["estudios","educación","bachiller","bachillerato","universidad","licenciatura",
+    "técnico","tecnico","curso","cursos","diplomado","certificación","certificacion","instituto","colegio","escuela"]
+    .some(p => contiene(norm,p));
+  const tieneHabilidades = ["habilidades","destrezas","competencias","aptitudes","conocimientos"]
+    .some(p => contiene(norm,p));
+  const tieneIdiomas = ["idiomas","idioma","inglés","ingles","english","francés","frances","creole","bilingüe","bilingue"]
+    .some(p => contiene(norm,p));
+  return [
+    {nombre:"Datos de contacto", ok:tieneTelefono || tieneCorreo, puntos:8,
+     detalle: tieneTelefono && tieneCorreo ? "Teléfono y correo encontrados."
+       : tieneTelefono ? "Teléfono encontrado. Agrega también tu correo."
+       : tieneCorreo ? "Correo encontrado. Agrega también tu teléfono o WhatsApp."
+       : "No se encontró teléfono ni correo. Sin eso, la empresa no puede llamarte."},
+    {nombre:"Experiencia laboral con fechas", ok:tieneExperiencia && tieneFechas, puntos:10,
+     detalle: tieneExperiencia && tieneFechas ? "Sección de experiencia con años encontrados."
+       : tieneExperiencia ? "Hay experiencia, pero no se ven los años. Agrega desde cuándo hasta cuándo en cada trabajo."
+       : tieneFechas ? "Hay años, pero no una sección clara de experiencia laboral."
+       : "No se encontró tu experiencia laboral con fechas."},
+    {nombre:"Estudios", ok:tieneEstudios, puntos:7,
+     detalle: tieneEstudios ? "Estudios o cursos encontrados."
+       : "No se encontraron tus estudios. Agrega bachillerato, técnico, cursos o lo que tengas."},
+    {nombre:"Habilidades", ok:tieneHabilidades, puntos:6,
+     detalle: tieneHabilidades ? "Sección de habilidades encontrada."
+       : "No hay sección de habilidades. Agrega una lista corta con lo que sabes hacer."},
+    {nombre:"Idiomas", ok:tieneIdiomas, puntos:4,
+     detalle: tieneIdiomas ? "Idiomas mencionados."
+       : "No mencionas idiomas. Si sabes algo de inglés, aunque sea básico, escríbelo."}
+  ];
+}
+
+function analizar(texto, puesto){
+  const norm = normalizar(texto);
+  const palabras = norm.trim() ? norm.trim().split(" ").length : 0;
+
+  const grupos = PUESTOS[puesto].map(g => g.split("|"));
+  const encontradas = [], faltantes = [];
+  grupos.forEach(variantes => {
+    const ok = variantes.some(v => contiene(norm, v));
+    (ok ? encontradas : faltantes).push(variantes[0]);
+  });
+  const ptsPalabras = Math.round(55 * encontradas.length / grupos.length);
+
+  const estructura = revisarEstructura(texto, norm);
+  const ptsEstructura = estructura.reduce((s,e) => s + (e.ok ? e.puntos : 0), 0);
+
+  let ptsLegible = 0;
+  if (palabras >= 120) ptsLegible += 5; else if (palabras >= 60) ptsLegible += 3; else if (palabras >= 30) ptsLegible += 1;
+  const titulos = ["experiencia","estudios","educación","habilidades","idiomas","perfil","objetivo","referencias","cursos"]
+    .filter(p => contiene(norm,p)).length;
+  if (titulos >= 3) ptsLegible += 3; else if (titulos >= 1) ptsLegible += 1;
+  const simbolos = (texto.match(/[^\w\sáéíóúñü@.,:;()\/+-]/gi) || []).length;
+  if (texto.length && simbolos / texto.length < 0.03) ptsLegible += 2;
+
+  const total = Math.min(100, ptsPalabras + ptsEstructura + ptsLegible);
+
+  const problemas = [];
+  if (palabras < 60) problemas.push("El texto es muy corto (" + palabras + " palabras). Un ATS necesita más información para clasificarte: agrega tu experiencia, estudios y habilidades.");
+  if (!estructura[0].ok) problemas.push("No se leen tus datos de contacto. Escríbelos en texto normal al inicio, no dentro de una imagen o diseño.");
+  if (!/\b(19|20)\d{2}\b/.test(texto)) problemas.push("No aparecen años en tu experiencia. El sistema usa las fechas para calcular tu tiempo de experiencia.");
+  if (titulos === 0) problemas.push("No se ven títulos de secciones como Experiencia, Estudios o Habilidades. Esos títulos ayudan al sistema a ordenar tu información.");
+  if (texto.length && simbolos / texto.length >= 0.03) problemas.push("Hay muchos símbolos o caracteres raros. Pueden venir de un diseño con tablas o columnas que el ATS no lee bien.");
+
+  const consejos = [];
+  if (faltantes.length) consejos.push("Agrega, solo si es verdad, estas palabras del puesto en tu experiencia o habilidades: " + faltantes.slice(0,5).join(", ") + ".");
+  estructura.filter(e => !e.ok).forEach(e => consejos.push(e.detalle));
+  if (palabras < 120) consejos.push("Cuenta un poco más de cada trabajo: qué hacías, con qué herramientas y qué lograste.");
+  consejos.push("Usa un diseño simple de una sola columna, sin tablas ni texto dentro de imágenes, para que el sistema lea todo.");
+  consejos.push("Guarda tu currículum en PDF con tu nombre, ejemplo: Curriculo-Juan-Perez.pdf.");
+
+  return {total, encontradas, faltantes, estructura, problemas, consejos,
+          desglose:[
+            {nombre:"Palabras clave del puesto", pts:ptsPalabras, max:55},
+            {nombre:"Estructura", pts:ptsEstructura, max:35},
+            {nombre:"Legibilidad", pts:ptsLegible, max:10}
+          ]};
+}
+
+function mostrarResultado(r, puesto){
+  const nivel = r.total >= 70 ? "alto" : r.total >= 45 ? "medio" : "bajo";
+  const color = nivel === "alto" ? "var(--verde)" : nivel === "medio" ? "var(--amarillo)" : "var(--rojo)";
+  $("circulo").style.background = "conic-gradient(" + color + " " + (r.total*3.6) + "deg, var(--fondo) 0deg)";
+  $("numero").textContent = r.total + "%";
+  const cajaNivel = $("nivel");
+  cajaNivel.className = "nivel " + nivel;
+  $("nivel-etiqueta").textContent = nivel === "alto" ? "Porcentaje alto" : nivel === "medio" ? "Porcentaje medio" : "Porcentaje bajo";
+  $("nivel-texto").textContent =
+    (nivel === "alto" ? "Tu currículum está bien preparado para el puesto de " + puesto + ". Revisa abajo los detalles para pulirlo."
+     : nivel === "medio" ? "Tu currículum tiene una base para el puesto de " + puesto + ", pero le faltan cosas que el sistema busca. Abajo ves qué ajustar."
+     : "A tu currículum le falta bastante para el puesto de " + puesto + ". Es probable que el filtro automático lo deje fuera. Abajo ves exactamente qué corregir.");
+
+  $("desglose").innerHTML = r.desglose.map(d =>
+    '<div class="barra-fila"><div class="barra-head"><span>' + d.nombre + '</span><span>' +
+    Math.round(100*d.pts/d.max) + '%</span></div><div class="barra"><i style="width:' +
+    Math.round(100*d.pts/d.max) + '%"></i></div></div>').join("");
+
+  const chips = (arr, clase, vacio) => arr.length
+    ? arr.map(p => '<span class="chip ' + clase + '">' + p + '</span>').join("")
+    : '<span class="chip si">' + vacio + '</span>';
+  $("chips-si").innerHTML = chips(r.encontradas, "si", "Ninguna todavía");
+  $("chips-no").innerHTML = chips(r.faltantes, "no", "No te falta ninguna. Excelente.");
+
+  $("estructura").innerHTML = r.estructura.map(e =>
+    '<div class="check ' + (e.ok ? "si" : "no") + '"><span class="marca">' + (e.ok ? "✓" : "✕") +
+    '</span><span><b>' + e.nombre + '</b><small>' + e.detalle + '</small></span></div>').join("");
+
+  $("problemas-wrap").style.display = r.problemas.length ? "" : "none";
+  $("problemas").innerHTML = r.problemas.map(p => "<li>" + p + "</li>").join("");
+  $("consejos").innerHTML = r.consejos.map(c => "<li>" + c + "</li>").join("");
+
+  const res = $("resultado");
+  res.style.display = "block";
+  res.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* Lectura del archivo, todo en el navegador */
+let textoArchivo = "";
+const zona = $("zona-subir"), inputArchivo = $("archivo");
+zona.addEventListener("click", () => inputArchivo.click());
+zona.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inputArchivo.click(); } });
+
+function mostrarAviso(msg){
+  const a = $("aviso");
+  a.textContent = msg;
+  a.className = "aviso error";
+  a.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function limpiarAviso(){ $("aviso").className = "aviso"; $("aviso").textContent = ""; }
+
+inputArchivo.addEventListener("change", async () => {
+  const file = inputArchivo.files[0];
+  if (!file) return;
+  limpiarAviso();
+  textoArchivo = "";
+  const listo = $("archivo-listo");
+  listo.style.display = "block";
+  listo.textContent = "Leyendo " + file.name + " ...";
+  try {
+    const nombre = file.name.toLowerCase();
+    if (nombre.endsWith(".txt")) {
+      textoArchivo = await file.text();
+    } else if (nombre.endsWith(".pdf")) {
+      if (!window.pdfjsLib) throw new Error("sin-libreria");
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const datos = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({data: datos}).promise;
+      let texto = "";
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const pagina = await pdf.getPage(i);
+        const contenido = await pagina.getTextContent();
+        texto += contenido.items.map(it => it.str).join(" ") + "\n";
+      }
+      textoArchivo = texto;
+    } else if (nombre.endsWith(".docx")) {
+      if (!window.mammoth) throw new Error("sin-libreria");
+      const datos = await file.arrayBuffer();
+      const salida = await mammoth.extractRawText({arrayBuffer: datos});
+      textoArchivo = salida.value;
+    } else {
+      throw new Error("formato");
+    }
+    if (normalizar(textoArchivo).trim().split(" ").length < 15) {
+      listo.style.display = "none";
+      textoArchivo = "";
+      mostrarAviso("No pudimos leer texto de ese archivo. Puede ser una foto o un escaneo, y eso mismo le pasa al ATS de las empresas. Prueba con otro archivo o pega el texto abajo.");
+      return;
+    }
+    listo.textContent = "✓ " + file.name + " listo para analizar.";
+  } catch (err) {
+    listo.style.display = "none";
+    textoArchivo = "";
+    if (err && err.message === "formato") {
+      mostrarAviso("Ese formato no se puede analizar aquí. Sube tu currículum en PDF, Word (.docx) o texto (.txt), o pega el texto abajo.");
+    } else if (err && err.message === "sin-libreria") {
+      mostrarAviso("No se pudo cargar el lector de archivos. Revisa tu conexión o pega el texto de tu currículum abajo, que funciona igual.");
+    } else {
+      mostrarAviso("No pudimos leer ese archivo. Prueba con otro o pega el texto de tu currículum abajo.");
+    }
+  }
+});
+
+$("analizar").addEventListener("click", () => {
+  limpiarAviso();
+  const campoPuesto = $("puesto");
+  const puesto = campoPuesto.value.trim();
+  campoPuesto.classList.remove("campo-falta");
+  $("texto").classList.remove("campo-falta");
+  if (!PUESTOS[puesto]) {
+    campoPuesto.classList.add("campo-falta");
+    mostrarAviso("Primero elige uno de los 30 puestos de la lista, tal como aparece escrito.");
+    campoPuesto.focus();
+    return;
+  }
+  const texto = ($("texto").value.trim().length >= 30) ? $("texto").value : textoArchivo;
+  if (!texto || normalizar(texto).trim().split(" ").length < 15) {
+    $("texto").classList.add("campo-falta");
+    mostrarAviso("Sube tu currículum o pega su texto para poder analizarlo.");
+    return;
+  }
+  const resultado = analizar(texto, puesto);
+  mostrarResultado(resultado, puesto);
+  enviarEvaluacion(resultado, puesto, texto);
+});
+
+/* Envío de la evaluación a Supabase y espera de recomendaciones.
+   La página consulta su evaluación cada pocos segundos; cuando las
+   recomendaciones están escritas, aparecen en el carrusel. */
+const SUPABASE_URL = "https://iogkqxlnejcrztwhntec.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT";
+let consultaActiva = null;
+
+function escaparHTML(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function estadoRecomendaciones(texto, pulso){
+  const caja = $("rec-estado");
+  caja.style.display = "flex";
+  caja.querySelector(".punto").style.display = pulso ? "" : "none";
+  $("rec-estado-texto").textContent = texto;
+}
+function mostrarRecomendaciones(lista){
+  $("rec-estado").style.display = "none";
+  const carrusel = $("rec-carrusel");
+  carrusel.innerHTML = lista.map((r, i) =>
+    '<article class="rec-card"><span class="rec-num">' + (i+1) + '</span><h4>' +
+    escaparHTML(r.titulo || "Recomendación") + '</h4><p>' +
+    escaparHTML(r.detalle || "") + '</p></article>').join("");
+  carrusel.style.display = "flex";
+  $("rec-desliza").style.display = lista.length > 1 ? "" : "none";
+}
+async function enviarEvaluacion(r, puesto, texto){
+  if (consultaActiva) { clearInterval(consultaActiva); consultaActiva = null; }
+  $("rec-carrusel").style.display = "none";
+  $("rec-desliza").style.display = "none";
+  estadoRecomendaciones("Enviando tu currículum a El Asistente Digital...", true);
+  const nivel = r.total >= 70 ? "alto" : r.total >= 45 ? "medio" : "bajo";
+  let id = null;
+  try {
+    const resp = await fetch(SUPABASE_URL + "/rest/v1/evaluaciones_ats", {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=representation"
+      },
+      body: JSON.stringify({
+        puesto: puesto,
+        porcentaje: r.total,
+        nivel: nivel,
+        desglose: {
+          palabras_encontradas: r.encontradas,
+          palabras_faltantes: r.faltantes,
+          estructura: r.estructura.map(e => ({nombre:e.nombre, ok:e.ok, detalle:e.detalle})),
+          partes: r.desglose,
+          problemas: r.problemas,
+          consejos: r.consejos
+        },
+        texto_cv: texto.slice(0, 30000),
+        estado: "pendiente"
+      })
+    });
+    if (!resp.ok) throw new Error("http " + resp.status);
+    const filas = await resp.json();
+    id = filas && filas[0] && filas[0].id;
+    if (!id) throw new Error("sin id");
+  } catch (err) {
+    estadoRecomendaciones("Tu porcentaje ya está listo. En este momento no pudimos enviar tu currículum para las recomendaciones personalizadas; inténtalo de nuevo en unos minutos o escríbenos por WhatsApp.", false);
+    return;
+  }
+  estadoRecomendaciones("Preparando tus recomendaciones personalizadas. Quédate en esta página, aparecen aquí mismo en unos momentos...", true);
+  let intentos = 0;
+  consultaActiva = setInterval(async () => {
+    intentos++;
+    if (intentos > 90) {
+      clearInterval(consultaActiva); consultaActiva = null;
+      estadoRecomendaciones("Tus recomendaciones están tardando más de lo normal. Tu evaluación quedó guardada; escríbenos por WhatsApp y te ayudamos con tu currículum.", false);
+      return;
+    }
+    try {
+      const resp = await fetch(
+        SUPABASE_URL + "/rest/v1/evaluaciones_ats?id=eq." + id + "&select=estado,recomendaciones",
+        {headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY}});
+      if (!resp.ok) return;
+      const filas = await resp.json();
+      const fila = filas && filas[0];
+      if (fila && fila.estado === "lista" && Array.isArray(fila.recomendaciones) && fila.recomendaciones.length) {
+        clearInterval(consultaActiva); consultaActiva = null;
+        mostrarRecomendaciones(fila.recomendaciones);
+      }
+    } catch (err) { /* se reintenta en la próxima consulta */ }
+  }, 4000);
+}
+</script>
+</body>
+</html>
