@@ -124,6 +124,12 @@
   .form-acceso button{width:100%;margin-top:10px;padding:12px;border:0;border-radius:11px;background:var(--azul-oscuro);color:#fff;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
   .bloque.dueno{background:#fff7ec;border:1.5px solid var(--naranja);border-radius:12px;padding:12px 14px}
   .bloque.dueno a{color:var(--azul-oscuro);font-weight:800;overflow-wrap:anywhere}
+  .contacto-fila{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
+  .contacto-fila .contacto-etiqueta{font-weight:800;color:var(--azul-oscuro)}
+  .contacto-fila .contacto-valor{font-weight:700;overflow-wrap:anywhere}
+  button.copiar-contacto{flex:0 0 auto;padding:5px 12px;border:1.5px solid var(--azul-medio);border-radius:999px;background:#fff;color:var(--azul-oscuro);font-size:.85rem;font-weight:800;cursor:pointer;font-family:inherit}
+  button.copiar-contacto:active{background:#eaf6fa}
+  button.copiar-contacto.copiado{background:#1faa55;border-color:#1faa55;color:#fff}
   /* Botón flotante de WhatsApp, igual que en la página ATS: siempre visible */
   a.whatsapp-flotante{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:999;width:60px;height:60px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.28);text-decoration:none}
   a.whatsapp-flotante:active{background:#1eb85a}
@@ -576,6 +582,66 @@ function crearElemento(etiqueta, clase, texto) {
   return elemento;
 }
 
+/* Número listo para wa.me: solo dígitos y código de país 1 (RD) si falta. */
+function numeroWhatsAppInternacional(valor) {
+  let digitos = String(valor || "").replace(/\D/g, "");
+  if (digitos.length === 10) digitos = "1" + digitos;
+  return digitos;
+}
+
+function copiarTexto(texto, boton) {
+  function confirmar() {
+    const original = boton.textContent;
+    boton.textContent = "¡Copiado!";
+    boton.classList.add("copiado");
+    setTimeout(function () {
+      boton.textContent = original;
+      boton.classList.remove("copiado");
+    }, 1600);
+  }
+  function respaldo() {
+    const area = document.createElement("textarea");
+    area.value = texto;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); confirmar(); } catch (e) { /* sin portapapeles */ }
+    document.body.removeChild(area);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(confirmar, respaldo);
+  } else {
+    respaldo();
+  }
+}
+
+/* Una fila por dato de contacto visible: etiqueta, valor y botón de copiar.
+   El WhatsApp se toca y abre el chat de ese número; el correo abre el
+   programa de correo y el teléfono marca. Si hay correo y WhatsApp se
+   muestran los dos; si solo hay uno, se muestra ese. */
+function filaContacto(etiqueta, valor, href) {
+  const fila = crearElemento("div", "contacto-fila");
+  fila.appendChild(crearElemento("span", "contacto-etiqueta", etiqueta + ":"));
+  let valorElemento;
+  if (href) {
+    valorElemento = crearElemento("a", "contacto-valor", valor);
+    valorElemento.href = href;
+    valorElemento.target = "_blank";
+    valorElemento.rel = "noopener";
+  } else {
+    valorElemento = crearElemento("span", "contacto-valor", valor);
+  }
+  fila.appendChild(valorElemento);
+  const boton = crearElemento("button", "copiar-contacto", "Copiar");
+  boton.type = "button";
+  boton.setAttribute("aria-label", "Copiar " + etiqueta.toLowerCase() + " " + valor);
+  boton.addEventListener("click", function () { copiarTexto(valor, boton); });
+  fila.appendChild(boton);
+  return fila;
+}
+
 function datoTarjeta(etiqueta, valor, ancho) {
   const dato = crearElemento("div", "dato" + (ancho ? " ancho" : ""));
   dato.appendChild(crearElemento("span", "etiqueta", etiqueta));
@@ -643,11 +709,18 @@ function tarjetaOferta(oferta, esAntigua) {
     const contacto = contactoVisible;
     const bloque = crearElemento("div", "bloque dueno");
     bloque.appendChild(crearElemento("h4", "", "Contacto para aplicar"));
-    const lineas = [];
-    if (contacto.correo_aplicacion) lineas.push("Correo: " + contacto.correo_aplicacion);
-    if (contacto.telefono_aplicacion) lineas.push("Teléfono: " + contacto.telefono_aplicacion);
-    if (contacto.whatsapp_aplicacion) lineas.push("WhatsApp: " + contacto.whatsapp_aplicacion);
-    if (lineas.length) bloque.appendChild(crearElemento("p", "", lineas.join("\n")));
+    if (contacto.correo_aplicacion) {
+      bloque.appendChild(filaContacto("Correo", contacto.correo_aplicacion,
+        "mailto:" + contacto.correo_aplicacion));
+    }
+    if (contacto.telefono_aplicacion) {
+      bloque.appendChild(filaContacto("Teléfono", contacto.telefono_aplicacion,
+        "tel:+" + numeroWhatsAppInternacional(contacto.telefono_aplicacion)));
+    }
+    if (contacto.whatsapp_aplicacion) {
+      bloque.appendChild(filaContacto("WhatsApp", contacto.whatsapp_aplicacion,
+        "https://wa.me/" + numeroWhatsAppInternacional(contacto.whatsapp_aplicacion)));
+    }
     const urlFuente = contacto.url_fuente || contacto.fuente_url || contacto.enlace_aplicacion;
     if (urlFuente) {
       const parrafo = crearElemento("p", "");
@@ -1023,6 +1096,7 @@ if (typeof module !== "undefined" && module.exports) {
     precioOferta: precioOferta,
     mensajeWhatsAppOferta: mensajeWhatsAppOferta,
     enlaceWhatsApp: enlaceWhatsApp,
+    numeroWhatsAppInternacional: numeroWhatsAppInternacional,
     esErrorTablaInexistente: esErrorTablaInexistente,
     fechaCorteISO: fechaCorteISO
   };
