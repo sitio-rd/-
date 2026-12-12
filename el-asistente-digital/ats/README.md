@@ -16,7 +16,12 @@ Link: https://sitio-rd.github.io/-/el-asistente-digital/ats/
    navegador de la persona, hasta 10 hojas, sin subir las imágenes a
    ningún servidor; el Word muestra su contenido convertido con mammoth
    en una tarjeta tipo hoja; el TXT y el texto pegado muestran el texto
-   en una tarjeta tipo hoja.
+   en una tarjeta tipo hoja. El avance se guarda en el dispositivo de la
+   persona (localStorage e IndexedDB para las imágenes de las hojas):
+   al actualizar la página se restauran puesto, vista previa, resultado
+   y recomendaciones sin crear otra evaluación, y el botón «Borrar y
+   empezar de nuevo» limpia lo guardado (cambio pedido por Jason el
+   2026-12-12).
 3. La página lo analiza como un ATS según el puesto elegido y le muestra su
    porcentaje (alto, medio o bajo), con desglose, palabras clave encontradas
    y faltantes, revisión de estructura, problemas de legibilidad y consejos.

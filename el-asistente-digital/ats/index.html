@@ -57,6 +57,9 @@
   .privacidad .candado{font-size:1.25rem;line-height:1.2}
   button.principal{width:100%;padding:17px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--azul-medio),var(--azul-oscuro));color:#fff;font-size:1.12rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(21,90,131,.3);font-family:inherit}
   button.principal:disabled{opacity:.6;cursor:wait}
+  button.secundario{width:100%;padding:14px;border:1.5px solid var(--aqua);border-radius:14px;background:#fff;color:var(--azul-oscuro);font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:12px;display:none}
+  button.secundario:active{background:#f0fafc}
+  .hoja>img{display:block;width:100%;height:auto;background:#fff;border-radius:4px}
   .aviso{border-radius:12px;padding:14px 16px;margin:14px 0 0;font-size:1rem;display:none}
   .aviso.error{display:block;background:#fdecea;border:1.5px solid #f0b8b2;color:#7c241a}
   /* Resultado */
@@ -153,12 +156,13 @@
     <textarea id="texto" placeholder="Pega aquí todo el texto de tu currículum si no tienes el archivo a mano."></textarea>
     <div class="privacidad">
       <span class="candado">🔒</span>
-      <span><b>Así funciona:</b> tu porcentaje se calcula al instante en tu teléfono y tu currículum se envía a El Asistente Digital para preparar tus recomendaciones personalizadas. No te pedimos nombre ni teléfono.</span>
+      <span><b>Así funciona:</b> tu porcentaje se calcula al instante en tu teléfono y tu currículum se envía a El Asistente Digital para preparar tus recomendaciones personalizadas. No te pedimos nombre ni teléfono. Tu avance se guarda en tu teléfono para que no se borre si actualizas la página.</span>
     </div>
     <div class="aviso error" id="aviso"></div>
   </section>
 
   <button class="principal" id="analizar" type="button">Analizar mi currículum</button>
+  <button class="secundario" id="nueva-evaluacion" type="button">Borrar y empezar de nuevo</button>
 
   <section class="card" id="resultado" aria-live="polite">
     <div class="sec-head"><span class="sec-num">3</span><h2>Tu resultado</h2></div>
@@ -293,6 +297,10 @@ Object.keys(PUESTOS).forEach(nombre => {
 selectPuesto.addEventListener("change", () => {
   selectPuesto.classList.remove("campo-falta");
   limpiarAviso();
+  if (estadoGuardado.resultado && selectPuesto.value !== estadoGuardado.resultadoPuesto) {
+    limpiarResultado();
+  }
+  guardarEstado();
 });
 
 function normalizar(texto){
@@ -389,7 +397,7 @@ function analizar(texto, puesto){
           ]};
 }
 
-function mostrarResultado(r, puesto){
+function mostrarResultado(r, puesto, desplazar){
   const nivel = r.total >= 70 ? "alto" : r.total >= 45 ? "medio" : "bajo";
   const color = nivel === "alto" ? "var(--verde)" : nivel === "medio" ? "var(--amarillo)" : "var(--rojo)";
   $("circulo").style.background = "conic-gradient(" + color + " " + (r.total*3.6) + "deg, var(--fondo) 0deg)";
@@ -434,11 +442,126 @@ function mostrarResultado(r, puesto){
 
   const res = $("resultado");
   res.style.display = "block";
-  res.scrollIntoView({behavior:"smooth", block:"start"});
+  if (desplazar !== false) res.scrollIntoView({behavior:"smooth", block:"start"});
 }
 
 /* Lectura del archivo, todo en el navegador */
 let textoArchivo = "";
+
+/* Persistencia en el dispositivo de la persona: al actualizar la página
+   no se borra la información. El estado va en localStorage y las
+   imágenes de las hojas del PDF en IndexedDB. Nada de esto crea
+   evaluaciones duplicadas en Supabase al recargar. */
+const CLAVE_ESTADO = "ats-el-asistente-digital-v1";
+let estadoGuardado = {};
+try {
+  estadoGuardado = JSON.parse(localStorage.getItem(CLAVE_ESTADO) || "{}") || {};
+} catch (err) { estadoGuardado = {}; }
+let nombreArchivoActual = null;
+let tipoArchivoActual = null; /* "pdf" | "docx" | "txt" | null */
+let htmlDocxActual = null;
+let ultimoTipoGuardado = estadoGuardado.tipoArchivo || null;
+
+function actualizarBotonNueva(){
+  const hayAlgo = !!(estadoGuardado.puesto || estadoGuardado.textoPegado ||
+    estadoGuardado.nombreArchivo || estadoGuardado.resultado);
+  $("nueva-evaluacion").style.display = hayAlgo ? "block" : "none";
+}
+function guardarEstado(){
+  estadoGuardado.puesto = selectPuesto.value || null;
+  estadoGuardado.textoPegado = $("texto").value || "";
+  estadoGuardado.textoArchivo = textoArchivo ? textoArchivo.slice(0, 60000) : "";
+  estadoGuardado.nombreArchivo = nombreArchivoActual;
+  estadoGuardado.tipoArchivo = tipoArchivoActual;
+  estadoGuardado.htmlDocx = htmlDocxActual;
+  if (ultimoTipoGuardado === "pdf" && tipoArchivoActual !== "pdf") {
+    idbBorrarHojas().catch(() => {});
+  }
+  ultimoTipoGuardado = tipoArchivoActual;
+  try {
+    localStorage.setItem(CLAVE_ESTADO, JSON.stringify(estadoGuardado));
+  } catch (err) {
+    try {
+      const copia = Object.assign({}, estadoGuardado, {
+        htmlDocx: null,
+        textoArchivo: (estadoGuardado.textoArchivo || "").slice(0, 20000),
+        textoPegado: (estadoGuardado.textoPegado || "").slice(0, 20000)
+      });
+      localStorage.setItem(CLAVE_ESTADO, JSON.stringify(copia));
+    } catch (err2) { /* sin espacio: la página sigue funcionando */ }
+  }
+  actualizarBotonNueva();
+}
+function limpiarResultado(){
+  if (typeof consultaActiva !== "undefined" && consultaActiva) {
+    clearInterval(consultaActiva);
+    consultaActiva = null;
+  }
+  $("resultado").style.display = "none";
+  estadoGuardado.resultado = null;
+  estadoGuardado.resultadoPuesto = null;
+  estadoGuardado.evaluacionId = null;
+  estadoGuardado.recomendaciones = null;
+  estadoGuardado.recEstado = null;
+  estadoGuardado.recMensaje = null;
+}
+function idbAbrir(){
+  return new Promise((resolver, rechazar) => {
+    if (!window.indexedDB) { rechazar(new Error("sin IndexedDB")); return; }
+    const peticion = indexedDB.open("ats-el-asistente-digital", 1);
+    peticion.onupgradeneeded = () => { peticion.result.createObjectStore("previa"); };
+    peticion.onsuccess = () => resolver(peticion.result);
+    peticion.onerror = () => rechazar(peticion.error);
+  });
+}
+async function idbGuardarHojas(datos){
+  const db = await idbAbrir();
+  return new Promise((resolver, rechazar) => {
+    const tx = db.transaction("previa", "readwrite");
+    tx.objectStore("previa").put(datos, "actual");
+    tx.oncomplete = () => resolver();
+    tx.onerror = () => rechazar(tx.error);
+  });
+}
+async function idbLeerHojas(){
+  const db = await idbAbrir();
+  return new Promise((resolver, rechazar) => {
+    const tx = db.transaction("previa", "readonly");
+    const peticion = tx.objectStore("previa").get("actual");
+    peticion.onsuccess = () => resolver(peticion.result || null);
+    peticion.onerror = () => rechazar(peticion.error);
+  });
+}
+async function idbBorrarHojas(){
+  const db = await idbAbrir();
+  return new Promise((resolver, rechazar) => {
+    const tx = db.transaction("previa", "readwrite");
+    tx.objectStore("previa").delete("actual");
+    tx.oncomplete = () => resolver();
+    tx.onerror = () => rechazar(tx.error);
+  });
+}
+$("nueva-evaluacion").addEventListener("click", () => {
+  if (!confirm("¿Borrar tu evaluación guardada y empezar de nuevo?")) return;
+  try { localStorage.removeItem(CLAVE_ESTADO); } catch (err) {}
+  idbBorrarHojas().catch(() => {});
+  estadoGuardado = {};
+  ultimoTipoGuardado = null;
+  nombreArchivoActual = null;
+  tipoArchivoActual = null;
+  htmlDocxActual = null;
+  textoArchivo = "";
+  previaArchivo = null;
+  selectPuesto.value = "";
+  $("texto").value = "";
+  $("archivo").value = "";
+  $("archivo-listo").style.display = "none";
+  ocultarPrevia();
+  limpiarResultado();
+  limpiarAviso();
+  actualizarBotonNueva();
+  window.scrollTo({top: 0, behavior: "smooth"});
+});
 
 /* Vista previa de las hojas, generada en el navegador de la persona.
    Las imágenes de las hojas no se suben a ningún servidor. */
@@ -568,15 +691,64 @@ async function mostrarPreviaPDF(pdf){
       }
     }
   }
+  /* Guardar las imágenes de las hojas en el dispositivo para que la
+     vista previa siga ahí si la persona actualiza la página. */
+  if (token === previaToken) {
+    const imagenes = [];
+    let tamano = 0;
+    for (const hoja of hojas) {
+      const canvas = hoja.querySelector("canvas");
+      if (!canvas) break;
+      let url = "";
+      try { url = canvas.toDataURL("image/jpeg", 0.82); } catch (err) { break; }
+      if (tamano + url.length > 8000000 && imagenes.length) break;
+      imagenes.push(url);
+      tamano += url.length;
+    }
+    if (imagenes.length) {
+      idbGuardarHojas({imagenes: imagenes, totalPaginas: total, guardadoEn: Date.now()})
+        .catch(() => {});
+    }
+  }
+}
+function mostrarPreviaImagenes(imagenes, totalPaginas){
+  previaToken++;
+  previaEsTexto = false;
+  const carrusel = $("previa-carrusel");
+  carrusel.innerHTML = "";
+  imagenes.forEach((url, i) => {
+    const hoja = document.createElement("div");
+    hoja.className = "hoja";
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "Página " + (i + 1) + " de tu currículum";
+    hoja.appendChild(img);
+    carrusel.appendChild(hoja);
+  });
+  $("previa").style.display = "block";
+  carrusel.scrollLeft = 0;
+  actualizarIndicadorPrevia();
+  $("previa-nota").textContent =
+    (totalPaginas > imagenes.length
+      ? "Desliza para ver las hojas → Se restauraron " + imagenes.length + " de " +
+        totalPaginas + " hojas guardadas en tu teléfono."
+      : totalPaginas > 1 ? "Desliza para ver las hojas →"
+      : "Así se ve tu currículum.") +
+    " Vista previa guardada en tu teléfono.";
 }
 function restaurarPreviaArchivo(){
   if (!previaArchivo) { ocultarPrevia(); return; }
   if (previaArchivo.tipo === "pdf") mostrarPreviaPDF(previaArchivo.pdf);
+  else if (previaArchivo.tipo === "pdf-imagenes") {
+    mostrarPreviaImagenes(previaArchivo.imagenes, previaArchivo.totalPaginas);
+  }
   else if (previaArchivo.tipo === "docx") mostrarPreviaDocx(previaArchivo.html);
   else mostrarPreviaTexto(previaArchivo.texto, "Así se ve el texto de tu currículum.");
 }
+let guardarTextoTimer = null;
 $("texto").addEventListener("input", () => {
   const t = $("texto").value;
+  if (estadoGuardado.resultado) limpiarResultado();
   if (t.trim().length >= 30) {
     mostrarPreviaTexto(t, "Así se ve el texto que pegaste.");
   } else if (previaArchivo) {
@@ -584,6 +756,8 @@ $("texto").addEventListener("input", () => {
   } else {
     ocultarPrevia();
   }
+  clearTimeout(guardarTextoTimer);
+  guardarTextoTimer = setTimeout(guardarEstado, 400);
 });
 
 const zona = $("zona-subir"), inputArchivo = $("archivo");
@@ -604,7 +778,12 @@ inputArchivo.addEventListener("change", async () => {
   limpiarAviso();
   textoArchivo = "";
   previaArchivo = null;
+  nombreArchivoActual = null;
+  tipoArchivoActual = null;
+  htmlDocxActual = null;
+  limpiarResultado();
   ocultarPrevia();
+  guardarEstado();
   const listo = $("archivo-listo");
   listo.style.display = "block";
   listo.textContent = "Leyendo " + file.name + " ...";
@@ -649,16 +828,22 @@ inputArchivo.addEventListener("change", async () => {
     }
     listo.textContent = "✓ " + file.name + " listo para analizar.";
     $("texto").value = "";
+    nombreArchivoActual = file.name;
     if (pdfPrevia) {
+      tipoArchivoActual = "pdf";
       previaArchivo = {tipo: "pdf", pdf: pdfPrevia};
       mostrarPreviaPDF(pdfPrevia);
     } else if (htmlDocx) {
+      tipoArchivoActual = "docx";
+      htmlDocxActual = htmlDocx;
       previaArchivo = {tipo: "docx", html: htmlDocx};
       mostrarPreviaDocx(htmlDocx);
     } else {
+      tipoArchivoActual = "txt";
       previaArchivo = {tipo: "txt", texto: textoArchivo};
       mostrarPreviaTexto(textoArchivo, "Así se ve el texto de tu currículum.");
     }
+    guardarEstado();
   } catch (err) {
     listo.style.display = "none";
     textoArchivo = "";
@@ -693,7 +878,14 @@ $("analizar").addEventListener("click", () => {
     return;
   }
   const resultado = analizar(texto, puesto);
+  estadoGuardado.resultado = resultado;
+  estadoGuardado.resultadoPuesto = puesto;
+  estadoGuardado.evaluacionId = null;
+  estadoGuardado.recomendaciones = null;
+  estadoGuardado.recEstado = "enviando";
+  estadoGuardado.recMensaje = null;
   mostrarResultado(resultado, puesto);
+  guardarEstado();
   enviarEvaluacion(resultado, puesto, texto);
 });
 
@@ -762,16 +954,32 @@ async function enviarEvaluacion(r, puesto, texto){
     id = filas && filas[0] && filas[0].id;
     if (!id) throw new Error("sin id");
   } catch (err) {
-    estadoRecomendaciones("Tu porcentaje ya está listo. En este momento no pudimos enviar tu currículum para las recomendaciones personalizadas; inténtalo de nuevo en unos minutos o escríbenos por WhatsApp.", false);
+    const mensaje = "Tu porcentaje ya está listo. En este momento no pudimos enviar tu currículum para las recomendaciones personalizadas; inténtalo de nuevo en unos minutos o escríbenos por WhatsApp.";
+    estadoGuardado.recEstado = "error";
+    estadoGuardado.recMensaje = mensaje;
+    guardarEstado();
+    estadoRecomendaciones(mensaje, false);
     return;
   }
+  estadoGuardado.evaluacionId = id;
+  estadoGuardado.recEstado = "pendiente";
+  estadoGuardado.recMensaje = null;
+  guardarEstado();
   estadoRecomendaciones("Preparando tus recomendaciones personalizadas. Quédate en esta página, aparecen aquí mismo en unos momentos...", true);
+  consultarRecomendaciones(id);
+}
+function consultarRecomendaciones(id){
+  if (consultaActiva) { clearInterval(consultaActiva); consultaActiva = null; }
   let intentos = 0;
   consultaActiva = setInterval(async () => {
     intentos++;
     if (intentos > 90) {
       clearInterval(consultaActiva); consultaActiva = null;
-      estadoRecomendaciones("Tus recomendaciones están tardando más de lo normal. Tu evaluación quedó guardada; escríbenos por WhatsApp y te ayudamos con tu currículum.", false);
+      const mensaje = "Tus recomendaciones están tardando más de lo normal. Tu evaluación quedó guardada; escríbenos por WhatsApp y te ayudamos con tu currículum.";
+      estadoGuardado.recEstado = "error";
+      estadoGuardado.recMensaje = mensaje;
+      guardarEstado();
+      estadoRecomendaciones(mensaje, false);
       return;
     }
     try {
@@ -783,11 +991,89 @@ async function enviarEvaluacion(r, puesto, texto){
       const fila = filas && filas[0];
       if (fila && fila.estado === "lista" && Array.isArray(fila.recomendaciones) && fila.recomendaciones.length) {
         clearInterval(consultaActiva); consultaActiva = null;
+        estadoGuardado.recomendaciones = fila.recomendaciones;
+        estadoGuardado.recEstado = "lista";
+        estadoGuardado.recMensaje = null;
+        guardarEstado();
         mostrarRecomendaciones(fila.recomendaciones);
       }
     } catch (err) { /* se reintenta en la próxima consulta */ }
   }, 4000);
 }
+
+/* Restaurar lo guardado al abrir o actualizar la página, sin crear
+   otra evaluación en Supabase. */
+async function restaurarEstado(){
+  const e = estadoGuardado;
+  if (!e || (!e.puesto && !e.textoPegado && !e.nombreArchivo && !e.resultado)) {
+    actualizarBotonNueva();
+    return;
+  }
+  if (e.puesto && PUESTOS[e.puesto]) selectPuesto.value = e.puesto;
+  if (e.textoPegado) $("texto").value = e.textoPegado;
+  textoArchivo = e.textoArchivo || "";
+  nombreArchivoActual = e.nombreArchivo || null;
+  tipoArchivoActual = e.tipoArchivo || null;
+  htmlDocxActual = e.htmlDocx || null;
+  if (nombreArchivoActual) {
+    const listo = $("archivo-listo");
+    listo.style.display = "block";
+    listo.textContent = "✓ " + nombreArchivoActual + " listo para analizar.";
+  }
+  if (e.textoPegado && e.textoPegado.trim().length >= 30) {
+    mostrarPreviaTexto(e.textoPegado, "Así se ve el texto que pegaste.");
+    if (tipoArchivoActual === "pdf") {
+      try {
+        const guardadas = await idbLeerHojas();
+        if (guardadas && guardadas.imagenes && guardadas.imagenes.length) {
+          previaArchivo = {tipo: "pdf-imagenes", imagenes: guardadas.imagenes,
+                           totalPaginas: guardadas.totalPaginas || guardadas.imagenes.length};
+        }
+      } catch (err) { /* queda la vista previa del texto */ }
+    } else if (tipoArchivoActual === "docx" && htmlDocxActual) {
+      previaArchivo = {tipo: "docx", html: htmlDocxActual};
+    } else if (textoArchivo) {
+      previaArchivo = {tipo: "txt", texto: textoArchivo};
+    }
+  } else if (tipoArchivoActual === "pdf") {
+    let restaurada = false;
+    try {
+      const guardadas = await idbLeerHojas();
+      if (guardadas && guardadas.imagenes && guardadas.imagenes.length) {
+        previaArchivo = {tipo: "pdf-imagenes", imagenes: guardadas.imagenes,
+                         totalPaginas: guardadas.totalPaginas || guardadas.imagenes.length};
+        mostrarPreviaImagenes(guardadas.imagenes, previaArchivo.totalPaginas);
+        restaurada = true;
+      }
+    } catch (err) { /* se usa la vista previa del texto */ }
+    if (!restaurada && textoArchivo) {
+      previaArchivo = {tipo: "txt", texto: textoArchivo};
+      mostrarPreviaTexto(textoArchivo,
+        "Vista previa del texto de tu currículum guardado en tu teléfono.");
+    }
+  } else if (tipoArchivoActual === "docx" && htmlDocxActual) {
+    previaArchivo = {tipo: "docx", html: htmlDocxActual};
+    mostrarPreviaDocx(htmlDocxActual);
+  } else if (textoArchivo) {
+    previaArchivo = {tipo: "txt", texto: textoArchivo};
+    mostrarPreviaTexto(textoArchivo, "Así se ve el texto de tu currículum.");
+  }
+  if (e.resultado && e.resultadoPuesto && PUESTOS[e.resultadoPuesto]) {
+    mostrarResultado(e.resultado, e.resultadoPuesto, false);
+    if (e.recEstado === "lista" && Array.isArray(e.recomendaciones) && e.recomendaciones.length) {
+      mostrarRecomendaciones(e.recomendaciones);
+    } else if (e.recEstado === "pendiente" && e.evaluacionId) {
+      estadoRecomendaciones("Preparando tus recomendaciones personalizadas. Quédate en esta página, aparecen aquí mismo en unos momentos...", true);
+      consultarRecomendaciones(e.evaluacionId);
+    } else if (e.recEstado === "error" && e.recMensaje) {
+      estadoRecomendaciones(e.recMensaje, false);
+    } else {
+      estadoRecomendaciones("Tu porcentaje quedó guardado en tu teléfono. Si las recomendaciones no aparecen, escríbenos por WhatsApp y te ayudamos con tu currículum.", false);
+    }
+  }
+  actualizarBotonNueva();
+}
+restaurarEstado();
 </script>
 </body>
 </html>
