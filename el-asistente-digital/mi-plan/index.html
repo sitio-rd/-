@@ -71,6 +71,9 @@
   button.aplicar{width:100%;padding:15px;border:0;border-radius:14px;background:var(--naranja);color:#fff;font-size:1.02rem;font-weight:900;cursor:pointer;font-family:inherit}
   .oferta.aplicada button.aplicar{background:var(--verde)}
   button.aplicar:disabled{opacity:.65;cursor:wait}
+  .resumen-oferta{margin:8px 0 0;color:var(--suave);font-size:.95rem;overflow-wrap:anywhere}
+  button.desplegar{width:100%;margin-top:14px;padding:13px;border:1.5px solid var(--aqua);border-radius:13px;background:#f0fafc;color:var(--azul-oscuro);font-size:1rem;font-weight:900;cursor:pointer;font-family:inherit}
+  .detalle-oferta{margin-top:4px}
   .vacio{border:2px dashed var(--aqua);border-radius:13px;padding:20px 16px;text-align:center;color:var(--suave);background:#fcfeff;margin:14px 0}
   .estado{text-align:center;padding:30px 18px}
   .estado h2{margin:0 0 8px;color:var(--azul-oscuro)}
@@ -146,6 +149,7 @@ const SUPABASE_KEY = "sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT";
 const CLAVE_CODIGO = "miPlanCodigo";
 let codigoActual = "";
 let ofertasActuales = [];
+const desplegadas = new Set();
 
 const $ = (id) => document.getElementById(id);
 
@@ -219,10 +223,18 @@ function tarjetaOferta(o) {
     o.fecha_publicacion ? '<div class="dato"><span class="etiqueta">Publicada</span><span class="valor">' + escapar(fechaCorta(o.fecha_publicacion + "T12:00:00")) + "</span></div>" : ""
   ].join("");
 
+  const resumen = [o.puesto, o.zona,
+    o.fecha_publicacion ? "Publicada el " + fechaCorta(o.fecha_publicacion + "T12:00:00") : ""
+  ].filter(Boolean).join(" · ");
+
   return '<article class="oferta' + (o.aplicada ? " aplicada" : "") + '" data-oferta="' + o.id + '">' +
     '<div class="oferta-head"><h3>' + escapar(o.titulo) + '</h3>' +
     '<span class="estado-oferta">' + (o.aplicada ? "Ya aplicaste" : "Pendiente") + "</span></div>" +
     (o.empresa ? '<p class="empresa">' + escapar(o.empresa) + "</p>" : "") +
+    (resumen ? '<p class="resumen-oferta">' + escapar(resumen) + "</p>" : "") +
+    '<button class="desplegar" type="button" data-desplegar aria-expanded="' + desplegadas.has(o.id) + '">' +
+      (desplegadas.has(o.id) ? "Cerrar datos" : "Ver todos los datos") + "</button>" +
+    '<div class="detalle-oferta"' + (desplegadas.has(o.id) ? "" : " hidden") + ">" +
     (datos ? '<div class="datos">' + datos + "</div>" : "") +
     (o.detalles ? '<div class="bloque"><h4>Detalles de la oferta</h4><p>' + escapar(o.detalles) + "</p></div>" : "") +
     '<div class="bloque"><h4>Contacto desbloqueado para aplicar</h4>' +
@@ -240,7 +252,7 @@ function tarjetaOferta(o) {
       (o.link_fuente ? '<a class="fuente" href="' + escapar(o.link_fuente) + '" target="_blank" rel="noopener">Ver la oferta en su fuente</a>' : "") +
       '<button class="aplicar" type="button" data-marcar="' + o.id + '">' +
         (o.aplicada ? "Ya apliqué a esta oferta" : "Marcar como aplicada") + "</button>" +
-    "</div></article>";
+    "</div></div></article>";
 }
 
 function pintarOfertas() {
@@ -331,6 +343,19 @@ document.addEventListener("click", async (evento) => {
     ofertasActuales = [];
     $("codigo").value = "";
     mostrar("codigo");
+    return;
+  }
+
+  const desplegar = evento.target.closest("[data-desplegar]");
+  if (desplegar) {
+    const tarjeta = desplegar.closest(".oferta");
+    const detalle = tarjeta.querySelector(".detalle-oferta");
+    const abrir = detalle.hidden;
+    detalle.hidden = !abrir;
+    desplegar.setAttribute("aria-expanded", String(abrir));
+    desplegar.textContent = abrir ? "Cerrar datos" : "Ver todos los datos";
+    const id = Number(tarjeta.dataset.oferta);
+    if (abrir) desplegadas.add(id); else desplegadas.delete(id);
     return;
   }
 
