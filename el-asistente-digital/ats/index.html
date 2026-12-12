@@ -31,11 +31,16 @@
   input:focus,select:focus,textarea:focus{border-color:var(--cian);box-shadow:0 0 0 3px rgba(63,188,210,.25);background:#fff}
   textarea{min-height:130px;resize:vertical}
   .campo-falta{border-color:var(--error) !important;box-shadow:0 0 0 3px rgba(192,57,43,.18) !important;background:#fff7f6 !important}
-  .subir{border:2px dashed var(--aqua);border-radius:13px;padding:18px 14px;text-align:center;background:#fcfeff;cursor:pointer}
+  .subir{border:2px dashed var(--aqua);border-radius:13px;padding:18px 14px;text-align:center;background:#fcfeff;cursor:pointer;transition:padding .25s ease}
   .subir:active{background:#f0fafc}
   .subir .icono{font-size:1.9rem;line-height:1}
   .subir b{color:var(--azul-oscuro)}
   .subir .formatos{font-size:.88rem;color:var(--suave);margin-top:4px}
+  /* Al subir el currículum, la zona se compacta para no ocupar pantalla */
+  .subir.compacta{padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:9px;border-style:solid;border-color:#a9dcc0;background:#e8f7ee}
+  .subir.compacta .icono{font-size:1.15rem}
+  .subir.compacta b{font-size:.95rem;color:#14532d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .subir.compacta .formatos{display:none}
   .archivo-listo{display:none;margin-top:12px;background:#e8f7ee;border:1.5px solid #a9dcc0;color:#14532d;border-radius:11px;padding:11px 14px;font-size:.95rem;font-weight:600;word-break:break-word}
   /* Vista previa de las hojas del currículum en carrusel deslizable */
   .previa{display:none;margin-top:16px}
@@ -115,8 +120,6 @@
   .rec-seccion .desliza{color:#8c2b1f;font-weight:600}
   a.whatsapp{display:block;text-align:center;text-decoration:none;width:100%;padding:17px;border-radius:14px;background:#1faa55;color:#fff;font-size:1.1rem;font-weight:800;box-shadow:0 6px 18px rgba(31,170,85,.3);margin-top:18px}
   a.whatsapp:active{background:#178a44}
-  .explica{font-size:.96rem;color:var(--texto)}
-  .explica li{margin:7px 0}
   /* Modelos */
   .modelos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
   .modelos-vacio{border:2px dashed var(--aqua);border-radius:13px;padding:26px 16px;text-align:center;color:var(--suave);background:#fcfeff;font-size:.98rem}
@@ -200,9 +203,6 @@
       <ul class="lista" id="problemas"></ul>
     </div>
 
-    <h3>Consejos para subir tu porcentaje</h3>
-    <ul class="lista" id="consejos"></ul>
-
     <div class="rec-seccion">
       <h3>Tus recomendaciones personalizadas</h3>
       <div class="rec-estado" id="rec-estado"><span class="punto"></span><span id="rec-estado-texto">Enviando tu currículum a El Asistente Digital...</span></div>
@@ -223,16 +223,6 @@
       <b>Modelos en camino</b>
       Aquí verás los modelos de currículum disponibles para elegir. Mientras tanto, escríbenos por WhatsApp y te mostramos las opciones.
     </div>
-  </section>
-
-  <section class="card">
-    <div class="sec-head"><span class="sec-num">?</span><h2>¿Qué revisa este análisis?</h2></div>
-    <ul class="lista explica">
-      <li><b>Palabras clave del puesto:</b> comparamos tu currículum con las palabras que las empresas buscan para ese puesto, incluyendo sinónimos comunes.</li>
-      <li><b>Estructura:</b> que se encuentren tus datos de contacto, tu experiencia con fechas, tus estudios, tus habilidades y tus idiomas.</li>
-      <li><b>Legibilidad:</b> que el texto se pueda leer completo y tenga suficiente información.</li>
-    </ul>
-    <p class="hint">Es una guía cercana a cómo filtran los sistemas ATS, no el sistema exacto de ninguna empresa. El mismo currículum con el mismo puesto siempre da el mismo porcentaje.</p>
   </section>
 
 </main>
@@ -427,8 +417,8 @@ function mostrarResultado(r, puesto, desplazar){
   const gancho = $("gancho-correos");
   if (cantidadCorreos) {
     const puestoCorto = puesto.split("/")[0].trim().toLowerCase();
-    gancho.textContent = "Tenemos " + cantidadCorreos + " correos de empresas en Santo Domingo que buscan " +
-      puestoCorto + ". Con una mejor versión de tu currículum hecha con nosotros puedes aplicar a más empresas y conseguir empleo más rápido.";
+    gancho.textContent = "Tenemos " + cantidadCorreos + " correos de empresas que buscan " +
+      puestoCorto + ". Con un mejor currículum hecho con nosotros, aplica a más empresas y consigue empleo más rápido.";
     gancho.style.display = "block";
   } else {
     gancho.style.display = "none";
@@ -450,7 +440,8 @@ function mostrarResultado(r, puesto, desplazar){
 
   $("problemas-wrap").style.display = r.problemas.length ? "" : "none";
   $("problemas").innerHTML = r.problemas.map(p => "<li>" + p + "</li>").join("");
-  $("consejos").innerHTML = r.consejos.map(c => "<li>" + c + "</li>").join("");
+  /* Los consejos no se muestran a la persona (orden de Jason): quedan en
+     el desglose que se guarda en Supabase para las recomendaciones. */
 
   const res = $("resultado");
   res.style.display = "block";
@@ -568,6 +559,7 @@ $("nueva-evaluacion").addEventListener("click", () => {
   $("texto").value = "";
   $("archivo").value = "";
   $("archivo-listo").style.display = "none";
+  restaurarZona();
   ocultarPrevia();
   limpiarResultado();
   limpiarAviso();
@@ -776,6 +768,25 @@ const zona = $("zona-subir"), inputArchivo = $("archivo");
 zona.addEventListener("click", () => inputArchivo.click());
 zona.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inputArchivo.click(); } });
 
+/* En cuanto la persona sube su currículum, la zona de subida se hace
+   más pequeña: muestra el archivo elegido y que tocando se cambia. */
+function compactarZona(nombre){
+  zona.classList.add("compacta");
+  zona.querySelector(".icono").textContent = "✓";
+  const titulo = zona.querySelector("b");
+  titulo.textContent = nombre + " · toca para cambiarlo";
+  titulo.title = nombre;
+  zona.setAttribute("aria-label", "Currículum elegido: " + nombre + ". Toca para cambiarlo");
+}
+function restaurarZona(){
+  zona.classList.remove("compacta");
+  zona.querySelector(".icono").textContent = "📄";
+  const titulo = zona.querySelector("b");
+  titulo.textContent = "Toca aquí para elegir tu currículum";
+  titulo.removeAttribute("title");
+  zona.setAttribute("aria-label", "Subir tu currículum");
+}
+
 function mostrarAviso(msg){
   const a = $("aviso");
   a.textContent = msg;
@@ -832,13 +843,15 @@ inputArchivo.addEventListener("change", async () => {
     }
     if (normalizar(textoArchivo).trim().split(" ").length < 15) {
       listo.style.display = "none";
+      restaurarZona();
       textoArchivo = "";
       previaArchivo = null;
       ocultarPrevia();
       mostrarAviso("No pudimos leer texto de ese archivo. Puede ser una foto o un escaneo, y eso mismo le pasa al ATS de las empresas. Prueba con otro archivo o pega el texto abajo.");
       return;
     }
-    listo.textContent = "✓ " + file.name + " listo para analizar.";
+    listo.style.display = "none";
+    compactarZona(file.name);
     $("texto").value = "";
     nombreArchivoActual = file.name;
     if (pdfPrevia) {
@@ -858,6 +871,7 @@ inputArchivo.addEventListener("change", async () => {
     guardarEstado();
   } catch (err) {
     listo.style.display = "none";
+    restaurarZona();
     textoArchivo = "";
     previaArchivo = null;
     ocultarPrevia();
@@ -1028,9 +1042,7 @@ async function restaurarEstado(){
   tipoArchivoActual = e.tipoArchivo || null;
   htmlDocxActual = e.htmlDocx || null;
   if (nombreArchivoActual) {
-    const listo = $("archivo-listo");
-    listo.style.display = "block";
-    listo.textContent = "✓ " + nombreArchivoActual + " listo para analizar.";
+    compactarZona(nombreArchivoActual);
   }
   if (e.textoPegado && e.textoPegado.trim().length >= 30) {
     mostrarPreviaTexto(e.textoPegado, "Así se ve el texto que pegaste.");

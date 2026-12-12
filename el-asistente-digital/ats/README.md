@@ -21,10 +21,21 @@ Link: https://sitio-rd.github.io/-/el-asistente-digital/ats/
    al actualizar la página se restauran puesto, vista previa, resultado
    y recomendaciones sin crear otra evaluación, y el botón «Borrar y
    empezar de nuevo» limpia lo guardado (cambio pedido por Jason el
-   2026-12-12).
+   2026-12-12). En cuanto la persona sube su currículum, la zona de
+   subida se compacta: queda pequeña, mostrando el archivo elegido y
+   que tocando se cambia (reestructuración pedida por Jason el
+   2026-12-12 para quitar texto distractor).
 3. La página lo analiza como un ATS según el puesto elegido y le muestra su
    porcentaje (alto, medio o bajo), con desglose, palabras clave encontradas
-   y faltantes, revisión de estructura, problemas de legibilidad y consejos.
+   y faltantes, revisión de estructura y problemas de legibilidad. El
+   gancho de correos va en versión corta aprobada por Jason el
+   2026-12-12: «Tenemos X correos de empresas que buscan [puesto]. Con
+   un mejor currículum hecho con nosotros, aplica a más empresas y
+   consigue empleo más rápido». El apartado «Consejos para subir tu
+   porcentaje» y la sección final «¿Qué revisa este análisis?» se
+   quitaron de la vista en la misma reestructuración; los consejos y
+   problemas siguen guardándose completos en el desglose de Supabase
+   para que Muse los use al escribir las recomendaciones.
 4. La evaluación se envía de inmediato a Supabase (tabla
    `evaluaciones_ats`). El vigilante cada 5 segundos
    (`~/hooks/scripts/evaluaciones-ats-nuevas.sh`) despierta a Muse, que
