@@ -141,7 +141,7 @@
   a.whatsapp-flotante:active{background:#1eb85a}
   a.whatsapp-flotante svg{width:34px;height:34px;display:block}
   /* Ventana flotante de ofertas (orden de Jason): aparece al minuto de
-     estar en la página, se cierra con el botón o sola a los 5 segundos,
+     estar en la página y solo se cierra con el botón «Cerrar ventana»,
      una sola vez por visita */
   .ventana-ofertas-fondo{position:fixed;inset:0;z-index:1000;background:rgba(13,42,61,.55);display:none;align-items:center;justify-content:center;padding:14px}
   .ventana-ofertas-fondo.visible{display:flex}
@@ -1165,11 +1165,10 @@ restaurarEstado();
 "use strict";
 /* Ventana flotante de ofertas (orden de Jason, 2026-12-12): cuando el
    cliente tenga un minuto en la página, aparece flotante el apartado de
-   ofertas. Abajo lleva el botón «Cerrar ventana» para cerrarla al
-   instante; si no lo presiona, se cierra en automático a los cinco
-   segundos de estar abierta. Una sola vez por visita: solo vuelve a
-   aparecer si sale de la página, vuelve a entrar y pasa otro minuto.
-   Por eso no se guarda nada entre visitas. */
+   ofertas. Solo se cierra cuando el cliente presiona el botón
+   «Cerrar ventana»; no hay cierre automático. Una sola vez por visita:
+   solo vuelve a aparecer si sale de la página, vuelve a entrar y pasa
+   otro minuto. Por eso no se guarda nada entre visitas. */
 (function () {
   var fondo = document.getElementById("ventana-ofertas-fondo");
   var contenido = document.getElementById("ventana-ofertas-contenido");
@@ -1177,9 +1176,7 @@ restaurarEstado();
   var servicios = document.getElementById("servicios");
   if (!fondo || !contenido || !botonCerrar || !servicios) return;
   var yaAparecio = false;
-  var temporizadorCierre = null;
   function cerrarVentana() {
-    if (temporizadorCierre) { clearTimeout(temporizadorCierre); temporizadorCierre = null; }
     fondo.classList.remove("visible");
   }
   function mostrarVentana() {
@@ -1190,12 +1187,8 @@ restaurarEstado();
       contenido.appendChild(hijo.cloneNode(true));
     });
     fondo.classList.add("visible");
-    temporizadorCierre = setTimeout(cerrarVentana, 5000);
   }
   botonCerrar.addEventListener("click", cerrarVentana);
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && fondo.classList.contains("visible")) cerrarVentana();
-  });
   setTimeout(mostrarVentana, 60000);
 })();
 </script>

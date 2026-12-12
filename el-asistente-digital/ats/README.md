@@ -75,9 +75,9 @@ Link: https://sitio-rd.github.io/-/el-asistente-digital/ats/
    Ventana flotante de ofertas (orden de Jason el 2026-12-12): al
    minuto de estar en la página aparece flotante el mismo apartado de
    servicios (las tres ofertas con precios y botones de WhatsApp),
-   con un botón «Cerrar ventana» abajo para cerrarla al instante; si
-   el cliente no lo presiona, se cierra en automático a los cinco
-   segundos de estar abierta. Una sola vez por visita: solo vuelve a
+   con un botón «Cerrar ventana» abajo. Solo se cierra cuando el
+   cliente presiona ese botón; no hay cierre automático (corrección
+   de Jason el mismo día). Una sola vez por visita: solo vuelve a
    aparecer si sale de la página, vuelve a entrar y pasa otro minuto
    (no se guarda nada entre visitas). La sección de abajo no se mueve.
 7. Debajo está la sección «Modelos de currículum», con el espacio listo
