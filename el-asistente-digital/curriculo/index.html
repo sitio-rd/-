@@ -79,8 +79,10 @@
   .importancia.obligatorio{background:var(--naranja);border-color:#e58a1f;color:var(--texto)}
   .importancia.valioso{background:#dff3f7;border-color:var(--cian);color:var(--azul-oscuro)}
   .importancia.opcional{background:var(--fondo);border-color:var(--borde);color:var(--suave)}
-  #aviso-envio{white-space:pre-line}
-  #aviso-envio.error{position:sticky;bottom:12px;z-index:20;box-shadow:0 8px 24px rgba(21,90,131,.22)}
+  /* Campos obligatorios faltantes: borde rojo, sin recuadro resumen */
+  .campo-falta{border-color:var(--error) !important;box-shadow:0 0 0 3px rgba(192,57,43,.18) !important;background:#fff7f6 !important}
+  button.borrar-datos{width:100%;margin-top:12px;padding:14px;border:1.5px solid var(--borde);border-radius:14px;background:#fff;color:var(--error);font-size:1rem;font-weight:700;cursor:pointer}
+  button.borrar-datos:active{background:#fdecea}
   /* Campos condicionales */
   .cond{max-height:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-height .35s ease,opacity .25s ease,visibility 0s linear .35s}
   .cond.abierto{max-height:360px;opacity:1;visibility:visible;transition-delay:0s}
@@ -313,6 +315,7 @@
 
     <div class="aviso" id="aviso-envio" role="status"></div>
     <button type="submit" class="principal" id="btn-enviar">Enviar mis datos</button>
+    <button type="button" class="borrar-datos" id="btn-borrar-datos">Borrar datos</button>
     <p class="guardado" id="guardado"></p>
   </form>
 </main>
@@ -666,6 +669,37 @@ function faltantesObligatorios(d){
   });
   return faltan;
 }
+function marcarFaltantes(faltan){
+  document.querySelectorAll('.campo-falta').forEach(el => el.classList.remove('campo-falta'));
+  faltan.forEach(f => {
+    if (f.selector === '.habilidad'){
+      document.querySelectorAll('.habilidad').forEach(x => { if (!x.value.trim()) x.classList.add('campo-falta'); });
+    } else if (f.selector.indexOf('input[name=') === 0){
+      document.querySelectorAll(f.selector).forEach(r => {
+        const lab = r.closest('label');
+        if (lab) lab.classList.add('campo-falta');
+      });
+    } else {
+      const campo = document.querySelector(f.selector);
+      if (campo) campo.classList.add('campo-falta');
+    }
+  });
+}
+// Al escribir o elegir, la marca roja de ese campo se quita.
+document.addEventListener('input', (e) => {
+  if (!e.target.classList) return;
+  e.target.classList.remove('campo-falta');
+  if (e.target.classList.contains('habilidad') &&
+      [...document.querySelectorAll('.habilidad')].filter(x => x.value.trim()).length >= 2)
+    document.querySelectorAll('.habilidad.campo-falta').forEach(x => x.classList.remove('campo-falta'));
+});
+document.addEventListener('change', (e) => {
+  if (e.target.classList) e.target.classList.remove('campo-falta');
+  const grupo = e.target.closest ? e.target.closest('.radios') : null;
+  if (grupo) grupo.querySelectorAll('label.campo-falta').forEach(l => l.classList.remove('campo-falta'));
+  const lab = e.target.closest ? e.target.closest('label') : null;
+  if (lab) lab.classList.remove('campo-falta');
+});
 
 // ---------- Recoger / rellenar ----------
 function radioVal(nombre){
@@ -994,10 +1028,12 @@ $('formulario').addEventListener('submit', async (e) => {
         }
       });
     }
+    // Sin recuadro resumen: se marcan en rojo los campos obligatorios
+    // faltantes y se lleva a la persona a la primera seccion incompleta.
     const el = $('aviso-envio');
-    el.className = 'aviso error';
-    el.textContent = 'Casi listo. Antes de enviar, completa lo obligatorio:\n• ' +
-      faltan.map(f => f.texto).join('\n• ');
+    el.className = 'aviso';
+    el.textContent = '';
+    marcarFaltantes(faltan);
     const sec = document.querySelector('.card.sec[data-sec="' + primero.sec + '"]');
     setTimeout(() => {
       if (sec) sec.scrollIntoView({ behavior:'smooth', block:'start' });
@@ -1065,6 +1101,18 @@ $('formulario').addEventListener('submit', async (e) => {
     btn.disabled = false;
     if (btn.textContent === 'Enviando tus datos...') btn.textContent = 'Enviar mis datos';
   }
+});
+
+// ---------- Borrar datos (solo este navegador) ----------
+// Limpia el autoguardado local y recarga con todo vacio y cerrado.
+// No toca Supabase: lo ya enviado queda intacto y la recuperacion por
+// telefono sigue funcionando como siempre.
+$('btn-borrar-datos').addEventListener('click', () => {
+  if (!confirm('¿Borrar todos los datos del formulario? Lo que ya enviaste no se borra.')) return;
+  clearTimeout(temporizador);
+  try { localStorage.removeItem(CLAVE_LOCAL); } catch (_) {}
+  try { sessionStorage.setItem('ead-curriculo-borrado', '1'); } catch (_) {}
+  location.reload();
 });
 
 
@@ -1176,6 +1224,25 @@ const modoUrl = new URLSearchParams(location.search).get('modo');
 if (modoUrl === 'sencillo' || modoUrl === 'profesional') aplicarModo(modoUrl);
 else aplicarModo(modo);
 if (recordId) $('btn-enviar').textContent = 'Actualizar mis datos';
+// Tras «Borrar datos», esta recarga deja todo vacio y ninguna seccion
+// desplegada. Es de una sola vez: las visitas siguientes son normales.
+try {
+  if (sessionStorage.getItem('ead-curriculo-borrado')){
+    sessionStorage.removeItem('ead-curriculo-borrado');
+    document.querySelectorAll('.card.sec').forEach(sec => {
+      sec.classList.remove('abierta');
+      sec.querySelector('.sec-toggle').setAttribute('aria-expanded', 'false');
+    });
+    document.querySelectorAll('.bloque.abierto').forEach(b => {
+      b.classList.remove('abierto');
+      const head = b.querySelector('.bloque-head');
+      if (head) head.setAttribute('aria-expanded', 'false');
+    });
+    $('cond-fotos').classList.remove('abierto');
+    $('toggle-fotos').setAttribute('aria-expanded', 'false');
+    window.scrollTo(0, 0);
+  }
+} catch (_) {}
 </script>
 </body>
 </html>
