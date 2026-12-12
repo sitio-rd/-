@@ -443,7 +443,8 @@ function formatearFecha(fechaPublicacion) {
 }
 
 function esZonaSantoDomingo(zona) {
-  return contieneFrase(normalizarTexto(zona), "santo domingo");
+  const texto = normalizarTexto(zona);
+  return contieneFrase(texto, "santo domingo") || contieneFrase(texto, "distrito nacional");
 }
 
 /* Una oferta se muestra solo si está activa, es de Santo Domingo, tiene
