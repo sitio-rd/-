@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ofertas de empleo en Santo Domingo | El Asistente Digital</title>
-<meta name="description" content="Busca ofertas de empleo en Santo Domingo por puesto. Ofertas actualizadas a diario. La información para aplicar cuesta RD$50 por empleo y se entrega por WhatsApp.">
+<meta name="description" content="Busca ofertas de empleo en Santo Domingo por puesto. Ofertas actualizadas a diario. Información para aplicar: RD$50 en ofertas de 15 días o menos y RD$25 en ofertas de 16 días en adelante, con 2x1 al pagar una de RD$50. Plan de búsqueda de 7 días por RD$700.">
 <style>
   :root{
     --azul-oscuro:#155A83; --azul-medio:#2B7FAB; --cian:#3FBCD2;
@@ -15,6 +15,18 @@
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.45}
+  .barra-plan{position:sticky;top:0;z-index:1000;background:var(--naranja);color:#fff;text-align:center;padding:10px 14px;font-weight:800;box-shadow:0 4px 14px rgba(21,90,131,.25)}
+  .barra-plan a{display:inline-block;margin-left:10px;background:#fff;color:var(--azul-oscuro);text-decoration:none;padding:7px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
+  .panel-plan{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:1001;width:min(92vw,430px);background:#fff;border:2px solid var(--naranja);border-radius:18px;padding:20px 18px 16px;box-shadow:0 18px 45px rgba(21,90,131,.35);text-align:center}
+  .panel-plan[hidden]{display:none}
+  .panel-plan h2{margin:0 0 8px;color:var(--azul-oscuro);font-size:1.25rem;line-height:1.25}
+  .panel-plan p{margin:0;color:var(--suave)}
+  .panel-plan .precio-plan{display:block;margin:12px 0 4px;color:var(--azul-oscuro);font-size:1.55rem;font-weight:900}
+  .panel-plan a.whatsapp{margin-top:12px}
+  .panel-plan button.cerrar-panel{display:block;width:100%;margin-top:10px;padding:13px;border:1.5px solid var(--aqua);border-radius:14px;background:#fff;color:var(--azul-oscuro);font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+  .etiqueta-precio{display:inline-block;margin-top:10px;background:var(--naranja);color:#fff;font-weight:900;padding:6px 13px;border-radius:999px}
+  .oferta.antigua .etiqueta-precio{background:var(--azul-medio)}
+  .promo-2x1{margin:8px 0 0;color:var(--ok);font-weight:800;font-size:.94rem}
   header{background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 60%,var(--cian));color:#fff;padding:28px 18px 38px;text-align:center}
   header .logo{background:#fff;border-radius:18px;padding:10px 16px;display:inline-block;box-shadow:0 6px 20px rgba(21,90,131,.35)}
   header .logo img{max-width:190px;width:52vw;height:auto;display:block}
@@ -95,11 +107,20 @@
 </style>
 </head>
 <body>
+<div class="barra-plan">Plan de búsqueda de ofertas por 7 días: RD$700 <a href="https://wa.me/18294256997?text=Hola%2C%20quiero%20el%20plan%20de%20b%C3%BAsqueda%20de%20ofertas%20de%207%20d%C3%ADas%20por%20RD%24700" target="_blank" rel="noopener">Quiero el plan</a></div>
+<section class="panel-plan" id="panel-plan" hidden aria-label="Plan de búsqueda de ofertas por siete días">
+  <h2>¿Quieres que busquemos por ti durante 7 días?</h2>
+  <p>Te colocamos 5 ofertas diarias de tu puesto, con los contactos desbloqueados y un mensaje personalizado para aplicar a cada una.</p>
+  <span class="precio-plan">RD$700 por 7 días</span>
+  <a class="whatsapp" href="https://wa.me/18294256997?text=Hola%2C%20quiero%20el%20plan%20de%20b%C3%BAsqueda%20de%20ofertas%20de%207%20d%C3%ADas%20por%20RD%24700" target="_blank" rel="noopener">Quiero el plan por WhatsApp</a>
+  <button class="cerrar-panel" id="cerrar-panel-plan" type="button">Cerrar ventana</button>
+</section>
 <header>
   <div class="logo"><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital"></div>
   <h1>Ofertas de empleo en Santo Domingo</h1>
   <p>Busca el empleo que te interesa y mira las ofertas disponibles. Actualizamos las ofertas a diario, siempre en Santo Domingo y con su fecha de publicación.</p>
-  <span class="precio">Información para aplicar: RD$50 por empleo</span>
+  <span class="precio">Ofertas de 15 días o menos: RD$50 · De 16 días en adelante: RD$25</span>
+  <p style="margin-top:12px;font-weight:800">2x1: al pagar una oferta de RD$50, puedes aplicar a otra de RD$50 o de RD$25 sin pagar nada.</p>
 </header>
 <main>
 
@@ -155,7 +176,7 @@
     <div class="pasos">
       <div class="paso"><span class="num">1</span><p><b>Elige una oferta</b> de la lista y revisa sus detalles y su fecha de publicación.</p></div>
       <div class="paso"><span class="num">2</span><p><b>Toca el botón de WhatsApp</b> de esa oferta. El mensaje ya identifica el empleo que elegiste.</p></div>
-      <div class="paso"><span class="num">3</span><p><b>Por RD$50 te entregamos por WhatsApp</b> la información para aplicar a ese empleo y te orientamos en el proceso.</p></div>
+      <div class="paso"><span class="num">3</span><p><b>Te entregamos por WhatsApp</b> la información para aplicar a ese empleo y te orientamos en el proceso. Ofertas de 15 días o menos: <b>RD$50</b>. De 16 días en adelante: <b>RD$25</b>. Y es <b>2x1</b>: al pagar una oferta de RD$50, puedes aplicar a otra de RD$50 o de RD$25 sin pagar nada.</p></div>
     </div>
   </section>
 
@@ -192,6 +213,7 @@ const SUPABASE_KEY = "sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT";
 const WHATSAPP_NEGOCIO = "18294256997";
 const URL_ATS = "https://sitio-rd.github.io/-/el-asistente-digital/ats/";
 const PRECIO_RD = 50;
+const PRECIO_RD_ANTIGUA = 25;
 const DIAS_ACTIVA = 15;
 const DIAS_MAXIMO = 31;
 
@@ -408,6 +430,11 @@ function clasificarOfertas(ofertas, opciones) {
   return { activas: activas, aunSeBuscan: aunSeBuscan, total: activas.length + aunSeBuscan.length };
 }
 
+function precioOferta(oferta, hoy) {
+  const dias = diasDesdePublicacion(oferta && oferta.fecha_publicacion, hoy);
+  return dias != null && dias >= 16 ? PRECIO_RD_ANTIGUA : PRECIO_RD;
+}
+
 function mensajeWhatsAppOferta(oferta) {
   let mensaje = "Hola, vi la oferta";
   if (oferta.codigo) mensaje += " " + oferta.codigo;
@@ -416,7 +443,7 @@ function mensajeWhatsAppOferta(oferta) {
   const fecha = formatearFecha(oferta.fecha_publicacion);
   if (fecha) mensaje += ", publicada el " + fecha;
   mensaje += ", en la página de ofertas de empleo de El Asistente Digital. ";
-  mensaje += "Quiero la información para aplicar por RD$" + PRECIO_RD + ".";
+  mensaje += "Quiero la información para aplicar por RD$" + precioOferta(oferta) + ".";
   return mensaje;
 }
 
@@ -468,6 +495,13 @@ function tarjetaOferta(oferta, esAntigua) {
 
   if (oferta.empresa) tarjeta.appendChild(crearElemento("p", "empresa", oferta.empresa));
   if (oferta.codigo) tarjeta.appendChild(crearElemento("p", "codigo", "Código de la oferta: " + oferta.codigo));
+  const precio = precioOferta(oferta);
+  tarjeta.appendChild(crearElemento("span", "etiqueta-precio",
+    "Información para aplicar: RD$" + precio));
+  if (precio === PRECIO_RD) {
+    tarjeta.appendChild(crearElemento("p", "promo-2x1",
+      "2x1: al pagar esta oferta, puedes aplicar a otra de RD$50 o de RD$25 sin pagar nada."));
+  }
 
   const datos = crearElemento("div", "datos");
   datos.appendChild(datoTarjeta("Zona", oferta.zona || "Santo Domingo"));
@@ -492,7 +526,7 @@ function tarjetaOferta(oferta, esAntigua) {
     tarjeta.appendChild(bloque);
   }
 
-  const boton = crearElemento("a", "whatsapp", "Quiero aplicar: información por RD$" + PRECIO_RD);
+  const boton = crearElemento("a", "whatsapp", "Quiero aplicar: información por RD$" + precio);
   boton.href = enlaceWhatsApp(mensajeWhatsAppOferta(oferta));
   boton.target = "_blank";
   boton.rel = "noopener";
@@ -681,6 +715,17 @@ function iniciarPagina() {
   selectorPuesto.addEventListener("change", pintar);
   botonLimpiar.addEventListener("click", limpiarFiltros);
 
+  /* Panel flotante del plan de RD$700: aparece a los 30 segundos de estar
+     buscando en la página. Si se cierra, no vuelve a aparecer en esta visita;
+     solo vuelve si la persona sale de la página, entra de nuevo y pasan
+     otra vez los 30 segundos. Por eso no se guarda nada en el navegador. */
+  const panelPlan = document.getElementById("panel-plan");
+  const botonCerrarPanel = document.getElementById("cerrar-panel-plan");
+  if (panelPlan && botonCerrarPanel) {
+    window.setTimeout(function () { panelPlan.hidden = false; }, 30000);
+    botonCerrarPanel.addEventListener("click", function () { panelPlan.hidden = true; });
+  }
+
   cargarOfertas();
 }
 
@@ -702,6 +747,7 @@ if (typeof module !== "undefined" && module.exports) {
     coincidePuesto: coincidePuesto,
     coincideBusqueda: coincideBusqueda,
     clasificarOfertas: clasificarOfertas,
+    precioOferta: precioOferta,
     mensajeWhatsAppOferta: mensajeWhatsAppOferta,
     enlaceWhatsApp: enlaceWhatsApp,
     esErrorTablaInexistente: esErrorTablaInexistente,
