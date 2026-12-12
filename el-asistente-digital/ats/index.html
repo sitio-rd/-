@@ -112,10 +112,11 @@
 
   <section class="card" id="paso-puesto">
     <div class="sec-head"><span class="sec-num">1</span><h2>Elige el puesto</h2></div>
-    <p class="hint">Escribe para buscar entre los 30 puestos más buscados, o toca la flecha para verlos todos.</p>
+    <p class="hint">Toca el menú y selecciona uno de los 30 puestos más buscados.</p>
     <label for="puesto">Puesto al que quieres aplicar</label>
-    <input type="text" id="puesto" list="lista-puestos" placeholder="Ejemplo: Auxiliar de almacén" autocomplete="off">
-    <datalist id="lista-puestos"></datalist>
+    <select id="puesto">
+      <option value="" selected>Elige tu puesto</option>
+    </select>
   </section>
 
   <section class="card" id="paso-subir">
@@ -262,11 +263,16 @@ const CORREOS_POR_PUESTO = {
 };
 
 const $ = id => document.getElementById(id);
-const listaPuestos = $("lista-puestos");
+const selectPuesto = $("puesto");
 Object.keys(PUESTOS).forEach(nombre => {
   const op = document.createElement("option");
   op.value = nombre;
-  listaPuestos.appendChild(op);
+  op.textContent = nombre;
+  selectPuesto.appendChild(op);
+});
+selectPuesto.addEventListener("change", () => {
+  selectPuesto.classList.remove("campo-falta");
+  limpiarAviso();
 });
 
 function normalizar(texto){
@@ -486,7 +492,7 @@ $("analizar").addEventListener("click", () => {
   $("texto").classList.remove("campo-falta");
   if (!PUESTOS[puesto]) {
     campoPuesto.classList.add("campo-falta");
-    mostrarAviso("Primero elige uno de los 30 puestos de la lista, tal como aparece escrito.");
+    mostrarAviso("Primero elige tu puesto en el menú desplegable.");
     campoPuesto.focus();
     return;
   }

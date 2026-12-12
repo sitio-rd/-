@@ -6,7 +6,9 @@ Link: https://sitio-rd.github.io/-/el-asistente-digital/ats/
 
 ## Qué hace
 
-1. El usuario elige uno de los 30 puestos guardados (selector buscable).
+1. El usuario elige uno de los 30 puestos guardados (menú desplegable de
+   selección cerrada, sin escribir texto libre; cambio pedido por Jason el
+   2026-12-12).
 2. Sube su currículum en PDF, Word (.docx) o texto (.txt), o pega el texto.
 3. La página lo analiza como un ATS según el puesto elegido y le muestra su
    porcentaje (alto, medio o bajo), con desglose, palabras clave encontradas
