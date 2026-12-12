@@ -82,6 +82,9 @@
   .bloque h4{margin:0 0 5px;color:var(--azul-oscuro);font-size:.98rem}
   .bloque p{margin:0;white-space:pre-line;overflow-wrap:anywhere;font-size:.97rem}
   a.whatsapp{display:block;text-align:center;text-decoration:none;width:100%;padding:15px;border-radius:14px;background:#1faa55;color:#fff;font-size:1.05rem;font-weight:800;box-shadow:0 6px 18px rgba(31,170,85,.3);margin-top:16px}
+  .acciones-oferta{display:flex;gap:10px;margin-top:16px}
+  .acciones-oferta a.whatsapp{flex:1;width:auto;margin-top:0;display:flex;align-items:center;justify-content:center}
+  .boton-cv{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:15px 10px;border-radius:14px;background:var(--azul-oscuro);color:#fff;font-size:1rem;font-weight:800;line-height:1.3}
   a.whatsapp:active{background:#178a44}
   .estado{text-align:center;padding:30px 18px}
   .estado .icono{font-size:2rem;line-height:1;margin-bottom:10px}
@@ -561,12 +564,20 @@ function tarjetaOferta(oferta, esAntigua) {
     tarjeta.appendChild(bloque);
   }
 
-  if (precio === 0) return tarjeta;
-  const boton = crearElemento("a", "whatsapp", "Quiero aplicar: información por RD$" + precio);
-  boton.href = enlaceWhatsApp(mensajeWhatsAppOferta(oferta));
-  boton.target = "_blank";
-  boton.rel = "noopener";
-  tarjeta.appendChild(boton);
+  const acciones = crearElemento("div", "acciones-oferta");
+  if (precio > 0) {
+    const boton = crearElemento("a", "whatsapp", "Quiero aplicar");
+    boton.href = enlaceWhatsApp(mensajeWhatsAppOferta(oferta));
+    boton.target = "_blank";
+    boton.rel = "noopener";
+    acciones.appendChild(boton);
+  }
+  const botonCv = crearElemento("a", "boton-cv", "¿No tienes currículum? Crea uno");
+  botonCv.href = enlaceWhatsApp("Hola, no tengo currículum y quiero crear uno con El Asistente Digital.");
+  botonCv.target = "_blank";
+  botonCv.rel = "noopener";
+  acciones.appendChild(botonCv);
+  tarjeta.appendChild(acciones);
   return tarjeta;
 }
 
