@@ -572,8 +572,8 @@ function tarjetaOferta(oferta, esAntigua) {
     boton.rel = "noopener";
     acciones.appendChild(boton);
   }
-  const botonCv = crearElemento("a", "boton-cv", "¿No tienes currículum? Crea uno");
-  botonCv.href = enlaceWhatsApp("Hola, no tengo currículum y quiero crear uno con El Asistente Digital.");
+  const botonCv = crearElemento("a", "boton-cv", "Crea tu CV");
+  botonCv.href = enlaceWhatsApp("Hola, quiero aplicar a la oferta " + (oferta.codigo || "") + " de " + (oferta.puesto || "empleo") + (oferta.empresa ? " en " + oferta.empresa : "") + ", pero no tengo currículum. Quiero crear mi CV con El Asistente Digital.");
   botonCv.target = "_blank";
   botonCv.rel = "noopener";
   acciones.appendChild(botonCv);
