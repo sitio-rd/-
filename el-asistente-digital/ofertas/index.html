@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ofertas de empleo en Santo Domingo | El Asistente Digital</title>
-<meta name="description" content="Busca ofertas de empleo en Santo Domingo por puesto. Ofertas actualizadas a diario. Información para aplicar: RD$50 en ofertas de 15 días o menos, RD$25 en ofertas de 16 a 25 días y gratis en ofertas de más de 25 días, con 2x1 al pagar una de RD$50. Plan de búsqueda de 7 días por RD$700.">
+<meta name="description" content="Busca ofertas de empleo en Santo Domingo por puesto. Ofertas actualizadas a diario. Información para aplicar: RD$50 en ofertas de 15 días o menos, RD$25 en ofertas de 16 a 25 días y gratis en ofertas de más de 25 días, con 2x1 al pagar una de RD$50. Buscamos ofertas activamente por ti durante 7 días por RD$700.">
 <style>
   :root{
     --azul-oscuro:#155A83; --azul-medio:#2B7FAB; --cian:#3FBCD2;
@@ -143,11 +143,13 @@
   .feria-fecha .mes{display:block;margin-top:3px;font-size:.8rem;font-weight:800;text-transform:uppercase;color:var(--suave)}
   .etiqueta-costo{display:inline-block;margin-top:10px;background:#fff7ec;border:1.5px solid var(--naranja);color:#7a4a08;font-weight:800;padding:6px 13px;border-radius:999px;font-size:.92rem}
   .feria .etiqueta-gratis{margin-left:0;margin-top:10px}
-  .feria-banner{width:100%;height:auto;display:block;border-radius:13px;margin:0 0 14px;border:1px solid var(--borde)}
-  .feria-banner-diseno{border-radius:13px;margin:0 0 14px;padding:26px 20px;color:#fff;background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 60%,var(--cian))}
-  .feria-banner-diseno .feria-banner-etiqueta{display:inline-block;background:var(--naranja);color:#fff;font-weight:900;font-size:.8rem;letter-spacing:.05em;padding:5px 12px;border-radius:999px}
-  .feria-banner-diseno h3{color:#fff;margin:12px 0 4px;font-size:1.45rem}
-  .feria-banner-diseno p{margin:0;color:#eaf7fa;font-weight:700}
+  .feria-banner{position:relative;border-radius:13px;margin:0 0 14px;overflow:hidden;border:1px solid var(--borde);background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 60%,var(--cian));min-height:170px;display:flex;align-items:flex-end}
+  .feria-banner img.fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+  .feria-banner .velo{position:absolute;inset:0;background:linear-gradient(100deg,rgba(10,45,66,.82) 0%,rgba(10,45,66,.55) 55%,rgba(10,45,66,.18) 100%)}
+  .feria-banner .texto{position:relative;padding:20px;color:#fff}
+  .feria-banner .feria-banner-etiqueta{display:inline-block;background:var(--naranja);color:#fff;font-weight:900;font-size:.8rem;letter-spacing:.05em;padding:5px 12px;border-radius:999px}
+  .feria-banner h3{color:#fff;margin:10px 0 4px;font-size:1.45rem;line-height:1.2;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .feria-banner p{margin:0;color:#eaf7fa;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.5)}
   @media (max-width:430px){
     header h1{font-size:1.45rem}
     .buscador-fila{flex-direction:row;align-items:flex-end}
@@ -158,12 +160,12 @@
 </style>
 </head>
 <body>
-<div class="barra-plan">Plan de búsqueda de ofertas por 7 días: RD$700 <a href="https://wa.me/18294256997?text=Hola%2C%20quiero%20el%20plan%20de%20b%C3%BAsqueda%20de%20ofertas%20de%207%20d%C3%ADas%20por%20RD%24700" target="_blank" rel="noopener">Quiero el plan</a></div>
-<section class="panel-plan" id="panel-plan" hidden aria-label="Plan de búsqueda de ofertas por siete días">
-  <h2>¿Quieres que busquemos por ti durante 7 días?</h2>
-  <p>Te colocamos 5 ofertas diarias de tu puesto, con los contactos desbloqueados y un mensaje personalizado para aplicar a cada una.</p>
+<div class="barra-plan">Buscamos ofertas activamente por ti durante 7 días: 5 ofertas diarias de tu puesto con los contactos desbloqueados. RD$700 <a href="https://wa.me/18294256997?text=Hola%2C%20quiero%20que%20busquen%20ofertas%20activamente%20por%20m%C3%AD%20durante%207%20d%C3%ADas%20por%20RD%24700" target="_blank" rel="noopener">Quiero el plan</a></div>
+<section class="panel-plan" id="panel-plan" hidden aria-label="Buscamos ofertas activamente por ti durante siete días">
+  <h2>Buscamos ofertas activamente por ti durante 7 días</h2>
+  <p>Te colocamos 5 ofertas diarias de tu puesto con los contactos desbloqueados y un mensaje personalizado para aplicar a cada una.</p>
   <span class="precio-plan">RD$700 por 7 días</span>
-  <a class="whatsapp" href="https://wa.me/18294256997?text=Hola%2C%20quiero%20el%20plan%20de%20b%C3%BAsqueda%20de%20ofertas%20de%207%20d%C3%ADas%20por%20RD%24700" target="_blank" rel="noopener">Quiero el plan por WhatsApp</a>
+  <a class="whatsapp" href="https://wa.me/18294256997?text=Hola%2C%20quiero%20que%20busquen%20ofertas%20activamente%20por%20m%C3%AD%20durante%207%20d%C3%ADas%20por%20RD%24700" target="_blank" rel="noopener">Quiero el plan por WhatsApp</a>
   <button class="cerrar-panel" id="cerrar-panel-plan" type="button">Cerrar ventana</button>
 </section>
 <header>
@@ -877,23 +879,25 @@ function tarjetaFeria(feria) {
   const tarjeta = crearElemento("article", "oferta feria");
   const partes = analizarFecha(feria.fecha);
 
-  /* Banner de la feria: la imagen guardada en Supabase (el post de la
-     publicación cuando se pudo obtener, o un banner del diseño del
-     negocio). Si una feria no tiene imagen, se arma el banner con el
-     diseño del negocio y el nombre de la feria. */
+  /* Banner de la feria: la imagen de la publicación (o la generada
+     basada en su diseño) va de fondo, un poco opaca con un velo oscuro
+     suave, y el nombre con la fecha encima. Sin imagen queda el fondo
+     de color del negocio con el mismo texto. */
+  const banner = crearElemento("div", "feria-banner");
   if (feria.imagen_url) {
-    const banner = crearElemento("img", "feria-banner");
-    banner.src = feria.imagen_url;
-    banner.alt = feria.nombre || "Feria de empleo";
-    banner.loading = "lazy";
-    tarjeta.appendChild(banner);
-  } else {
-    const banner = crearElemento("div", "feria-banner-diseno");
-    banner.appendChild(crearElemento("span", "feria-banner-etiqueta", "FERIA DE EMPLEO"));
-    banner.appendChild(crearElemento("h3", "", feria.nombre || "Feria de empleo"));
-    banner.appendChild(crearElemento("p", "", formatearFecha(feria.fecha) + (feria.lugar ? " · " + feria.lugar : "")));
-    tarjeta.appendChild(banner);
+    const fondo = crearElemento("img", "fondo");
+    fondo.src = feria.imagen_url;
+    fondo.alt = "";
+    fondo.loading = "lazy";
+    banner.appendChild(fondo);
+    banner.appendChild(crearElemento("div", "velo"));
   }
+  const bannerTexto = crearElemento("div", "texto");
+  bannerTexto.appendChild(crearElemento("span", "feria-banner-etiqueta", "FERIA DE EMPLEO"));
+  bannerTexto.appendChild(crearElemento("h3", "", feria.nombre || "Feria de empleo"));
+  bannerTexto.appendChild(crearElemento("p", "", formatearFecha(feria.fecha) + (feria.lugar ? " · " + feria.lugar : "")));
+  banner.appendChild(bannerTexto);
+  tarjeta.appendChild(banner);
 
   const cabeza = crearElemento("div", "oferta-head");
   const titulo = crearElemento("div", "");
