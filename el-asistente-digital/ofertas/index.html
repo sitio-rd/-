@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ofertas de empleo en Santo Domingo | El Asistente Digital</title>
+<meta name="description" content="Busca ofertas de empleo en Santo Domingo por puesto. Ofertas actualizadas a diario. La información para aplicar cuesta RD$50 por empleo y se entrega por WhatsApp.">
+<style>
+  :root{
+    --azul-oscuro:#155A83; --azul-medio:#2B7FAB; --cian:#3FBCD2;
+    --aqua:#96D4DD; --fondo:#EBF7F8; --naranja:#FFA63D;
+    --texto:#17384a; --suave:#4c6b7a; --borde:#cfe6ec; --error:#c0392b; --ok:#1e7d4f;
+    --verde:#1e9e57; --amarillo:#e8a13a;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.45}
+  header{background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 60%,var(--cian));color:#fff;padding:28px 18px 38px;text-align:center}
+  header .logo{background:#fff;border-radius:18px;padding:10px 16px;display:inline-block;box-shadow:0 6px 20px rgba(21,90,131,.35)}
+  header .logo img{max-width:190px;width:52vw;height:auto;display:block}
+  header h1{margin:18px 0 8px;font-size:1.65rem;line-height:1.2}
+  header p{margin:0 auto;max-width:560px;color:#eaf7fa;font-size:1.02rem}
+  header .precio{display:inline-block;margin-top:16px;background:var(--naranja);color:#fff;font-weight:800;font-size:1rem;padding:9px 18px;border-radius:999px;box-shadow:0 5px 16px rgba(0,0,0,.18)}
+  main{max-width:720px;margin:-18px auto 0;padding:0 14px 40px}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:20px 18px;margin:16px 0;box-shadow:0 3px 14px rgba(21,90,131,.08)}
+  .sec-head{display:flex;align-items:center;gap:12px;margin:0 0 8px}
+  .sec-num{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--naranja);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+  .sec-head h2{margin:0;font-size:1.22rem;color:var(--azul-oscuro)}
+  .hint{font-size:.92rem;color:var(--suave);margin:4px 0 10px}
+  label{display:block;font-weight:600;margin:12px 0 6px;font-size:.98rem}
+  input[type=search],select{width:100%;padding:13px 14px;font-size:1rem;border:1.5px solid var(--borde);border-radius:11px;background:#fbfdfe;color:var(--texto);outline:none;font-family:inherit}
+  input:focus,select:focus{border-color:var(--cian);box-shadow:0 0 0 3px rgba(63,188,210,.25);background:#fff}
+  .buscador-fila{display:flex;gap:10px;align-items:flex-end}
+  .buscador-fila .campo{flex:1;min-width:0}
+  button.limpiar{flex:0 0 auto;padding:13px 16px;border:1.5px solid var(--aqua);border-radius:11px;background:#fff;color:var(--azul-oscuro);font-size:.98rem;font-weight:800;cursor:pointer;font-family:inherit}
+  button.limpiar:active{background:var(--fondo)}
+  .conteo{margin:14px 2px 0;font-weight:700;color:var(--azul-oscuro);font-size:.98rem}
+  .pasos{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+  .paso{display:flex;gap:11px;align-items:flex-start;background:#f0fafc;border:1.5px solid var(--aqua);border-radius:12px;padding:12px 14px;font-size:.96rem}
+  .paso .num{flex:0 0 auto;width:27px;height:27px;border-radius:50%;background:var(--azul-oscuro);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.92rem}
+  .paso p{margin:2px 0 0}
+  .seccion-ofertas{margin:26px 0 0}
+  .seccion-ofertas .titulo-seccion{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 2px 4px}
+  .seccion-ofertas h2{margin:0;font-size:1.18rem;line-height:1.3;color:var(--azul-oscuro)}
+  .seccion-ofertas .cantidad{flex:0 0 auto;background:var(--azul-oscuro);color:#fff;font-weight:800;font-size:.86rem;padding:4px 12px;border-radius:999px;margin-top:2px}
+  .seccion-ofertas.recientes h2{color:var(--ok)}
+  .seccion-ofertas.recientes .cantidad{background:var(--verde)}
+  .seccion-ofertas.antiguas h2{color:#8a5a12}
+  .seccion-ofertas.antiguas .cantidad{background:var(--amarillo)}
+  .seccion-vacia{border:2px dashed var(--aqua);border-radius:13px;padding:18px 16px;text-align:center;color:var(--suave);background:#fcfeff;font-size:.96rem;margin:12px 0}
+  .oferta{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 14px rgba(21,90,131,.08)}
+  .oferta.antigua{border-color:#f0d9ae;background:#fffdf8}
+  .oferta-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .oferta h3{margin:0;font-size:1.18rem;line-height:1.25;color:var(--azul-oscuro);overflow-wrap:anywhere}
+  .antiguedad{flex:0 0 auto;background:#e8f7ee;border:1.5px solid #a9dcc0;color:#14532d;font-weight:800;font-size:.84rem;padding:4px 11px;border-radius:999px;white-space:nowrap}
+  .oferta.antigua .antiguedad{background:#fff7ec;border-color:var(--naranja);color:#7a4a08}
+  .empresa{margin:6px 0 0;font-weight:700;font-size:1rem;overflow-wrap:anywhere}
+  .codigo{margin:3px 0 0;color:var(--suave);font-size:.86rem;font-weight:600}
+  .datos{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 0}
+  .dato{background:#f0fafc;border:1px solid var(--borde);border-radius:11px;padding:9px 12px;min-width:0}
+  .dato .etiqueta{display:block;color:var(--suave);font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .dato .valor{display:block;margin-top:2px;font-weight:700;font-size:.96rem;overflow-wrap:anywhere}
+  .dato.ancho{grid-column:1 / -1}
+  .bloque{margin-top:14px}
+  .bloque h4{margin:0 0 5px;color:var(--azul-oscuro);font-size:.98rem}
+  .bloque p{margin:0;white-space:pre-line;overflow-wrap:anywhere;font-size:.97rem}
+  a.whatsapp{display:block;text-align:center;text-decoration:none;width:100%;padding:15px;border-radius:14px;background:#1faa55;color:#fff;font-size:1.05rem;font-weight:800;box-shadow:0 6px 18px rgba(31,170,85,.3);margin-top:16px}
+  a.whatsapp:active{background:#178a44}
+  .estado{text-align:center;padding:30px 18px}
+  .estado .icono{font-size:2rem;line-height:1;margin-bottom:10px}
+  .estado h2{margin:0 0 8px;color:var(--azul-oscuro);font-size:1.2rem}
+  .estado p{margin:0 auto;max-width:480px;color:var(--suave)}
+  .estado .acciones{max-width:440px;margin:6px auto 0}
+  button.reintentar{width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--azul-medio),var(--azul-oscuro));color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:16px;box-shadow:0 6px 18px rgba(21,90,131,.3)}
+  a.boton-secundario{display:block;text-align:center;text-decoration:none;width:100%;padding:14px;border:1.5px solid var(--aqua);border-radius:14px;background:#fff;color:var(--azul-oscuro);font-size:1rem;font-weight:800;margin-top:12px}
+  .cargando-punto{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--cian);animation:pulso 1.1s ease-in-out infinite;vertical-align:-2px;margin-right:8px}
+  @keyframes pulso{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.55}}
+  .ats-llamado{background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 65%,var(--cian));color:#fff;border:0}
+  .ats-llamado h2{color:#fff}
+  .ats-llamado p{color:#eaf7fa;margin:6px 0 0}
+  .ats-llamado a.boton-secundario{border:0}
+  footer{text-align:center;padding:6px 18px 112px;color:var(--suave);font-size:.95rem}
+  footer a{color:var(--azul-oscuro);font-weight:800;text-decoration:none}
+  /* Botón flotante de WhatsApp, igual que en la página ATS: siempre visible */
+  a.whatsapp-flotante{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:999;width:60px;height:60px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.28);text-decoration:none}
+  a.whatsapp-flotante:active{background:#1eb85a}
+  a.whatsapp-flotante svg{width:34px;height:34px;display:block}
+  @media (max-width:430px){
+    header h1{font-size:1.45rem}
+    .buscador-fila{flex-direction:column;align-items:stretch}
+    button.limpiar{width:100%}
+    .datos{grid-template-columns:1fr}
+    .oferta-head{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital"></div>
+  <h1>Ofertas de empleo en Santo Domingo</h1>
+  <p>Busca el empleo que te interesa y mira las ofertas disponibles. Actualizamos las ofertas a diario, siempre en Santo Domingo y con su fecha de publicación.</p>
+  <span class="precio">Información para aplicar: RD$50 por empleo</span>
+</header>
+<main>
+
+  <section class="card" id="buscador">
+    <div class="sec-head"><span class="sec-num">1</span><h2>Busca tu empleo</h2></div>
+    <p class="hint">Escribe una palabra, por ejemplo servicio al cliente, o elige uno de los 30 puestos más buscados. Las ofertas aparecen de inmediato.</p>
+    <label for="texto-busqueda">Buscar por palabra</label>
+    <input type="search" id="texto-busqueda" placeholder="Ejemplo: cajero, almacén, ventas" autocomplete="off">
+    <label for="puesto">O elige un puesto</label>
+    <div class="buscador-fila">
+      <div class="campo">
+        <select id="puesto">
+          <option value="" selected>Todos los puestos</option>
+          <option>Vendedor / Representante de ventas</option>
+          <option>Cajero</option>
+          <option>Atención al cliente / Servicio al cliente</option>
+          <option>Auxiliar de almacén</option>
+          <option>Agente de call center (bilingüe español-inglés)</option>
+          <option>Asistente administrativo</option>
+          <option>Recepcionista</option>
+          <option>Mensajero / Delivery</option>
+          <option>Chofer</option>
+          <option>Seguridad / Vigilante</option>
+          <option>Limpieza / Conserje</option>
+          <option>Cocinero / Ayudante de cocina</option>
+          <option>Camarero / Mesero</option>
+          <option>Bartender</option>
+          <option>Housekeeping / Camarista de hotel</option>
+          <option>Operario de producción (zona franca)</option>
+          <option>Empacador</option>
+          <option>Encargado de inventario / Despachador</option>
+          <option>Promotor de ventas</option>
+          <option>Community manager / Manejo de redes sociales</option>
+          <option>Auxiliar de contabilidad</option>
+          <option>Auxiliar de enfermería</option>
+          <option>Dependiente de farmacia</option>
+          <option>Electricista</option>
+          <option>Técnico en refrigeración y aire acondicionado</option>
+          <option>Mecánico automotriz</option>
+          <option>Estilista / Peluquero / Barbero</option>
+          <option>Manicurista / Técnica de uñas</option>
+          <option>Maestro / Tutor de inglés</option>
+          <option>Soporte técnico / Desarrollador de software</option>
+        </select>
+      </div>
+      <button class="limpiar" id="limpiar" type="button">Limpiar</button>
+    </div>
+    <p class="conteo" id="conteo" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="como-funciona">
+    <div class="sec-head"><span class="sec-num">2</span><h2>Así funciona</h2></div>
+    <div class="pasos">
+      <div class="paso"><span class="num">1</span><p><b>Elige una oferta</b> de la lista y revisa sus detalles y su fecha de publicación.</p></div>
+      <div class="paso"><span class="num">2</span><p><b>Toca el botón de WhatsApp</b> de esa oferta. El mensaje ya identifica el empleo que elegiste.</p></div>
+      <div class="paso"><span class="num">3</span><p><b>Por RD$50 te entregamos por WhatsApp</b> la información para aplicar a ese empleo y te orientamos en el proceso.</p></div>
+    </div>
+  </section>
+
+  <div id="resultados" aria-live="polite"></div>
+
+  <section class="card ats-llamado">
+    <h2>¿Tu currículum está listo?</h2>
+    <p>Antes de aplicar, analiza gratis tu currículum y descubre si pasa el filtro ATS de las empresas.</p>
+    <a class="boton-secundario" href="https://sitio-rd.github.io/-/el-asistente-digital/ats/" target="_blank" rel="noopener">Analizar mi currículum gratis</a>
+  </section>
+
+</main>
+<footer>
+  El Asistente Digital · WhatsApp <a href="https://wa.me/18294256997" target="_blank" rel="noopener">+1 829-425-6997</a>
+</footer>
+
+<a class="whatsapp-flotante" href="https://wa.me/18294256997?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20ofertas%20de%20empleo%20y%20quiero%20orientarme" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp" title="Escríbenos por WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <path d="M16 4.2C9.5 4.2 4.3 9.2 4.3 15.5c0 2.3.7 4.4 2 6.2L4.8 27.4l5.9-1.5c1.6.9 3.4 1.4 5.3 1.4 6.5 0 11.7-5 11.7-11.3S22.5 4.2 16 4.2z" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"/>
+    <path transform="translate(9.4 9.4) scale(0.55)" fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+  </svg>
+</a>
+
+<script>
+"use strict";
+
+/* Página pública de ofertas de empleo de El Asistente Digital.
+   Solo lee campos seguros de la tabla ofertas_empleo en Supabase.
+   Los datos de contacto para aplicar nunca llegan a esta página:
+   viven en una tabla privada y se entregan por WhatsApp tras el pago. */
+
+const SUPABASE_URL = "https://iogkqxlnejcrztwhntec.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT";
+const WHATSAPP_NEGOCIO = "18294256997";
+const URL_ATS = "https://sitio-rd.github.io/-/el-asistente-digital/ats/";
+const PRECIO_RD = 50;
+const DIAS_ACTIVA = 15;
+const DIAS_MAXIMO = 31;
+
+const PUESTOS = [
+  "Vendedor / Representante de ventas",
+  "Cajero",
+  "Atención al cliente / Servicio al cliente",
+  "Auxiliar de almacén",
+  "Agente de call center (bilingüe español-inglés)",
+  "Asistente administrativo",
+  "Recepcionista",
+  "Mensajero / Delivery",
+  "Chofer",
+  "Seguridad / Vigilante",
+  "Limpieza / Conserje",
+  "Cocinero / Ayudante de cocina",
+  "Camarero / Mesero",
+  "Bartender",
+  "Housekeeping / Camarista de hotel",
+  "Operario de producción (zona franca)",
+  "Empacador",
+  "Encargado de inventario / Despachador",
+  "Promotor de ventas",
+  "Community manager / Manejo de redes sociales",
+  "Auxiliar de contabilidad",
+  "Auxiliar de enfermería",
+  "Dependiente de farmacia",
+  "Electricista",
+  "Técnico en refrigeración y aire acondicionado",
+  "Mecánico automotriz",
+  "Estilista / Peluquero / Barbero",
+  "Manicurista / Técnica de uñas",
+  "Maestro / Tutor de inglés",
+  "Soporte técnico / Desarrollador de software"
+];
+
+/* Formas comunes de nombrar cada puesto en una publicación, para que el
+   filtro por puesto encuentre la oferta aunque no use el nombre exacto. */
+const ALIAS_PUESTOS = {
+  "Vendedor / Representante de ventas": ["vendedor", "vendedora", "representante de ventas", "asesor de ventas", "asesora de ventas", "ejecutivo de ventas", "ejecutiva de ventas", "ventas al detalle"],
+  "Cajero": ["cajero", "cajera"],
+  "Atención al cliente / Servicio al cliente": ["atencion al cliente", "servicio al cliente", "representante de servicio al cliente", "agente de servicio al cliente", "atencion al publico"],
+  "Auxiliar de almacén": ["auxiliar de almacen", "ayudante de almacen", "almacenista", "auxiliar de bodega", "personal de almacen"],
+  "Agente de call center (bilingüe español-inglés)": ["agente de call center", "call center", "contact center", "agente bilingue", "representante bilingue", "agente telefonico"],
+  "Asistente administrativo": ["asistente administrativo", "asistente administrativa", "auxiliar administrativo", "auxiliar administrativa", "asistente de oficina", "secretaria", "secretario"],
+  "Recepcionista": ["recepcionista", "recepcion", "front desk"],
+  "Mensajero / Delivery": ["mensajero", "mensajera", "delivery", "repartidor", "repartidora"],
+  "Chofer": ["chofer", "conductor", "conductora", "chofer repartidor"],
+  "Seguridad / Vigilante": ["seguridad", "vigilante", "guardia de seguridad", "oficial de seguridad", "agente de seguridad"],
+  "Limpieza / Conserje": ["limpieza", "conserje", "personal de limpieza", "aseador", "aseadora"],
+  "Cocinero / Ayudante de cocina": ["cocinero", "cocinera", "ayudante de cocina", "auxiliar de cocina", "chef"],
+  "Camarero / Mesero": ["camarero", "camarera", "mesero", "mesera"],
+  "Bartender": ["bartender", "barman", "barwoman"],
+  "Housekeeping / Camarista de hotel": ["housekeeping", "camarista", "ama de llaves", "personal de habitaciones"],
+  "Operario de producción (zona franca)": ["operario de produccion", "operaria de produccion", "operador de produccion", "operadora de produccion", "operario de zona franca", "operaria de zona franca", "manufactura"],
+  "Empacador": ["empacador", "empacadora", "empaque", "embalador", "embaladora"],
+  "Encargado de inventario / Despachador": ["encargado de inventario", "encargada de inventario", "auxiliar de inventario", "despachador", "despachadora", "control de inventario"],
+  "Promotor de ventas": ["promotor de ventas", "promotora de ventas", "promotor", "promotora", "impulsador", "impulsadora"],
+  "Community manager / Manejo de redes sociales": ["community manager", "manejo de redes sociales", "redes sociales", "social media", "gestor de redes", "gestora de redes"],
+  "Auxiliar de contabilidad": ["auxiliar de contabilidad", "asistente de contabilidad", "auxiliar contable", "asistente contable"],
+  "Auxiliar de enfermería": ["auxiliar de enfermeria", "enfermero auxiliar", "enfermera auxiliar", "tecnico de enfermeria"],
+  "Dependiente de farmacia": ["dependiente de farmacia", "auxiliar de farmacia", "vendedor de farmacia", "vendedora de farmacia"],
+  "Electricista": ["electricista", "tecnico electricista"],
+  "Técnico en refrigeración y aire acondicionado": ["tecnico en refrigeracion", "refrigeracion y aire acondicionado", "tecnico de aire acondicionado", "tecnico en aire acondicionado", "climatizacion"],
+  "Mecánico automotriz": ["mecanico automotriz", "mecanica automotriz", "mecanico", "mecanica", "tecnico automotriz"],
+  "Estilista / Peluquero / Barbero": ["estilista", "peluquero", "peluquera", "barbero", "barbera", "salon de belleza"],
+  "Manicurista / Técnica de uñas": ["manicurista", "tecnica de unas", "tecnico de unas", "manicurista pedicurista", "nail tech"],
+  "Maestro / Tutor de inglés": ["maestro de ingles", "maestra de ingles", "tutor de ingles", "tutora de ingles", "profesor de ingles", "profesora de ingles", "english teacher"],
+  "Soporte técnico / Desarrollador de software": ["soporte tecnico", "desarrollador de software", "desarrolladora de software", "desarrollador", "desarrolladora", "programador", "programadora", "tecnico de sistemas", "help desk"]
+};
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+const FUENTES = {
+  instagram: "Instagram",
+  facebook: "Facebook",
+  grupo: "Grupo",
+  whatsapp: "WhatsApp",
+  internet: "Internet"
+};
+
+/* ---------- Funciones puras (probables sin navegador) ---------- */
+
+function normalizarTexto(valor) {
+  return String(valor == null ? "" : valor)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function contieneFrase(textoNormalizado, fraseNormalizada) {
+  if (!fraseNormalizada) return false;
+  return (" " + textoNormalizado + " ").indexOf(" " + fraseNormalizada + " ") !== -1;
+}
+
+/* Acepta "2026-12-12" o una fecha con hora que empiece igual.
+   Devuelve {anio, mes, dia} o null si no es una fecha válida. */
+function analizarFecha(valor) {
+  const coincidencia = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(valor == null ? "" : valor).trim());
+  if (!coincidencia) return null;
+  const anio = Number(coincidencia[1]);
+  const mes = Number(coincidencia[2]);
+  const dia = Number(coincidencia[3]);
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+  if (fecha.getUTCFullYear() !== anio || fecha.getUTCMonth() !== mes - 1 || fecha.getUTCDate() !== dia) {
+    return null;
+  }
+  return { anio: anio, mes: mes, dia: dia };
+}
+
+function partesDeHoy(hoy) {
+  if (typeof hoy === "string") return analizarFecha(hoy);
+  const fecha = hoy instanceof Date ? hoy : new Date();
+  return { anio: fecha.getFullYear(), mes: fecha.getMonth() + 1, dia: fecha.getDate() };
+}
+
+/* Días completos desde la publicación hasta hoy. Una fecha de mañana
+   (por diferencia de zona horaria de quien mira) cuenta como hoy. */
+function diasDesdePublicacion(fechaPublicacion, hoy) {
+  const publicacion = analizarFecha(fechaPublicacion);
+  const referencia = partesDeHoy(hoy);
+  if (!publicacion || !referencia) return null;
+  const msPublicacion = Date.UTC(publicacion.anio, publicacion.mes - 1, publicacion.dia);
+  const msHoy = Date.UTC(referencia.anio, referencia.mes - 1, referencia.dia);
+  const dias = Math.round((msHoy - msPublicacion) / 86400000);
+  return dias < 0 ? 0 : dias;
+}
+
+function textoAntiguedad(dias) {
+  if (dias === 0) return "Publicada hoy";
+  if (dias === 1) return "Hace 1 día";
+  return "Hace " + dias + " días";
+}
+
+function formatearFecha(fechaPublicacion) {
+  const partes = analizarFecha(fechaPublicacion);
+  if (!partes) return "";
+  return partes.dia + " de " + MESES[partes.mes - 1] + " de " + partes.anio;
+}
+
+function esZonaSantoDomingo(zona) {
+  return contieneFrase(normalizarTexto(zona), "santo domingo");
+}
+
+/* Una oferta se muestra solo si está activa, es de Santo Domingo, tiene
+   fecha de publicación válida y tiene 31 días o menos. */
+function esOfertaVisible(oferta, hoy) {
+  if (!oferta || oferta.activo === false) return false;
+  if (!esZonaSantoDomingo(oferta.zona)) return false;
+  const dias = diasDesdePublicacion(oferta.fecha_publicacion, hoy);
+  return dias !== null && dias <= DIAS_MAXIMO;
+}
+
+function coincidePuesto(puestoOferta, puestoSeleccionado) {
+  if (!puestoSeleccionado) return true;
+  const oferta = normalizarTexto(puestoOferta);
+  const seleccionado = normalizarTexto(puestoSeleccionado);
+  if (!oferta) return false;
+  if (oferta === seleccionado || contieneFrase(oferta, seleccionado)) return true;
+  const alias = ALIAS_PUESTOS[puestoSeleccionado] || [];
+  const palabrasOferta = oferta.split(" ");
+  for (let i = 0; i < alias.length; i++) {
+    const frase = normalizarTexto(alias[i]);
+    if (contieneFrase(oferta, frase)) return true;
+    const palabrasFrase = frase.split(" ");
+    if (palabrasFrase.length > 1 && palabrasFrase.every(function (p) { return palabrasOferta.indexOf(p) !== -1; })) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function coincideBusqueda(oferta, texto) {
+  const buscado = normalizarTexto(texto);
+  if (!buscado) return true;
+  const conjunto = normalizarTexto([
+    oferta.codigo, oferta.puesto, oferta.empresa, oferta.zona, oferta.jornada,
+    oferta.salario, oferta.requisitos, oferta.descripcion, oferta.fuente_tipo
+  ].join(" "));
+  return buscado.split(" ").every(function (palabra) {
+    return conjunto.indexOf(palabra) !== -1;
+  });
+}
+
+function ordenarOfertas(ofertas) {
+  return ofertas.slice().sort(function (a, b) {
+    const fechaA = String(a.fecha_publicacion || "");
+    const fechaB = String(b.fecha_publicacion || "");
+    if (fechaA !== fechaB) return fechaA < fechaB ? 1 : -1;
+    return String(a.codigo || "") < String(b.codigo || "") ? -1 : 1;
+  });
+}
+
+/* Filtra por visibilidad, puesto y texto, y divide en las dos secciones:
+   activas de 15 días o menos y aún se buscan de 16 a 31 días. */
+function clasificarOfertas(ofertas, opciones) {
+  const opcionesSeguras = opciones || {};
+  const hoy = opcionesSeguras.hoy;
+  const visibles = (Array.isArray(ofertas) ? ofertas : []).filter(function (oferta) {
+    return esOfertaVisible(oferta, hoy)
+      && coincidePuesto(oferta.puesto, opcionesSeguras.puesto || "")
+      && coincideBusqueda(oferta, opcionesSeguras.texto || "");
+  });
+  const activas = [];
+  const aunSeBuscan = [];
+  ordenarOfertas(visibles).forEach(function (oferta) {
+    const dias = diasDesdePublicacion(oferta.fecha_publicacion, hoy);
+    if (dias <= DIAS_ACTIVA) activas.push(oferta);
+    else aunSeBuscan.push(oferta);
+  });
+  return { activas: activas, aunSeBuscan: aunSeBuscan, total: activas.length + aunSeBuscan.length };
+}
+
+function mensajeWhatsAppOferta(oferta) {
+  let mensaje = "Hola, vi la oferta";
+  if (oferta.codigo) mensaje += " " + oferta.codigo;
+  mensaje += " de " + (oferta.puesto || "empleo");
+  if (oferta.empresa) mensaje += " en " + oferta.empresa;
+  const fecha = formatearFecha(oferta.fecha_publicacion);
+  if (fecha) mensaje += ", publicada el " + fecha;
+  mensaje += ", en la página de ofertas de empleo de El Asistente Digital. ";
+  mensaje += "Quiero la información para aplicar por RD$" + PRECIO_RD + ".";
+  return mensaje;
+}
+
+function enlaceWhatsApp(mensaje) {
+  return "https://wa.me/" + WHATSAPP_NEGOCIO + "?text=" + encodeURIComponent(mensaje);
+}
+
+/* Si la tabla todavía no existe en Supabase, PostgREST responde 400 o 404.
+   En ese caso la página muestra el estado vacío amable, no un error feo,
+   porque la página puede publicarse antes de crear las tablas. */
+function esErrorTablaInexistente(estadoHttp) {
+  return estadoHttp === 400 || estadoHttp === 404;
+}
+
+function fechaCorteISO(hoy) {
+  const referencia = partesDeHoy(hoy);
+  const corte = new Date(Date.UTC(referencia.anio, referencia.mes - 1, referencia.dia - DIAS_MAXIMO));
+  const mes = String(corte.getUTCMonth() + 1).padStart(2, "0");
+  const dia = String(corte.getUTCDate()).padStart(2, "0");
+  return corte.getUTCFullYear() + "-" + mes + "-" + dia;
+}
+
+/* ---------- Página (solo en el navegador) ---------- */
+
+function crearElemento(etiqueta, clase, texto) {
+  const elemento = document.createElement(etiqueta);
+  if (clase) elemento.className = clase;
+  if (texto != null) elemento.textContent = texto;
+  return elemento;
+}
+
+function datoTarjeta(etiqueta, valor, ancho) {
+  const dato = crearElemento("div", "dato" + (ancho ? " ancho" : ""));
+  dato.appendChild(crearElemento("span", "etiqueta", etiqueta));
+  dato.appendChild(crearElemento("span", "valor", valor));
+  return dato;
+}
+
+/* Todo texto que viene de Supabase se coloca con textContent, nunca como
+   HTML, para que una oferta no pueda inyectar código en la página. */
+function tarjetaOferta(oferta, esAntigua) {
+  const dias = diasDesdePublicacion(oferta.fecha_publicacion);
+  const tarjeta = crearElemento("article", "oferta" + (esAntigua ? " antigua" : ""));
+
+  const cabeza = crearElemento("div", "oferta-head");
+  cabeza.appendChild(crearElemento("h3", "", oferta.puesto || "Oferta de empleo"));
+  cabeza.appendChild(crearElemento("span", "antiguedad", textoAntiguedad(dias)));
+  tarjeta.appendChild(cabeza);
+
+  if (oferta.empresa) tarjeta.appendChild(crearElemento("p", "empresa", oferta.empresa));
+  if (oferta.codigo) tarjeta.appendChild(crearElemento("p", "codigo", "Código de la oferta: " + oferta.codigo));
+
+  const datos = crearElemento("div", "datos");
+  datos.appendChild(datoTarjeta("Zona", oferta.zona || "Santo Domingo"));
+  if (oferta.jornada) datos.appendChild(datoTarjeta("Jornada", oferta.jornada));
+  if (oferta.salario) datos.appendChild(datoTarjeta("Salario", oferta.salario));
+  datos.appendChild(datoTarjeta("Fecha de publicación", formatearFecha(oferta.fecha_publicacion), !oferta.jornada && !oferta.salario));
+  if (oferta.fuente_tipo && FUENTES[oferta.fuente_tipo]) {
+    datos.appendChild(datoTarjeta("Fuente", FUENTES[oferta.fuente_tipo]));
+  }
+  tarjeta.appendChild(datos);
+
+  if (oferta.requisitos) {
+    const bloque = crearElemento("div", "bloque");
+    bloque.appendChild(crearElemento("h4", "", "Requisitos"));
+    bloque.appendChild(crearElemento("p", "", oferta.requisitos));
+    tarjeta.appendChild(bloque);
+  }
+  if (oferta.descripcion) {
+    const bloque = crearElemento("div", "bloque");
+    bloque.appendChild(crearElemento("h4", "", "Descripción"));
+    bloque.appendChild(crearElemento("p", "", oferta.descripcion));
+    tarjeta.appendChild(bloque);
+  }
+
+  const boton = crearElemento("a", "whatsapp", "Quiero aplicar: información por RD$" + PRECIO_RD);
+  boton.href = enlaceWhatsApp(mensajeWhatsAppOferta(oferta));
+  boton.target = "_blank";
+  boton.rel = "noopener";
+  tarjeta.appendChild(boton);
+  return tarjeta;
+}
+
+function seccionOfertas(titulo, ofertas, esAntigua) {
+  const seccion = crearElemento("section", "seccion-ofertas " + (esAntigua ? "antiguas" : "recientes"));
+  const cabeza = crearElemento("div", "titulo-seccion");
+  cabeza.appendChild(crearElemento("h2", "", titulo));
+  cabeza.appendChild(crearElemento("span", "cantidad",
+    ofertas.length === 1 ? "1 oferta" : ofertas.length + " ofertas"));
+  seccion.appendChild(cabeza);
+  if (ofertas.length === 0) {
+    seccion.appendChild(crearElemento("div", "seccion-vacia",
+      "No hay ofertas en esta sección por ahora."));
+  } else {
+    ofertas.forEach(function (oferta) {
+      seccion.appendChild(tarjetaOferta(oferta, esAntigua));
+    });
+  }
+  return seccion;
+}
+
+function estadoVacio(hayFiltro, alLimpiar) {
+  const tarjeta = crearElemento("section", "card estado");
+  tarjeta.appendChild(crearElemento("div", "icono", "🔎"));
+  tarjeta.appendChild(crearElemento("h2", "",
+    hayFiltro ? "Todavía no hay ofertas para ese puesto" : "Todavía no hay ofertas publicadas"));
+  tarjeta.appendChild(crearElemento("p", "",
+    hayFiltro
+      ? "Estamos actualizando las ofertas a diario. Escríbenos por WhatsApp y te avisamos cuando aparezca una oferta de ese puesto, o prueba con otra palabra."
+      : "Estamos preparando las primeras ofertas de empleo en Santo Domingo. Escríbenos por WhatsApp y te orientamos con tu búsqueda."));
+  const acciones = crearElemento("div", "acciones");
+  const botonWhatsApp = crearElemento("a", "whatsapp", "Escríbenos por WhatsApp");
+  botonWhatsApp.href = enlaceWhatsApp(
+    "Hola, vi la página de ofertas de empleo de El Asistente Digital y quiero que me orienten con mi búsqueda de empleo.");
+  botonWhatsApp.target = "_blank";
+  botonWhatsApp.rel = "noopener";
+  acciones.appendChild(botonWhatsApp);
+  const botonAts = crearElemento("a", "boton-secundario", "Analizar mi currículum gratis");
+  botonAts.href = URL_ATS;
+  botonAts.target = "_blank";
+  botonAts.rel = "noopener";
+  acciones.appendChild(botonAts);
+  if (hayFiltro) {
+    const botonLimpiar = crearElemento("button", "boton-secundario", "Ver todas las ofertas");
+    botonLimpiar.type = "button";
+    botonLimpiar.addEventListener("click", alLimpiar);
+    acciones.appendChild(botonLimpiar);
+  }
+  tarjeta.appendChild(acciones);
+  return tarjeta;
+}
+
+function estadoError(alReintentar) {
+  const tarjeta = crearElemento("section", "card estado");
+  tarjeta.appendChild(crearElemento("div", "icono", "📶"));
+  tarjeta.appendChild(crearElemento("h2", "", "No pudimos cargar las ofertas"));
+  tarjeta.appendChild(crearElemento("p", "",
+    "Parece que hay un problema de conexión. Revisa tu internet e inténtalo de nuevo, o escríbenos por WhatsApp y te ayudamos."));
+  const acciones = crearElemento("div", "acciones");
+  const botonReintentar = crearElemento("button", "reintentar", "Intentar de nuevo");
+  botonReintentar.type = "button";
+  botonReintentar.addEventListener("click", alReintentar);
+  acciones.appendChild(botonReintentar);
+  const botonWhatsApp = crearElemento("a", "whatsapp", "Escríbenos por WhatsApp");
+  botonWhatsApp.href = enlaceWhatsApp(
+    "Hola, vi la página de ofertas de empleo de El Asistente Digital y quiero que me orienten con mi búsqueda de empleo.");
+  botonWhatsApp.target = "_blank";
+  botonWhatsApp.rel = "noopener";
+  acciones.appendChild(botonWhatsApp);
+  tarjeta.appendChild(acciones);
+  return tarjeta;
+}
+
+function iniciarPagina() {
+  const resultados = document.getElementById("resultados");
+  const conteo = document.getElementById("conteo");
+  const entradaTexto = document.getElementById("texto-busqueda");
+  const selectorPuesto = document.getElementById("puesto");
+  const botonLimpiar = document.getElementById("limpiar");
+  let ofertas = [];
+  let cargando = true;
+  let huboError = false;
+
+  /* Permite compartir enlaces como ofertas/?puesto=Cajero o ?q=ventas */
+  try {
+    const parametros = new URLSearchParams(window.location.search);
+    const puestoParam = parametros.get("puesto");
+    if (puestoParam && PUESTOS.indexOf(puestoParam) !== -1) selectorPuesto.value = puestoParam;
+    const textoParam = parametros.get("q");
+    if (textoParam) entradaTexto.value = textoParam;
+  } catch (error) {
+    /* Sin parámetros se sigue normal. */
+  }
+
+  function hayFiltro() {
+    return Boolean(entradaTexto.value.trim() || selectorPuesto.value);
+  }
+
+  function limpiarFiltros() {
+    entradaTexto.value = "";
+    selectorPuesto.value = "";
+    pintar();
+  }
+
+  function pintar() {
+    resultados.textContent = "";
+    if (cargando) {
+      conteo.textContent = "";
+      const tarjeta = crearElemento("section", "card estado");
+      const parrafo = crearElemento("p", "");
+      parrafo.appendChild(crearElemento("span", "cargando-punto"));
+      parrafo.appendChild(document.createTextNode("Cargando las ofertas de empleo..."));
+      tarjeta.appendChild(parrafo);
+      resultados.appendChild(tarjeta);
+      return;
+    }
+    if (huboError) {
+      conteo.textContent = "";
+      resultados.appendChild(estadoError(cargarOfertas));
+      return;
+    }
+    const clasificacion = clasificarOfertas(ofertas, {
+      texto: entradaTexto.value,
+      puesto: selectorPuesto.value
+    });
+    if (clasificacion.total === 0) {
+      conteo.textContent = hayFiltro() ? "Sin ofertas para tu búsqueda por ahora." : "";
+      resultados.appendChild(estadoVacio(hayFiltro(), limpiarFiltros));
+      return;
+    }
+    conteo.textContent = clasificacion.total === 1
+      ? "1 oferta encontrada en Santo Domingo."
+      : clasificacion.total + " ofertas encontradas en Santo Domingo.";
+    resultados.appendChild(seccionOfertas(
+      "Ofertas activas (15 días o menos)", clasificacion.activas, false));
+    resultados.appendChild(seccionOfertas(
+      "Aún se buscan (16 a 31 días): es probable que ya hayan encontrado empleado",
+      clasificacion.aunSeBuscan, true));
+  }
+
+  async function cargarOfertas() {
+    cargando = true;
+    huboError = false;
+    pintar();
+    /* Solo campos seguros. Nunca se pide ningún dato de contacto. */
+    const parametros = new URLSearchParams({
+      select: "codigo,puesto,empresa,zona,jornada,salario,requisitos,descripcion,fecha_publicacion,fuente_tipo",
+      activo: "eq.true",
+      fecha_publicacion: "gte." + fechaCorteISO(),
+      order: "fecha_publicacion.desc",
+      limit: "1000"
+    });
+    try {
+      const respuesta = await fetch(SUPABASE_URL + "/rest/v1/ofertas_empleo?" + parametros.toString(), {
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY
+        }
+      });
+      if (!respuesta.ok) {
+        if (esErrorTablaInexistente(respuesta.status)) {
+          ofertas = [];
+        } else {
+          huboError = true;
+        }
+      } else {
+        const datos = await respuesta.json();
+        ofertas = Array.isArray(datos) ? datos : [];
+      }
+    } catch (error) {
+      huboError = true;
+    }
+    cargando = false;
+    pintar();
+  }
+
+  let temporizador = null;
+  entradaTexto.addEventListener("input", function () {
+    window.clearTimeout(temporizador);
+    temporizador = window.setTimeout(pintar, 150);
+  });
+  selectorPuesto.addEventListener("change", pintar);
+  botonLimpiar.addEventListener("click", limpiarFiltros);
+
+  cargarOfertas();
+}
+
+if (typeof document !== "undefined") {
+  iniciarPagina();
+}
+
+/* Para las pruebas locales con node, sin afectar el navegador. */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    PUESTOS: PUESTOS,
+    normalizarTexto: normalizarTexto,
+    analizarFecha: analizarFecha,
+    diasDesdePublicacion: diasDesdePublicacion,
+    textoAntiguedad: textoAntiguedad,
+    formatearFecha: formatearFecha,
+    esZonaSantoDomingo: esZonaSantoDomingo,
+    esOfertaVisible: esOfertaVisible,
+    coincidePuesto: coincidePuesto,
+    coincideBusqueda: coincideBusqueda,
+    clasificarOfertas: clasificarOfertas,
+    mensajeWhatsAppOferta: mensajeWhatsAppOferta,
+    enlaceWhatsApp: enlaceWhatsApp,
+    esErrorTablaInexistente: esErrorTablaInexistente,
+    fechaCorteISO: fechaCorteISO
+  };
+}
+</script>
+</body>
+</html>
