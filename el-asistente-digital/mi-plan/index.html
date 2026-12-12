@@ -215,8 +215,9 @@ function bloqueContacto(etiqueta, valor) {
 
 function tarjetaOferta(o) {
   const wa = numeroWhatsApp(o.contacto_whatsapp);
+  const mensajeWa = o.mensaje_whatsapp || (!o.contacto_correo ? o.mensaje_personalizado : "");
   const enlaceWa = wa
-    ? "https://wa.me/" + wa + (o.mensaje_personalizado ? "?text=" + encodeURIComponent(o.mensaje_personalizado) : "")
+    ? "https://wa.me/" + wa + (mensajeWa ? "?text=" + encodeURIComponent(mensajeWa) : "")
     : "";
   const datos = [
     o.zona ? '<div class="dato"><span class="etiqueta">Zona</span><span class="valor">' + escapar(o.zona) + "</span></div>" : "",
@@ -242,7 +243,27 @@ function tarjetaOferta(o) {
       bloqueContacto("WhatsApp", o.contacto_whatsapp) +
       (!o.contacto_correo && !o.contacto_whatsapp ? '<p class="hint">Aplica desde el enlace de la fuente.</p>' : "") +
     "</div>" +
-    (o.mensaje_personalizado
+    (o.contacto_correo && (o.asunto_correo || o.mensaje_personalizado)
+      ? '<div class="bloque"><h4>Aplicar por correo</h4>' +
+        (o.asunto_correo
+          ? '<div class="mensaje"><p><strong>Asunto:</strong> ' + escapar(o.asunto_correo) +
+            '</p><button class="copiar" type="button" data-copiar="' +
+            escapar(o.asunto_correo) + '">Copiar asunto</button></div>'
+          : "") +
+        (o.mensaje_personalizado
+          ? '<div class="mensaje" style="margin-top:10px"><p><strong>Mensaje:</strong>\n' +
+            escapar(o.mensaje_personalizado) + '</p><button class="copiar" type="button" data-copiar="' +
+            escapar(o.mensaje_personalizado) + '">Copiar mensaje</button></div>' +
+            '<p class="hint">Adjunta tu currículum antes de enviar el correo.</p>'
+          : "") +
+        "</div>"
+      : "") +
+    (o.contacto_whatsapp && mensajeWa
+      ? '<div class="bloque"><h4>Aplicar por WhatsApp</h4><div class="mensaje"><p>' +
+        escapar(mensajeWa) + '</p><button class="copiar" type="button" data-copiar="' +
+        escapar(mensajeWa) + '">Copiar mensaje</button></div></div>'
+      : "") +
+    (!o.contacto_correo && !o.contacto_whatsapp && o.mensaje_personalizado
       ? '<div class="bloque"><h4>Mensaje listo para aplicar</h4><div class="mensaje"><p>' +
         escapar(o.mensaje_personalizado) + '</p><button class="copiar" type="button" data-copiar="' +
         escapar(o.mensaje_personalizado) + '">Copiar mensaje</button></div></div>'
