@@ -141,7 +141,7 @@
 
   <section class="card" id="buscador">
     <div class="sec-head"><span class="sec-num">1</span><h2>Busca tu empleo</h2></div>
-    <p class="hint">Escribe una palabra, por ejemplo servicio al cliente, o elige uno de los 30 puestos más buscados. Las ofertas aparecen de inmediato.</p>
+    <p class="hint">Escribe una palabra, por ejemplo servicio al cliente, o elige uno de los 44 puestos más buscados. Las ofertas aparecen de inmediato.</p>
     <label for="texto-busqueda">Buscar por palabra</label>
     <input type="search" id="texto-busqueda" placeholder="Ejemplo: cajero, almacén, ventas" autocomplete="off">
     <label for="puesto">O elige un puesto</label>
@@ -179,10 +179,33 @@
           <option>Manicurista / Técnica de uñas</option>
           <option>Maestro / Tutor de inglés</option>
           <option>Soporte técnico / Desarrollador de software</option>
+          <option>Empleada doméstica / Niñera / Cuidadora</option>
+          <option>Gestor de cobros / Cobrador</option>
+          <option>Mercaderista / Gondolero / Reponedor</option>
+          <option>Técnico de telecomunicaciones / Fibra óptica / CCTV</option>
+          <option>Maestro / Profesor</option>
+          <option>Enfermera licenciada</option>
+          <option>Bioanalista</option>
+          <option>Panadero / Repostero</option>
+          <option>Diseñador gráfico / Editor de video</option>
+          <option>Ebanista / Carpintero</option>
+          <option>Masajista / Esteticista</option>
+          <option>Facturador</option>
+          <option>Digitador</option>
+          <option>Lavador de vehículos / Car wash</option>
         </select>
       </div>
       <button class="limpiar" id="limpiar" type="button">Limpiar</button>
     </div>
+    <label for="antiguedad">Publicadas en</label>
+    <select id="antiguedad">
+      <option value="" selected>Cualquier fecha (últimos 31 días)</option>
+      <option value="1">Último día</option>
+      <option value="5">Últimos 5 días</option>
+      <option value="7">Última semana</option>
+      <option value="15">Últimos 15 días</option>
+      <option value="31">Últimos 31 días</option>
+    </select>
     <p class="conteo" id="conteo" aria-live="polite"></p>
   </section>
 
@@ -308,7 +331,21 @@ const ALIAS_PUESTOS = {
   "Estilista / Peluquero / Barbero": ["estilista", "peluquero", "peluquera", "barbero", "barbera", "salon de belleza"],
   "Manicurista / Técnica de uñas": ["manicurista", "tecnica de unas", "tecnico de unas", "manicurista pedicurista", "nail tech"],
   "Maestro / Tutor de inglés": ["maestro de ingles", "maestra de ingles", "tutor de ingles", "tutora de ingles", "profesor de ingles", "profesora de ingles", "english teacher"],
-  "Soporte técnico / Desarrollador de software": ["soporte tecnico", "desarrollador de software", "desarrolladora de software", "desarrollador", "desarrolladora", "programador", "programadora", "tecnico de sistemas", "help desk"]
+  "Soporte técnico / Desarrollador de software": ["soporte tecnico", "desarrollador de software", "desarrolladora de software", "desarrollador", "desarrolladora", "programador", "programadora", "tecnico de sistemas", "help desk"],
+  "Empleada doméstica / Niñera / Cuidadora": ["empleada domestica", "domestica", "ninera", "cuidadora", "cuidador", "trabajadora del hogar", "nana"],
+  "Gestor de cobros / Cobrador": ["gestor de cobros", "gestora de cobros", "cobrador", "cobradora", "cobros"],
+  "Mercaderista / Gondolero / Reponedor": ["mercaderista", "gondolero", "gondolera", "reponedor", "reponedora", "repositor"],
+  "Técnico de telecomunicaciones / Fibra óptica / CCTV": ["telecomunicaciones", "fibra optica", "cctv", "tecnico de redes", "instalador de fibra"],
+  "Maestro / Profesor": ["maestro", "maestra", "profesor", "profesora", "docente"],
+  "Enfermera licenciada": ["enfermera licenciada", "enfermero licenciado", "licenciada en enfermeria", "enfermera", "enfermero"],
+  "Bioanalista": ["bioanalista", "bioanalisis", "laboratorio clinico"],
+  "Panadero / Repostero": ["panadero", "panadera", "repostero", "repostera", "pastelero", "pastelera"],
+  "Diseñador gráfico / Editor de video": ["disenador grafico", "disenadora grafica", "diseno grafico", "editor de video", "editora de video", "edicion de video"],
+  "Ebanista / Carpintero": ["ebanista", "carpintero", "carpintera", "ebanisteria", "carpinteria"],
+  "Masajista / Esteticista": ["masajista", "esteticista", "estetica", "masajes"],
+  "Facturador": ["facturador", "facturadora", "facturacion"],
+  "Digitador": ["digitador", "digitadora", "digitacion", "entrada de datos"],
+  "Lavador de vehículos / Car wash": ["lavador de vehiculos", "lavador de carros", "car wash", "lavado de vehiculos", "detailing"]
 };
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
@@ -442,7 +479,9 @@ function clasificarOfertas(ofertas, opciones) {
   const opcionesSeguras = opciones || {};
   const hoy = opcionesSeguras.hoy;
   const visibles = (Array.isArray(ofertas) ? ofertas : []).filter(function (oferta) {
+    const diasMax = Number(opcionesSeguras.diasMax) || 0;
     return esOfertaVisible(oferta, hoy)
+      && (!diasMax || diasDesdePublicacion(oferta.fecha_publicacion, hoy) <= diasMax)
       && coincidePuesto(oferta.puesto, opcionesSeguras.puesto || "")
       && coincideBusqueda(oferta, opcionesSeguras.texto || "");
   });
@@ -671,6 +710,7 @@ function iniciarPagina() {
   const conteo = document.getElementById("conteo");
   const entradaTexto = document.getElementById("texto-busqueda");
   const selectorPuesto = document.getElementById("puesto");
+  const selectorAntiguedad = document.getElementById("antiguedad");
   const botonLimpiar = document.getElementById("limpiar");
   let ofertas = [];
   let cargando = true;
@@ -683,17 +723,20 @@ function iniciarPagina() {
     if (puestoParam && PUESTOS.indexOf(puestoParam) !== -1) selectorPuesto.value = puestoParam;
     const textoParam = parametros.get("q");
     if (textoParam) entradaTexto.value = textoParam;
+    const diasParam = parametros.get("dias");
+    if (diasParam && ["1", "5", "7", "15", "31"].indexOf(diasParam) !== -1) selectorAntiguedad.value = diasParam;
   } catch (error) {
     /* Sin parámetros se sigue normal. */
   }
 
   function hayFiltro() {
-    return Boolean(entradaTexto.value.trim() || selectorPuesto.value);
+    return Boolean(entradaTexto.value.trim() || selectorPuesto.value || selectorAntiguedad.value);
   }
 
   function limpiarFiltros() {
     entradaTexto.value = "";
     selectorPuesto.value = "";
+    selectorAntiguedad.value = "";
     pintar();
   }
 
@@ -716,7 +759,8 @@ function iniciarPagina() {
     }
     const clasificacion = clasificarOfertas(ofertas, {
       texto: entradaTexto.value,
-      puesto: selectorPuesto.value
+      puesto: selectorPuesto.value,
+      diasMax: selectorAntiguedad.value
     });
     if (clasificacion.total === 0) {
       conteo.textContent = hayFiltro() ? "Sin ofertas para tu búsqueda por ahora." : "";
@@ -810,6 +854,7 @@ function iniciarPagina() {
     temporizador = window.setTimeout(pintar, 150);
   });
   selectorPuesto.addEventListener("change", pintar);
+  selectorAntiguedad.addEventListener("change", pintar);
   botonLimpiar.addEventListener("click", limpiarFiltros);
 
   /* Panel flotante del plan de RD$700: aparece a los 30 segundos de estar
