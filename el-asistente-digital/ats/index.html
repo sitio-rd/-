@@ -37,6 +37,21 @@
   .subir b{color:var(--azul-oscuro)}
   .subir .formatos{font-size:.88rem;color:var(--suave);margin-top:4px}
   .archivo-listo{display:none;margin-top:12px;background:#e8f7ee;border:1.5px solid #a9dcc0;color:#14532d;border-radius:11px;padding:11px 14px;font-size:.95rem;font-weight:600;word-break:break-word}
+  /* Vista previa de las hojas del currículum en carrusel deslizable */
+  .previa{display:none;margin-top:16px}
+  .previa-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 8px}
+  .previa-head b{color:var(--azul-oscuro);font-size:1rem}
+  .previa-indicador{flex:0 0 auto;background:var(--azul-oscuro);color:#fff;font-weight:800;font-size:.85rem;padding:4px 12px;border-radius:999px}
+  .previa-carrusel{position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 6% 18px;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#f0fafc,var(--fondo));border:1.5px solid var(--borde);border-radius:14px}
+  .hoja{flex:0 0 88%;max-width:520px;scroll-snap-align:center;background:#fff;border:1px solid var(--borde);border-radius:8px;box-shadow:0 8px 22px rgba(21,90,131,.16);padding:10px;overflow:hidden}
+  .hoja canvas{display:block;width:100%;height:auto;background:#fff}
+  .hoja .hoja-texto,.hoja .hoja-doc{max-height:560px;overflow-y:auto;padding:8px 10px;font-size:.95rem;line-height:1.55;color:var(--texto)}
+  .hoja .hoja-texto{white-space:pre-wrap;word-break:break-word}
+  .hoja .hoja-doc img{max-width:100%;height:auto}
+  .hoja .hoja-doc table{border-collapse:collapse;max-width:100%}
+  .hoja .hoja-doc td,.hoja .hoja-doc th{border:1px solid var(--borde);padding:4px 8px}
+  .hoja .hoja-cargando{display:flex;align-items:center;justify-content:center;min-height:300px;color:var(--suave);font-weight:600;text-align:center;padding:20px}
+  .previa-nota{font-size:.88rem;color:var(--suave);text-align:center;margin:8px 0 0}
   .o{text-align:center;color:var(--suave);font-weight:700;margin:16px 0 4px;font-size:.9rem;letter-spacing:.06em}
   .privacidad{display:flex;gap:10px;background:#f0fafc;border:1.5px solid var(--aqua);border-radius:12px;padding:12px 14px;font-size:.94rem;margin-top:16px}
   .privacidad .candado{font-size:1.25rem;line-height:1.2}
@@ -128,6 +143,11 @@
     </div>
     <input type="file" id="archivo" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
     <div class="archivo-listo" id="archivo-listo"></div>
+    <div class="previa" id="previa">
+      <div class="previa-head"><b>Vista previa de tu currículum</b><span class="previa-indicador" id="previa-indicador">Página 1 de 1</span></div>
+      <div class="previa-carrusel" id="previa-carrusel" aria-label="Hojas de tu currículum, desliza para verlas"></div>
+      <p class="previa-nota" id="previa-nota">Desliza para ver las hojas →</p>
+    </div>
     <div class="o">O PEGA EL TEXTO</div>
     <label for="texto">Texto de tu currículum</label>
     <textarea id="texto" placeholder="Pega aquí todo el texto de tu currículum si no tienes el archivo a mano."></textarea>
@@ -419,6 +439,153 @@ function mostrarResultado(r, puesto){
 
 /* Lectura del archivo, todo en el navegador */
 let textoArchivo = "";
+
+/* Vista previa de las hojas, generada en el navegador de la persona.
+   Las imágenes de las hojas no se suben a ningún servidor. */
+const MAX_HOJAS_PREVIA = 10;
+let previaToken = 0;      /* invalida renders de un archivo anterior */
+let previaArchivo = null; /* última vista previa de archivo, para restaurarla */
+let previaEsTexto = false;
+
+function actualizarIndicadorPrevia(){
+  const carrusel = $("previa-carrusel");
+  const hojas = carrusel.children;
+  if (!hojas.length) return;
+  const rc = carrusel.getBoundingClientRect();
+  const centro = rc.left + rc.width / 2;
+  let mejor = 0, distancia = Infinity;
+  for (let i = 0; i < hojas.length; i++) {
+    const r = hojas[i].getBoundingClientRect();
+    const d = Math.abs(r.left + r.width / 2 - centro);
+    if (d < distancia) { distancia = d; mejor = i; }
+  }
+  $("previa-indicador").textContent = "Página " + (mejor + 1) + " de " + hojas.length;
+}
+$("previa-carrusel").addEventListener("scroll", () => {
+  requestAnimationFrame(actualizarIndicadorPrevia);
+}, {passive: true});
+
+function ocultarPrevia(){
+  previaToken++;
+  previaEsTexto = false;
+  $("previa").style.display = "none";
+  $("previa-carrusel").innerHTML = "";
+}
+function mostrarPreviaTexto(texto, nota){
+  const carrusel = $("previa-carrusel");
+  const existente = previaEsTexto ? carrusel.querySelector(".hoja-texto") : null;
+  if (existente) {
+    existente.textContent = texto;
+  } else {
+    previaToken++;
+    carrusel.innerHTML = "";
+    const hoja = document.createElement("div");
+    hoja.className = "hoja";
+    const div = document.createElement("div");
+    div.className = "hoja-texto";
+    div.textContent = texto;
+    hoja.appendChild(div);
+    carrusel.appendChild(hoja);
+    carrusel.scrollLeft = 0;
+  }
+  previaEsTexto = true;
+  $("previa").style.display = "block";
+  $("previa-indicador").textContent = "Página 1 de 1";
+  $("previa-nota").textContent = nota;
+}
+function htmlSeguro(html){
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll("script,iframe,object,embed,link,meta,form,base").forEach(n => n.remove());
+  doc.querySelectorAll("*").forEach(n => {
+    Array.from(n.attributes).forEach(a => {
+      if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name);
+    });
+  });
+  return doc.body.innerHTML;
+}
+function mostrarPreviaDocx(html){
+  previaToken++;
+  previaEsTexto = false;
+  const carrusel = $("previa-carrusel");
+  carrusel.innerHTML = "";
+  const hoja = document.createElement("div");
+  hoja.className = "hoja";
+  const div = document.createElement("div");
+  div.className = "hoja-doc";
+  div.innerHTML = htmlSeguro(html);
+  hoja.appendChild(div);
+  carrusel.appendChild(hoja);
+  carrusel.scrollLeft = 0;
+  $("previa").style.display = "block";
+  $("previa-indicador").textContent = "Página 1 de 1";
+  $("previa-nota").textContent = "Así se ve el contenido de tu documento Word. La vista previa se genera en tu teléfono.";
+}
+async function mostrarPreviaPDF(pdf){
+  const token = ++previaToken;
+  previaEsTexto = false;
+  const total = pdf.numPages;
+  const mostrar = Math.min(total, MAX_HOJAS_PREVIA);
+  const carrusel = $("previa-carrusel");
+  carrusel.innerHTML = "";
+  const hojas = [];
+  for (let i = 1; i <= mostrar; i++) {
+    const hoja = document.createElement("div");
+    hoja.className = "hoja";
+    hoja.innerHTML = '<div class="hoja-cargando">Cargando página ' + i + '…</div>';
+    carrusel.appendChild(hoja);
+    hojas.push(hoja);
+  }
+  $("previa").style.display = "block";
+  carrusel.scrollLeft = 0;
+  actualizarIndicadorPrevia();
+  $("previa-nota").textContent =
+    (total > mostrar
+      ? "Desliza para ver las hojas → Se muestran las primeras " + mostrar + " de " + total + " páginas."
+      : total > 1 ? "Desliza para ver las hojas →"
+      : "Así se ve tu currículum.") +
+    " La vista previa se genera en tu teléfono.";
+  for (let i = 1; i <= mostrar; i++) {
+    if (token !== previaToken) return;
+    try {
+      const pagina = await pdf.getPage(i);
+      const base = pagina.getViewport({scale: 1});
+      const anchoObjetivo = Math.min(760, Math.max(420, (carrusel.clientWidth || 360) * 1.6));
+      const escala = Math.min(2, anchoObjetivo / base.width);
+      const viewport = pagina.getViewport({scale: escala});
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", "Página " + i + " de tu currículum");
+      await pagina.render({canvasContext: canvas.getContext("2d"), viewport: viewport}).promise;
+      if (token !== previaToken) return;
+      hojas[i - 1].innerHTML = "";
+      hojas[i - 1].appendChild(canvas);
+      actualizarIndicadorPrevia();
+    } catch (err) {
+      if (token === previaToken) {
+        hojas[i - 1].innerHTML = '<div class="hoja-cargando">No se pudo mostrar esta página.</div>';
+      }
+    }
+  }
+}
+function restaurarPreviaArchivo(){
+  if (!previaArchivo) { ocultarPrevia(); return; }
+  if (previaArchivo.tipo === "pdf") mostrarPreviaPDF(previaArchivo.pdf);
+  else if (previaArchivo.tipo === "docx") mostrarPreviaDocx(previaArchivo.html);
+  else mostrarPreviaTexto(previaArchivo.texto, "Así se ve el texto de tu currículum.");
+}
+$("texto").addEventListener("input", () => {
+  const t = $("texto").value;
+  if (t.trim().length >= 30) {
+    mostrarPreviaTexto(t, "Así se ve el texto que pegaste.");
+  } else if (previaArchivo) {
+    restaurarPreviaArchivo();
+  } else {
+    ocultarPrevia();
+  }
+});
+
 const zona = $("zona-subir"), inputArchivo = $("archivo");
 zona.addEventListener("click", () => inputArchivo.click());
 zona.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inputArchivo.click(); } });
@@ -436,11 +603,14 @@ inputArchivo.addEventListener("change", async () => {
   if (!file) return;
   limpiarAviso();
   textoArchivo = "";
+  previaArchivo = null;
+  ocultarPrevia();
   const listo = $("archivo-listo");
   listo.style.display = "block";
   listo.textContent = "Leyendo " + file.name + " ...";
   try {
     const nombre = file.name.toLowerCase();
+    let pdfPrevia = null, htmlDocx = null;
     if (nombre.endsWith(".txt")) {
       textoArchivo = await file.text();
     } else if (nombre.endsWith(".pdf")) {
@@ -449,6 +619,7 @@ inputArchivo.addEventListener("change", async () => {
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
       const datos = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({data: datos}).promise;
+      pdfPrevia = pdf;
       let texto = "";
       for (let i = 1; i <= pdf.numPages; i++) {
         const pagina = await pdf.getPage(i);
@@ -461,19 +632,38 @@ inputArchivo.addEventListener("change", async () => {
       const datos = await file.arrayBuffer();
       const salida = await mammoth.extractRawText({arrayBuffer: datos});
       textoArchivo = salida.value;
+      try {
+        const convertido = await mammoth.convertToHtml({arrayBuffer: await file.arrayBuffer()});
+        htmlDocx = convertido.value;
+      } catch (errHtml) { htmlDocx = null; }
     } else {
       throw new Error("formato");
     }
     if (normalizar(textoArchivo).trim().split(" ").length < 15) {
       listo.style.display = "none";
       textoArchivo = "";
+      previaArchivo = null;
+      ocultarPrevia();
       mostrarAviso("No pudimos leer texto de ese archivo. Puede ser una foto o un escaneo, y eso mismo le pasa al ATS de las empresas. Prueba con otro archivo o pega el texto abajo.");
       return;
     }
     listo.textContent = "✓ " + file.name + " listo para analizar.";
+    $("texto").value = "";
+    if (pdfPrevia) {
+      previaArchivo = {tipo: "pdf", pdf: pdfPrevia};
+      mostrarPreviaPDF(pdfPrevia);
+    } else if (htmlDocx) {
+      previaArchivo = {tipo: "docx", html: htmlDocx};
+      mostrarPreviaDocx(htmlDocx);
+    } else {
+      previaArchivo = {tipo: "txt", texto: textoArchivo};
+      mostrarPreviaTexto(textoArchivo, "Así se ve el texto de tu currículum.");
+    }
   } catch (err) {
     listo.style.display = "none";
     textoArchivo = "";
+    previaArchivo = null;
+    ocultarPrevia();
     if (err && err.message === "formato") {
       mostrarAviso("Ese formato no se puede analizar aquí. Sube tu currículum en PDF, Word (.docx) o texto (.txt), o pega el texto abajo.");
     } else if (err && err.message === "sin-libreria") {

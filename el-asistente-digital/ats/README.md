@@ -10,6 +10,13 @@ Link: https://sitio-rd.github.io/-/el-asistente-digital/ats/
    selección cerrada, sin escribir texto libre; cambio pedido por Jason el
    2026-12-12).
 2. Sube su currículum en PDF, Word (.docx) o texto (.txt), o pega el texto.
+   Al subirlo ve la vista previa de las hojas en un carrusel horizontal
+   deslizable con indicador «Página 1 de N» (cambio pedido por Jason el
+   2026-12-12): el PDF se renderiza hoja por hoja con pdf.js en el
+   navegador de la persona, hasta 10 hojas, sin subir las imágenes a
+   ningún servidor; el Word muestra su contenido convertido con mammoth
+   en una tarjeta tipo hoja; el TXT y el texto pegado muestran el texto
+   en una tarjeta tipo hoja.
 3. La página lo analiza como un ATS según el puesto elegido y le muestra su
    porcentaje (alto, medio o bajo), con desglose, palabras clave encontradas
    y faltantes, revisión de estructura, problemas de legibilidad y consejos.
@@ -22,10 +29,10 @@ Link: https://sitio-rd.github.io/-/el-asistente-digital/ats/
    deslizable. Sin pedir nombre ni teléfono.
 5. Al escribir las recomendaciones, el trabajador extrae del texto del
    currículum el nombre y el teléfono si aparecen y los guarda en la tabla
-   `personas_evaluadas`. El seguimiento a las 24 horas está diseñado pero
-   NO activado (plantilla en
-   `~/workspace/el-asistente-digital/caja/plantillas/seguimiento-evaluacion-ats.md`;
-   faltan decisiones de Jason).
+   `personas_evaluadas`. Si en 24 horas la persona no escribe por
+   WhatsApp, a Jason se le entrega el número y, por separado, el mensaje
+   listo para enviarle; él decide si se comunica (decisión de Jason el
+   2026-12-12).
 6. Cierre con botón de WhatsApp al negocio (+1 829-425-6997), sin precios.
 7. Debajo está la sección «Modelos de currículum», con el espacio listo
    para las tarjetas de modelos que Jason enviará luego.
@@ -128,8 +135,8 @@ del dashboard. Políticas anon permisivas y grants, mismo patrón que
 
 ## Pendientes
 
-- Crear las tablas en Supabase corriendo el SQL en el SQL Editor.
 - Modelos de currículum de Jason para la sección de modelos.
-- Decisiones de Jason: seguimiento a las 24 horas (permiso vs número del
-  CV y alcance del vigilante), avisar o no por cada evaluación, precios
-  en la página.
+- Tablas `evaluaciones_ats` y `personas_evaluadas` creadas el 2026-12-12
+  y seguimiento a las 24 horas activo según la decisión de Jason (el
+  número y el mensaje se le entregan a él, nadie escribe automáticamente
+  a la persona).
