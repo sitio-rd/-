@@ -26,6 +26,8 @@
   .panel-plan button.cerrar-panel{display:block;width:100%;margin-top:10px;padding:13px;border:1.5px solid var(--aqua);border-radius:14px;background:#fff;color:var(--azul-oscuro);font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
   .etiqueta-precio{display:inline-block;margin-top:10px;background:var(--naranja);color:#fff;font-weight:900;padding:6px 13px;border-radius:999px}
   .oferta.antigua .etiqueta-precio{background:var(--azul-medio)}
+  .etiqueta-precio .tachado{text-decoration:line-through;opacity:.85}
+  .etiqueta-gratis{display:inline-block;margin-left:8px;background:#1e9e57;color:#fff;font-weight:900;padding:6px 13px;border-radius:999px}
   .promo-2x1{margin:8px 0 0;color:var(--ok);font-weight:800;font-size:.94rem}
   header{background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 60%,var(--cian));color:#fff;padding:28px 18px 38px;text-align:center}
   header .logo{background:#fff;border-radius:18px;padding:10px 16px;display:inline-block;box-shadow:0 6px 20px rgba(21,90,131,.35)}
@@ -148,7 +150,7 @@
   <div class="logo"><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital"></div>
   <h1>Ofertas de empleo en Santo Domingo</h1>
   <p>Busca el empleo que te interesa y mira las ofertas disponibles. Actualizamos las ofertas a diario, siempre en Santo Domingo y con su fecha de publicación.</p>
-  <span class="precio">Ofertas de 15 días o menos: RD$50 · De 16 a 25 días: RD$25 · Más de 25 días: gratis</span>
+  <span class="precio" id="precio-header">Ofertas de 15 días o menos: RD$50 · De 16 a 25 días: RD$25 · Más de 25 días: gratis</span>
   <p style="margin-top:12px;font-weight:800">2x1: al pagar una oferta de RD$50, puedes aplicar a otra de RD$50 o de RD$25 sin pagar nada.</p>
 </header>
 <main>
@@ -273,6 +275,9 @@ const DIAS_ACTIVA = 15;
 const DIAS_MAXIMO = 31;
 let CONTACTOS_DUENO = null;
 let CONTACTOS_GRATIS = {};
+/* Promo controlada desde Supabase (tabla ofertas_config), no desde este
+   código: Jason/Muse la encienden o apagan en Supabase sin republicar. */
+let CONFIG_PROMO = { activa: false, diasMinimos: 2 };
 
 const PUESTOS = [
   "Vendedor / Representante de ventas",
@@ -519,6 +524,12 @@ function clasificarOfertas(ofertas, opciones) {
   return { activas: activas, aunSeBuscan: aunSeBuscan, total: activas.length + aunSeBuscan.length };
 }
 
+function esPromoGratis(oferta, hoy) {
+  if (!CONFIG_PROMO.activa) return false;
+  const dias = diasDesdePublicacion(oferta && oferta.fecha_publicacion, hoy);
+  return dias != null && dias >= CONFIG_PROMO.diasMinimos && dias <= 25;
+}
+
 function precioOferta(oferta, hoy) {
   const dias = diasDesdePublicacion(oferta && oferta.fecha_publicacion, hoy);
   if (dias != null && dias > 25) return 0;
@@ -586,11 +597,20 @@ function tarjetaOferta(oferta, esAntigua) {
   if (oferta.empresa) tarjeta.appendChild(crearElemento("p", "empresa", oferta.empresa));
   if (oferta.codigo) tarjeta.appendChild(crearElemento("p", "codigo", "Código de la oferta: " + oferta.codigo));
   const precio = precioOferta(oferta);
+  const promoGratis = precio > 0 && esPromoGratis(oferta);
   if (precio > 0) {
-    tarjeta.appendChild(crearElemento("span", "etiqueta-precio",
-      "Información para aplicar: RD$" + precio));
+    const etiqueta = crearElemento("span", "etiqueta-precio");
+    if (promoGratis) {
+      etiqueta.appendChild(document.createTextNode("Información para aplicar: "));
+      etiqueta.appendChild(crearElemento("span", "tachado", "RD$" + precio));
+      tarjeta.appendChild(etiqueta);
+      tarjeta.appendChild(crearElemento("span", "etiqueta-gratis", "GRATIS"));
+    } else {
+      etiqueta.textContent = "Información para aplicar: RD$" + precio;
+      tarjeta.appendChild(etiqueta);
+    }
   }
-  if (precio === PRECIO_RD) {
+  if (precio === PRECIO_RD && !promoGratis) {
     tarjeta.appendChild(crearElemento("p", "promo-2x1",
       "2x1: al pagar esta oferta, puedes aplicar a otra de RD$50 o de RD$25 sin pagar nada."));
   }
@@ -642,7 +662,7 @@ function tarjetaOferta(oferta, esAntigua) {
   }
 
   const acciones = crearElemento("div", "acciones-oferta");
-  if (precio > 0) {
+  if (precio > 0 && !promoGratis) {
     const boton = crearElemento("a", "whatsapp", "Quiero aplicar");
     boton.href = enlaceWhatsApp(mensajeWhatsAppOferta(oferta));
     boton.target = "_blank";
@@ -854,6 +874,25 @@ function iniciarPagina() {
       limit: "1000"
     });
     try {
+      try {
+        const respuestaConfig = await fetch(SUPABASE_URL + "/rest/v1/ofertas_config?select=promo_activa,promo_dias_minimos&limit=1", {
+          headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+        });
+        if (respuestaConfig.ok) {
+          const filasConfig = await respuestaConfig.json();
+          if (Array.isArray(filasConfig) && filasConfig[0]) {
+            CONFIG_PROMO = {
+              activa: filasConfig[0].promo_activa === true,
+              diasMinimos: Number(filasConfig[0].promo_dias_minimos) || 2
+            };
+          }
+        }
+        const precioHeader = document.getElementById("precio-header");
+        if (precioHeader && CONFIG_PROMO.activa) {
+          precioHeader.textContent = "¡Promo! Ofertas de " + CONFIG_PROMO.diasMinimos +
+            " días o más: GRATIS · Solo las de hoy y ayer: RD$50";
+        }
+      } catch (errorConfig) { /* sin config, precios normales */ }
       try {
         const respuestaGratis = await fetch(SUPABASE_URL + "/rest/v1/rpc/ofertas_contactos_gratis", {
           method: "POST",
