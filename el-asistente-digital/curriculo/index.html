@@ -113,15 +113,28 @@
   .habilidad-row{display:flex;gap:9px;align-items:center;margin:10px 0}
   .habilidad-row input{flex:1;min-width:0}
   .habilidad-row .quitar-habilidad{flex:0 0 auto;background:#fff;border:1.5px solid var(--borde);color:var(--error);border-radius:999px;padding:9px 13px;font-size:.88rem;font-weight:700;cursor:pointer}
-  /* Selector de modo */
-  .card.modo{border:2px solid var(--aqua);background:linear-gradient(180deg,#fff,#f2fbfc)}
-  .modo-opciones{display:flex;gap:10px;margin-top:10px}
-  .modo-opciones label{flex:1;margin:0;border:2px solid var(--borde);border-radius:13px;padding:14px 12px;cursor:pointer;background:#fbfdfe;text-align:center}
-  .modo-opciones input{accent-color:var(--azul-medio);width:19px;height:19px;vertical-align:-3px;margin-right:7px}
-  .modo-opciones .modo-nombre{font-weight:800;color:var(--azul-oscuro);font-size:1.05rem}
-  .modo-opciones .modo-desc{display:block;font-weight:400;font-size:.88rem;color:var(--suave);margin-top:5px;line-height:1.35}
+  /* Selector de modo (compacto) */
+  .card.modo{border:2px solid var(--aqua);background:linear-gradient(180deg,#fff,#f2fbfc);padding:14px 16px}
+  .card.modo h2{font-size:1.05rem}
+  .modo-opciones{display:flex;gap:8px;margin-top:8px}
+  .modo-opciones label{flex:1;margin:0;border:2px solid var(--borde);border-radius:12px;padding:9px 10px;cursor:pointer;background:#fbfdfe;text-align:center}
+  .modo-opciones input{accent-color:var(--azul-medio);width:17px;height:17px;vertical-align:-3px;margin-right:6px}
+  .modo-opciones .modo-nombre{font-weight:800;color:var(--azul-oscuro);font-size:.98rem}
+  .modo-opciones .modo-desc{display:block;font-weight:400;font-size:.83rem;color:var(--suave);margin-top:3px;line-height:1.3}
   .modo-opciones label:has(input:checked){border-color:var(--azul-medio);background:#e8f5f9;box-shadow:0 0 0 3px rgba(63,188,210,.25)}
   .card.sec.oculta-modo{display:none}
+  /* Campos solo del modo profesional (ej: telefono de la empresa) */
+  .solo-profesional{display:none}
+  body.modo-profesional .solo-profesional{display:block}
+  /* Titulo corto + nombre en referencias */
+  .nombre-fila{display:flex;gap:8px}
+  .nombre-fila select{flex:0 0 94px;width:94px;padding-left:10px;padding-right:4px}
+  .nombre-fila input{flex:1;min-width:0}
+  /* Valores (igual que habilidades) */
+  .valor-row{display:flex;gap:9px;align-items:center;margin:10px 0}
+  .valor-row input{flex:1;min-width:0}
+  .valor-row .quitar-valor{flex:0 0 auto;background:#fff;border:1.5px solid var(--borde);color:var(--error);border-radius:999px;padding:9px 13px;font-size:.88rem;font-weight:700;cursor:pointer}
+  .bloque.reflab .bloque-head{padding-right:14px}
   @media (max-width:520px){ .fila{flex-direction:column;gap:0} header h1{font-size:1.45rem} .sec-toggle{gap:10px;padding:15px 14px} .sec-title{font-size:1.08rem} .importancia{font-size:.68rem;padding:3px 8px} .modo-opciones{flex-direction:column} }
 </style>
 </head>
@@ -148,13 +161,19 @@
 
   <form id="formulario" novalidate>
     <section class="card modo" aria-label="Elige cómo quieres llenar el formulario">
-      <div class="sec-head" style="margin-bottom:4px"><h2>¿Cómo quieres llenarlo?</h2></div>
-      <p class="hint" style="margin-top:0">El <b>modo sencillo</b> es corto: solo te pedimos lo básico. El <b>modo profesional</b> es completo: incluye estudios, cursos, idiomas y referencias, para un currículo más fuerte. Puedes cambiar de modo cuando quieras, no se borra nada de lo que escribas.</p>
+      <div class="sec-head" style="margin-bottom:2px"><h2>¿Cómo quieres llenarlo?</h2></div>
+      <p class="hint" style="margin-top:0">Puedes cambiar cuando quieras, no se borra nada.</p>
       <div class="modo-opciones">
-        <label><input type="radio" name="modo" value="sencillo" checked><span class="modo-nombre">Modo sencillo</span><span class="modo-desc">Corto y rápido. Solo lo básico.</span></label>
-        <label><input type="radio" name="modo" value="profesional"><span class="modo-nombre">Modo profesional</span><span class="modo-desc">Completo. Currículo más fuerte.</span></label>
+        <label><input type="radio" name="modo" value="sencillo" checked><span class="modo-nombre">Sencillo</span><span class="modo-desc">Completo y directo.</span></label>
+        <label><input type="radio" name="modo" value="profesional"><span class="modo-nombre">Profesional</span><span class="modo-desc">Todo lo del sencillo, más objetivo, valores y referencias laborales.</span></label>
       </div>
     </section>
+
+    <section class="card sec oculta-modo" data-sec="objetivo"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">1</span><span class="sec-heading"><span class="sec-title">Objetivo</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+      <label for="objetivo">¿Cuál es tu objetivo en la empresa a la que quieres aplicar?</label>
+      <textarea id="objetivo" placeholder="Ej: Aportar mi experiencia en almacén y crecer dentro de la empresa."></textarea>
+      <p class="hint">Si no sabes qué poner, déjalo vacío y lo redactamos por ti con tus datos.</p>
+    </div></div></section>
 
     <section class="card sec abierta" data-sec="personales"><button type="button" class="sec-toggle" aria-expanded="true"><span class="sec-num">1</span><span class="sec-heading"><span class="sec-title">Datos personales</span><span class="importancia obligatorio">Obligatorio</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <label for="nombre">Nombre completo <span class="req">*</span></label>
@@ -216,7 +235,7 @@
         <label><input type="radio" name="estudiando" value="No">No</label>
       </div>
       <div class="cond" id="cond-carrera">
-        <label for="carrera">¿Qué carrera estás estudiando? <span class="req">*</span></label>
+        <label for="carrera">¿Qué carrera o técnico superior estás estudiando? <span class="req">*</span></label>
         <input type="text" id="carrera" placeholder="Ej: Ingeniería Industrial en UTESA">
       </div>
       <label>¿Terminaste el bachillerato? <span class="req">*</span></label>
@@ -263,19 +282,17 @@
       <button type="button" class="agregar" id="agregar-habilidad">+ Agregar habilidad</button>
     </div></div></section>
 
-    <section class="card sec" data-sec="cursos"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">6</span><span class="sec-heading"><span class="sec-title">Cursos</span><span class="importancia valioso">Valioso</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
-      <p class="hint" style="margin-top:0">Ejemplo: Informática - INFOTEP - 2023</p>
-      <div id="cursos"></div>
-      <button type="button" class="agregar" id="agregar-curso">+ Agregar un curso</button>
+    <section class="card sec oculta-modo" data-sec="valores"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">7</span><span class="sec-heading"><span class="sec-title">Valores</span><span class="importancia valioso">Valioso</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+      <label>¿Qué valores te describen como persona y como trabajador?</label>
+      <p class="hint">Escribe un valor en cada caja.</p>
+      <div id="valores-lista"></div>
+      <button type="button" class="agregar" id="agregar-valor">+ Agregar valor</button>
     </div></div></section>
 
-    <section class="card sec" data-sec="certificaciones"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">7</span><span class="sec-heading"><span class="sec-title">Certificaciones, diplomados o títulos</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
-      <p class="hint" style="margin-top:0">Sube fotos o archivos de tus certificaciones, diplomados o títulos. Se anexarán a tu currículum (hoja de vida).</p>
-      <div id="certificaciones-lista"></div>
-      <label for="cert-archivos">Cargar certificaciones, diplomados o títulos</label>
-      <p class="hint">Puedes subir fotos o archivos PDF. Máximo 10 archivos, hasta 10 MB cada uno.</p>
-      <input type="file" id="cert-archivos" accept="image/*,application/pdf,.pdf" multiple>
-      <div class="aviso" id="aviso-certificaciones" role="status"></div>
+    <section class="card sec" data-sec="cursos"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">6</span><span class="sec-heading"><span class="sec-title">Cursos</span><span class="importancia valioso">Valioso</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+      <p class="hint" style="margin-top:0">Ejemplo: Informática - INFOTEP - 2023. Si tienes la certificación de un curso, súbela dentro de ese curso.</p>
+      <div id="cursos"></div>
+      <button type="button" class="agregar" id="agregar-curso">+ Agregar un curso</button>
     </div></div></section>
 
     <section class="card sec" data-sec="idiomas"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">8</span><span class="sec-heading"><span class="sec-title">Idiomas</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
@@ -287,6 +304,11 @@
       <p class="hint" style="margin-top:0">Tres personas que puedan dar referencias de ti.</p>
       <div id="referencias"></div>
       <div class="nota">⚠️ Las referencias no pueden tener ninguno de tus apellidos.</div>
+    </div></div></section>
+
+    <section class="card sec oculta-modo" data-sec="referencias-laborales"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">11</span><span class="sec-heading"><span class="sec-title">Referencias laborales</span><span class="importancia valioso">Valioso</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
+      <p class="hint" style="margin-top:0">Tres personas de trabajos anteriores que puedan dar referencias de ti.</p>
+      <div id="referencias-laborales"></div>
     </div></div></section>
 
     <div class="aviso" id="aviso-envio" role="status"></div>
@@ -313,19 +335,23 @@ const $ = (id) => document.getElementById(id);
 let recordId = null;
 // fotos: { frente|detras|curriculo|licencia: {dataUrl, url, subida} }
 let fotos = { frente:{}, detras:{}, curriculo:{}, licencia:{} };
-// certificaciones: [{nombre, tipo:'imagen'|'pdf', dataUrl?, url?, sinArchivo?}]
-let certificaciones = [];
-const CERT_MAX_ARCHIVOS = 10;
+// Certificaciones subidas con la version anterior del formulario (esa
+// seccion ya no existe; ahora cada curso lleva su certificacion). Se
+// conservan en los datos para no perder archivos de clientes que ya
+// enviaron. [{nombre, tipo:'imagen'|'pdf', dataUrl?, url?, sinArchivo?}]
+let certificacionesAnteriores = [];
 const CERT_MAX_BYTES = 10 * 1024 * 1024;
-// Modo del formulario: 'sencillo' (corto) o 'profesional' (completo).
+// Modo del formulario: 'sencillo' incluye todas las secciones; el
+// 'profesional' agrega objetivo, valores y referencias laborales.
 let modo = 'sencillo';
-const SECCIONES_SENCILLO = ['personales', 'puesto', 'experiencia', 'habilidades', 'certificaciones'];
+const SECCIONES_SOLO_PROFESIONAL = ['objetivo', 'valores', 'referencias-laborales'];
 function aplicarModo(nuevo){
   modo = (nuevo === 'profesional') ? 'profesional' : 'sencillo';
+  document.body.classList.toggle('modo-profesional', modo === 'profesional');
   document.querySelectorAll('input[name="modo"]').forEach(r => { r.checked = (r.value === modo); });
   let n = 0;
   document.querySelectorAll('.card.sec').forEach(sec => {
-    const visible = modo === 'profesional' || SECCIONES_SENCILLO.includes(sec.dataset.sec);
+    const visible = modo === 'profesional' || !SECCIONES_SOLO_PROFESIONAL.includes(sec.dataset.sec);
     sec.classList.toggle('oculta-modo', !visible);
     if (visible){
       n++;
@@ -373,6 +399,7 @@ function bloqueExperiencia(d, abierto){
     '<label>Posición que ocupaste</label><input type="text" class="e-posicion" placeholder="Ej: auxiliar de almacén" value="' + esc(d.posicion) + '">' +
     '<label>¿A qué se dedica la empresa?</label><input type="text" class="e-dedica" placeholder="Ej: supermercado, call center, tienda..." value="' + esc(d.dedica) + '">' +
     '<label>Tiempo que duraste <span class="hint">(opcional)</span></label><input type="text" class="e-tiempo" placeholder="ej: may 2025 - abr 2026" value="' + esc(d.tiempo) + '">' +
+    '<div class="solo-profesional"><label>Número de teléfono de la empresa <span class="hint">(opcional)</span></label><input type="tel" class="e-telefono-empresa" inputmode="tel" placeholder="Ej: 809-000-0000" value="' + esc(d.telefonoEmpresa) + '"></div>' +
     '</div>';
   return activarBloque(div, abierto);
 }
@@ -386,8 +413,63 @@ function bloqueCurso(d, abierto){
     '<label>Nombre del curso</label><input type="text" class="c-nombre" placeholder="Ej: Informática" value="' + esc(d.nombre) + '">' +
     '<div class="fila"><div><label>Institución donde lo hiciste</label><input type="text" class="c-institucion" placeholder="Ej: INFOTEP" value="' + esc(d.institucion) + '"></div>' +
     '<div><label>Año en que lo hiciste</label><input type="text" class="c-ano" inputmode="numeric" placeholder="Ej: 2023" value="' + esc(d.ano) + '"></div></div>' +
+    '<label>Certificación del curso <span class="hint">(foto o PDF, opcional)</span></label>' +
+    '<div class="curso-cert"></div>' +
+    '<input type="file" class="c-cert-archivo" accept="image/*,application/pdf,.pdf">' +
     '</div>';
+  div._cert = (d.certificacion && (d.certificacion.url || d.certificacion.dataUrl || d.certificacion.sinArchivo))
+    ? { nombre: d.certificacion.nombre || 'Certificación', tipo: d.certificacion.tipo || 'pdf',
+        url: d.certificacion.url || '', dataUrl: d.certificacion.dataUrl || '',
+        sinArchivo: !!d.certificacion.sinArchivo }
+    : null;
+  div.querySelector('.c-cert-archivo').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const esPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    const esImagen = file.type.indexOf('image/') === 0;
+    if (!esPdf && !esImagen){
+      aviso('aviso-envio', 'error', '«' + file.name + '» no es una foto ni un PDF. Sube la certificación como foto o PDF.');
+      return;
+    }
+    if (file.size > CERT_MAX_BYTES){
+      aviso('aviso-envio', 'error', '«' + file.name + '» pesa más de 10 MB. Sube un archivo más liviano.');
+      return;
+    }
+    try {
+      const dataUrl = esImagen ? await comprimirFoto(file) : await leerArchivoDataUrl(file);
+      div._cert = { nombre: file.name, tipo: esPdf ? 'pdf' : 'imagen', dataUrl, url: '', sinArchivo: false };
+      mostrarCertCurso(div);
+      actualizarResumenes();
+      guardarLocal();
+    } catch (_) {
+      aviso('aviso-envio', 'error', 'No pudimos leer «' + file.name + '». Intenta con otro archivo.');
+    }
+  });
+  mostrarCertCurso(div);
   return activarBloque(div, abierto);
+}
+function mostrarCertCurso(div){
+  const cont = div.querySelector('.curso-cert');
+  if (!cont) return;
+  const c = div._cert;
+  if (!c){ cont.innerHTML = ''; return; }
+  const mini = (c.tipo === 'imagen' && (c.dataUrl || c.url))
+    ? '<img src="' + esc(c.dataUrl || c.url) + '" alt="">'
+    : '<div class="cert-icono">📄</div>';
+  let estado;
+  if (c.sinArchivo) estado = '<div class="cert-estado error">Este archivo no se guardó en el dispositivo. Vuelve a subirlo.</div>';
+  else if (c.url) estado = '<div class="cert-estado ok">Certificación guardada ✓ <a href="' + esc(c.url) + '" target="_blank" rel="noopener">Ver</a></div>';
+  else estado = '<div class="cert-estado">Certificación lista para enviar ✓</div>';
+  cont.innerHTML = '<div class="cert-item">' + mini +
+    '<div class="cert-info"><div class="cert-nombre">' + esc(c.nombre) + '</div>' + estado + '</div>' +
+    '<button type="button" class="quitar-cert">Quitar</button></div>';
+  cont.querySelector('.quitar-cert').addEventListener('click', () => {
+    div._cert = null;
+    mostrarCertCurso(div);
+    actualizarResumenes();
+    guardarLocal();
+  });
 }
 function bloqueIdioma(d, abierto){
   d = d || {};
@@ -403,6 +485,11 @@ function bloqueIdioma(d, abierto){
     '</div>';
   return activarBloque(div, abierto);
 }
+const TITULOS_REFERENCIA = ['Sr.', 'Sra.', 'Srta.', 'Lic.', 'Ing.', 'Dr.', 'Dra.', 'Arq.', 'Prof.', 'Téc.'];
+function opcionesTitulo(actual){
+  return '<option value="">Título</option>' + TITULOS_REFERENCIA.map(t =>
+    '<option value="' + t + '"' + (actual === t ? ' selected' : '') + '>' + t + '</option>').join('');
+}
 function bloqueReferencia(n, d, abierto){
   d = d || {};
   const div = document.createElement('div');
@@ -410,9 +497,28 @@ function bloqueReferencia(n, d, abierto){
   div.innerHTML = cabeceraBloque('Referencia ' + n) +
     '<div class="bloque-body">' +
     '<label style="margin-top:10px">Nombre y apellidos <span class="req">*</span></label>' +
-    '<input type="text" class="r-nombre" placeholder="Nombre y apellidos de la persona" value="' + esc(d.nombre) + '">' +
+    '<div class="nombre-fila"><select class="r-titulo" aria-label="Título de la persona">' + opcionesTitulo(d.titulo) + '</select>' +
+    '<input type="text" class="r-nombre" placeholder="Nombre y apellidos de la persona" value="' + esc(d.nombre) + '"></div>' +
     '<label>Número de teléfono de contacto <span class="req">*</span></label>' +
     '<input type="tel" class="r-telefono" inputmode="tel" placeholder="Ej: 809-000-0000" value="' + esc(d.telefono) + '">' +
+    '</div>';
+  return activarBloque(div, abierto);
+}
+function bloqueReferenciaLaboral(n, d, abierto){
+  d = d || {};
+  const div = document.createElement('div');
+  div.className = 'bloque reflab';
+  div.innerHTML = cabeceraBloque('Referencia laboral ' + n) +
+    '<div class="bloque-body">' +
+    '<label style="margin-top:10px">Nombre y apellidos</label>' +
+    '<div class="nombre-fila"><select class="rl-titulo" aria-label="Título de la persona">' + opcionesTitulo(d.titulo) + '</select>' +
+    '<input type="text" class="rl-nombre" placeholder="Nombre y apellidos de la persona" value="' + esc(d.nombre) + '"></div>' +
+    '<label>Posición de la persona</label>' +
+    '<input type="text" class="rl-posicion" placeholder="Ej: supervisor de almacén" value="' + esc(d.posicion) + '">' +
+    '<label>Empresa en la que trabaja</label>' +
+    '<input type="text" class="rl-empresa" placeholder="Nombre de la empresa" value="' + esc(d.empresa) + '">' +
+    '<label>Número de teléfono de contacto</label>' +
+    '<input type="tel" class="rl-telefono" inputmode="tel" placeholder="Ej: 809-000-0000" value="' + esc(d.telefono) + '">' +
     '</div>';
   return activarBloque(div, abierto);
 }
@@ -464,6 +570,49 @@ function ponerHabilidades(d){
   actualizarCajasHabilidades();
 }
 
+// ---------- Valores (uno por caja, solo modo profesional) ----------
+const EJEMPLOS_VALORES = [
+  'Ej: responsabilidad',
+  'Ej: puntualidad',
+  'Ej: honestidad',
+  'Ej: respeto',
+  'Ej: compromiso'
+];
+function actualizarCajasValores(){
+  document.querySelectorAll('.valor-row').forEach((fila, i) => {
+    const input = fila.querySelector('.valor');
+    input.placeholder = EJEMPLOS_VALORES[i % EJEMPLOS_VALORES.length];
+    input.setAttribute('aria-label', 'Valor ' + (i + 1));
+    const quitar = fila.querySelector('.quitar-valor');
+    if (quitar) quitar.style.display = i >= 2 ? '' : 'none';
+  });
+}
+function cajaValor(valor){
+  const fila = document.createElement('div');
+  fila.className = 'valor-row';
+  fila.innerHTML = '<input type="text" class="valor" value="' + esc(valor || '') + '">' +
+    '<button type="button" class="quitar-valor">Quitar</button>';
+  fila.querySelector('.quitar-valor').addEventListener('click', () => {
+    fila.remove();
+    actualizarCajasValores();
+    actualizarResumenes();
+    guardarLocal();
+  });
+  return fila;
+}
+function ponerValores(d){
+  let lista = [];
+  if (Array.isArray(d.valores)) {
+    lista = d.valores.map(x => String(x == null ? '' : x).trim()).filter(Boolean);
+  }
+  const cantidadGuardada = Number(d.valoresCajas) || 0;
+  const cantidad = Math.max(2, cantidadGuardada, lista.length);
+  const contenedor = $('valores-lista');
+  contenedor.innerHTML = '';
+  for (let i = 0; i < cantidad; i++) contenedor.appendChild(cajaValor(lista[i] || ''));
+  actualizarCajasValores();
+}
+
 
 function personalesCompleto(d){
   return !!(d.nombre && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo) &&
@@ -481,6 +630,9 @@ function habilidadesCompletas(d){ return d.habilidades.length >= 2; }
 function referenciasCompletas(d){
   return d.referencias.length === 3 && d.referencias.every(r => r.nombre && r.telefono);
 }
+function referenciasLaboralesCompletas(d){
+  return d.referenciasLaborales.length === 3 && d.referenciasLaborales.every(r => r.nombre && r.telefono);
+}
 function faltantesObligatorios(d){
   const faltan = [];
   const agregar = (sec, texto, selector) => faltan.push({ sec, texto, selector });
@@ -489,11 +641,11 @@ function faltantesObligatorios(d){
   if (soloDigitos(d.telefono).length < 10) agregar('personales', 'Datos personales: tu número de teléfono completo (10 dígitos)', '#telefono');
   if (!d.direccion) agregar('personales', 'Datos personales: tu dirección', '#direccion');
 
-  // Estudios y referencias solo son obligatorios en modo profesional:
-  // en modo sencillo esas secciones están ocultas y no bloquean el envío.
-  if (modo === 'profesional'){
+  // Estudios y referencias personales son obligatorios en ambos modos:
+  // el sencillo incluye todas las secciones del profesional. Objetivo,
+  // valores y referencias laborales no bloquean el envío.
   if (!d.estudiando) agregar('estudios', 'Estudios: responder si estás estudiando actualmente', 'input[name="estudiando"]');
-  else if (d.estudiando === 'Sí' && !d.carrera) agregar('estudios', 'Estudios: la carrera que estás estudiando', '#carrera');
+  else if (d.estudiando === 'Sí' && !d.carrera) agregar('estudios', 'Estudios: la carrera o técnico superior que estás estudiando', '#carrera');
   if (!d.bachillerato) agregar('estudios', 'Estudios: responder si terminaste el bachillerato', 'input[name="bachillerato"]');
   else if (d.bachillerato === 'Sí'){
     if (!d.colegio) agregar('estudios', 'Estudios: el colegio o escuela donde terminaste el bachillerato', '#colegio');
@@ -505,11 +657,10 @@ function faltantesObligatorios(d){
     if (!d.tituloNombre) agregar('estudios', 'Estudios: el nombre del técnico o carrera', '#titulo-nombre');
     if (!/^\d{4}$/.test(d.tituloAno)) agregar('estudios', 'Estudios: el año en que terminaste el técnico o título (ej: 2023)', '#titulo-ano');
   }
-  }
 
   if (!habilidadesCompletas(d)) agregar('habilidades', 'Habilidades: escribe al menos 2 habilidades', '.habilidad');
 
-  if (modo === 'profesional') d.referencias.forEach((r, i) => {
+  d.referencias.forEach((r, i) => {
     if (!r.nombre) agregar('referencias', 'Referencias personales: nombre y apellidos de la referencia ' + (i + 1), '.ref:nth-of-type(' + (i + 1) + ') .r-nombre');
     if (!r.telefono) agregar('referencias', 'Referencias personales: teléfono de la referencia ' + (i + 1), '.ref:nth-of-type(' + (i + 1) + ') .r-telefono');
   });
@@ -529,23 +680,41 @@ function recoger(){
     empresa: b.querySelector('.e-empresa').value.trim(),
     posicion: b.querySelector('.e-posicion').value.trim(),
     dedica: b.querySelector('.e-dedica').value.trim(),
-    tiempo: b.querySelector('.e-tiempo').value.trim()
-  })).filter(x => x.empresa || x.posicion || x.dedica || x.tiempo);
-  const cursos = [...document.querySelectorAll('.cur')].map(b => ({
-    nombre: b.querySelector('.c-nombre').value.trim(),
-    institucion: b.querySelector('.c-institucion').value.trim(),
-    ano: b.querySelector('.c-ano').value.trim()
-  })).filter(x => x.nombre || x.institucion || x.ano);
+    tiempo: b.querySelector('.e-tiempo').value.trim(),
+    telefonoEmpresa: b.querySelector('.e-telefono-empresa').value.trim()
+  })).filter(x => x.empresa || x.posicion || x.dedica || x.tiempo || x.telefonoEmpresa);
+  const cursos = [...document.querySelectorAll('.cur')].map(b => {
+    const curso = {
+      nombre: b.querySelector('.c-nombre').value.trim(),
+      institucion: b.querySelector('.c-institucion').value.trim(),
+      ano: b.querySelector('.c-ano').value.trim()
+    };
+    if (b._cert) curso.certificacion = {
+      nombre: b._cert.nombre, tipo: b._cert.tipo,
+      url: b._cert.url || '', dataUrl: b._cert.dataUrl || '',
+      sinArchivo: !!b._cert.sinArchivo
+    };
+    return curso;
+  }).filter(x => x.nombre || x.institucion || x.ano || x.certificacion);
   const idiomas = [...document.querySelectorAll('.idi')].map(b => ({
     idioma: b.querySelector('.i-idioma').value.trim(),
     nivel: b.querySelector('.i-nivel').value
   })).filter(x => x.idioma || x.nivel);
   const referencias = [...document.querySelectorAll('.ref')].map(b => ({
+    titulo: b.querySelector('.r-titulo').value,
     nombre: b.querySelector('.r-nombre').value.trim(),
     telefono: b.querySelector('.r-telefono').value.trim()
   }));
+  const referenciasLaborales = [...document.querySelectorAll('.reflab')].map(b => ({
+    titulo: b.querySelector('.rl-titulo').value,
+    nombre: b.querySelector('.rl-nombre').value.trim(),
+    posicion: b.querySelector('.rl-posicion').value.trim(),
+    empresa: b.querySelector('.rl-empresa').value.trim(),
+    telefono: b.querySelector('.rl-telefono').value.trim()
+  }));
   return {
     modo,
+    objetivo: $('objetivo').value.trim(),
     nombre: $('nombre').value.trim(),
     correo: $('correo').value.trim(),
     telefono: $('telefono').value.trim(),
@@ -567,10 +736,13 @@ function recoger(){
     experiencias,
     habilidades: [...document.querySelectorAll('.habilidad')].map(x => x.value.trim()).filter(Boolean),
     habilidadesCajas: document.querySelectorAll('.habilidad').length,
-    cursos, idiomas, referencias,
-    certificaciones: certificaciones.filter(c => c.url).map(c => ({ nombre: c.nombre, tipo: c.tipo, url: c.url }))
+    valores: [...document.querySelectorAll('.valor')].map(x => x.value.trim()).filter(Boolean),
+    valoresCajas: document.querySelectorAll('.valor').length,
+    cursos, idiomas, referencias, referenciasLaborales,
+    certificaciones: certificacionesAnteriores.filter(c => c.url).map(c => ({ nombre: c.nombre, tipo: c.tipo, url: c.url }))
   };
 }
+
 function rellenar(d){
   d = d || {};
   if (d.modo === 'sencillo' || d.modo === 'profesional') aplicarModo(d.modo);
@@ -591,7 +763,9 @@ function rellenar(d){
   $('titulo-nombre').value = d.tituloNombre || d.titulo || '';
   $('titulo-ano').value = d.tituloAno || '';
   ponerRadio('tiene-titulo', d.tieneTitulo || ((d.tituloDonde || d.tituloNombre || d.titulo || d.tituloAno) ? 'Sí' : ''));
+  $('objetivo').value = d.objetivo || '';
   ponerHabilidades(d);
+  ponerValores(d);
   const exps = (d.experiencias && d.experiencias.length) ? d.experiencias : [{}];
   $('experiencias').innerHTML = '';
   exps.forEach((x, i) => $('experiencias').appendChild(bloqueExperiencia(x, i === 0)));
@@ -602,11 +776,15 @@ function rellenar(d){
   const refs = d.referencias || [];
   $('referencias').innerHTML = '';
   for (let i = 0; i < 3; i++) $('referencias').appendChild(bloqueReferencia(i + 1, refs[i] || {}, i === 0));
-  certificaciones = (Array.isArray(d.certificaciones) ? d.certificaciones : []).map(c =>
+  const refsLab = d.referenciasLaborales || [];
+  $('referencias-laborales').innerHTML = '';
+  for (let i = 0; i < 3; i++) $('referencias-laborales').appendChild(bloqueReferenciaLaboral(i + 1, refsLab[i] || {}, i === 0));
+  // Archivos de la antigua seccion de certificaciones: se conservan tal cual.
+  certificacionesAnteriores = (Array.isArray(d.certificaciones) ? d.certificaciones : []).map(c =>
     typeof c === 'string' ? { nombre: 'Certificación', tipo: 'pdf', url: c }
-    : { nombre: c.nombre || 'Certificación', tipo: c.tipo || 'pdf', url: c.url || '' }
-  ).filter(c => c.url);
-  mostrarCertificaciones();
+    : { nombre: c.nombre || 'Certificación', tipo: c.tipo || 'pdf', url: c.url || '',
+        dataUrl: c.dataUrl || '', sinArchivo: !!c.sinArchivo }
+  ).filter(c => c.url || c.dataUrl);
   actualizarCondicionales();
   actualizarResumenes();
 }
@@ -652,32 +830,7 @@ function comprimirFoto(file){
   });
 });
 
-// ---------- Certificaciones, diplomados o títulos ----------
-function mostrarCertificaciones(){
-  const cont = $('certificaciones-lista');
-  if (!cont) return;
-  cont.innerHTML = '';
-  certificaciones.forEach((c, i) => {
-    const div = document.createElement('div');
-    div.className = 'cert-item';
-    const mini = (c.tipo === 'imagen' && (c.dataUrl || c.url))
-      ? '<img src="' + esc(c.dataUrl || c.url) + '" alt="">'
-      : '<div class="cert-icono">📄</div>';
-    let estado;
-    if (c.sinArchivo) estado = '<div class="cert-estado error">Este archivo no se guardó en el dispositivo. Vuelve a subirlo.</div>';
-    else if (c.url) estado = '<div class="cert-estado ok">Archivo guardado ✓ <a href="' + esc(c.url) + '" target="_blank" rel="noopener">Ver</a></div>';
-    else estado = '<div class="cert-estado">Listo para enviar ✓</div>';
-    div.innerHTML = mini + '<div class="cert-info"><div class="cert-nombre">' + esc(c.nombre) + '</div>' + estado + '</div>' +
-      '<button type="button" class="quitar-cert">Quitar</button>';
-    div.querySelector('.quitar-cert').addEventListener('click', () => {
-      certificaciones.splice(i, 1);
-      mostrarCertificaciones();
-      actualizarResumenes();
-      guardarLocal();
-    });
-    cont.appendChild(div);
-  });
-}
+// ---------- Certificaciones de cursos (foto o PDF por curso) ----------
 function leerArchivoDataUrl(file){
   return new Promise((resolve, reject) => {
     const r = new FileReader();
@@ -686,62 +839,28 @@ function leerArchivoDataUrl(file){
     r.readAsDataURL(file);
   });
 }
-$('cert-archivos').addEventListener('change', async (e) => {
-  const archivos = [...(e.target.files || [])];
-  e.target.value = '';
-  if (!archivos.length) return;
-  const errores = [];
-  for (const file of archivos){
-    if (certificaciones.length >= CERT_MAX_ARCHIVOS){
-      errores.push('Solo puedes subir hasta ' + CERT_MAX_ARCHIVOS + ' archivos.');
-      break;
-    }
-    const esPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-    const esImagen = file.type.indexOf('image/') === 0;
-    if (!esPdf && !esImagen){
-      errores.push('«' + file.name + '» no es una foto ni un PDF.');
-      continue;
-    }
-    if (file.size > CERT_MAX_BYTES){
-      errores.push('«' + file.name + '» pesa más de 10 MB.');
-      continue;
-    }
-    try {
-      const dataUrl = esImagen ? await comprimirFoto(file) : await leerArchivoDataUrl(file);
-      certificaciones.push({ nombre: file.name, tipo: esPdf ? 'pdf' : 'imagen', dataUrl });
-    } catch (_) {
-      errores.push('No pudimos leer «' + file.name + '». Intenta con otro archivo.');
-    }
+async function subirArchivoCert(c){
+  if (c.url || c.sinArchivo || !c.dataUrl) return;
+  const blob = await (await fetch(c.dataUrl)).blob();
+  const ext = c.tipo === 'pdf' ? 'pdf' : 'jpg';
+  const nombre = 'curriculos/cert-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + '.' + ext;
+  const res = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + nombre, {
+    method: 'POST',
+    headers: headersSB({ 'Content-Type': c.tipo === 'pdf' ? 'application/pdf' : 'image/jpeg', 'x-upsert': 'true' }),
+    body: blob
+  });
+  if (!res.ok) throw new Error('certificacion-' + c.tipo + '-' + res.status);
+  c.url = SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + nombre;
+  delete c.dataUrl;
+}
+async function subirCertificacionesCursos(){
+  for (const b of document.querySelectorAll('.cur')){
+    if (b._cert){ await subirArchivoCert(b._cert); mostrarCertCurso(b); }
   }
-  mostrarCertificaciones();
-  actualizarResumenes();
-  guardarLocal();
-  const avisoCert = $('aviso-certificaciones');
-  if (errores.length){
-    avisoCert.className = 'aviso error';
-    avisoCert.textContent = errores.join(' ');
-  } else {
-    avisoCert.className = 'aviso';
-    avisoCert.textContent = '';
-  }
-});
-async function subirCertificaciones(){
-  for (const c of certificaciones){
-    if (c.url || c.sinArchivo || !c.dataUrl) continue;
-    const blob = await (await fetch(c.dataUrl)).blob();
-    const ext = c.tipo === 'pdf' ? 'pdf' : 'jpg';
-    const nombre = 'curriculos/cert-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + '.' + ext;
-    const res = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + nombre, {
-      method: 'POST',
-      headers: headersSB({ 'Content-Type': c.tipo === 'pdf' ? 'application/pdf' : 'image/jpeg', 'x-upsert': 'true' }),
-      body: blob
-    });
-    if (!res.ok) throw new Error('certificacion-' + c.tipo + '-' + res.status);
-    c.url = SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + nombre;
-    delete c.dataUrl;
-  }
-  mostrarCertificaciones();
-  return certificaciones.filter(c => c.url).map(c => ({ nombre: c.nombre, tipo: c.tipo, url: c.url }));
+}
+async function subirCertificacionesAnteriores(){
+  for (const c of certificacionesAnteriores) await subirArchivoCert(c);
+  return certificacionesAnteriores.filter(c => c.url).map(c => ({ nombre: c.nombre, tipo: c.tipo, url: c.url }));
 }
 
 // ---------- Autoguardado en el dispositivo ----------
@@ -749,14 +868,23 @@ let temporizador = null;
 function guardarLocal(){
   clearTimeout(temporizador);
   temporizador = setTimeout(() => {
-    const paquete = { datos: recoger(), fotos, certificaciones, recordId, guardadoEn: new Date().toISOString() };
+    const paquete = { datos: recoger(), fotos, certificaciones: certificacionesAnteriores, recordId, guardadoEn: new Date().toISOString() };
     try {
       localStorage.setItem(CLAVE_LOCAL, JSON.stringify(paquete));
     } catch (_) {
-      // Si las fotos no caben, guarda al menos los textos.
+      // Si los archivos no caben, guarda al menos los textos.
       try {
-        const sinFotos = { datos: paquete.datos, recordId, guardadoEn: paquete.guardadoEn,
-          certificaciones: certificaciones.map(c => ({ nombre: c.nombre, tipo: c.tipo, url: c.url || '', sinArchivo: !c.url })),
+        const datosSinArchivos = Object.assign({}, paquete.datos, {
+          cursos: paquete.datos.cursos.map(curso => {
+            const limpio = { nombre: curso.nombre, institucion: curso.institucion, ano: curso.ano };
+            if (curso.certificacion)
+              limpio.certificacion = { nombre: curso.certificacion.nombre, tipo: curso.certificacion.tipo,
+                url: curso.certificacion.url || '', sinArchivo: !curso.certificacion.url };
+            return limpio;
+          })
+        });
+        const sinFotos = { datos: datosSinArchivos, recordId, guardadoEn: paquete.guardadoEn,
+          certificaciones: certificacionesAnteriores.map(c => ({ nombre: c.nombre, tipo: c.tipo, url: c.url || '', sinArchivo: !c.url })),
           fotos: { frente:{url:fotos.frente.url||''}, detras:{url:fotos.detras.url||''}, curriculo:{url:fotos.curriculo.url||''}, licencia:{url:fotos.licencia.url||''} } };
         localStorage.setItem(CLAVE_LOCAL, JSON.stringify(sinFotos));
       } catch (__) {}
@@ -772,12 +900,11 @@ function restaurarLocal(){
     if (p.datos) rellenar(p.datos);
     if (p.fotos) fotos = Object.assign({ frente:{}, detras:{}, curriculo:{}, licencia:{} }, p.fotos);
     if (Array.isArray(p.certificaciones)){
-      certificaciones = p.certificaciones.map(c => ({
+      certificacionesAnteriores = p.certificaciones.map(c => ({
         nombre: c.nombre || 'Certificación', tipo: c.tipo || 'pdf',
         dataUrl: c.dataUrl || '', url: c.url || '',
         sinArchivo: !!c.sinArchivo || (!c.dataUrl && !c.url)
-      }));
-      mostrarCertificaciones();
+      })).filter(c => c.url || c.dataUrl || c.sinArchivo);
     }
     recordId = p.recordId || null;
     ['frente','detras','curriculo','licencia'].forEach(mostrarFoto);
@@ -794,6 +921,7 @@ $('agregar-experiencia').addEventListener('click', () => { const b = bloqueExper
 $('agregar-curso').addEventListener('click', () => { const b = bloqueCurso({}, true); $('cursos').appendChild(b); actualizarResumenes(); b.querySelector('.c-nombre').focus(); guardarLocal(); });
 $('agregar-idioma').addEventListener('click', () => { const b = bloqueIdioma({}, true); $('idiomas').appendChild(b); actualizarResumenes(); b.querySelector('.i-idioma').focus(); guardarLocal(); });
 $('agregar-habilidad').addEventListener('click', () => { const fila = cajaHabilidad(''); $('habilidades-lista').appendChild(fila); actualizarCajasHabilidades(); actualizarResumenes(); fila.querySelector('.habilidad').focus(); guardarLocal(); });
+$('agregar-valor').addEventListener('click', () => { const fila = cajaValor(''); $('valores-lista').appendChild(fila); actualizarCajasValores(); actualizarResumenes(); fila.querySelector('.valor').focus(); guardarLocal(); });
 
 // ---------- Supabase ----------
 async function subirFoto(clave){
@@ -887,8 +1015,15 @@ $('formulario').addEventListener('submit', async (e) => {
     const urlDetras = await subirFoto('detras');
     const urlCurriculo = await subirFoto('curriculo');
     const urlLicencia = await subirFoto('licencia');
-    const certificacionesSubidas = await subirCertificaciones();
-    const datosEnviar = Object.assign({}, d, { fotoLicenciaFrente: urlLicencia || null, certificaciones: certificacionesSubidas });
+    await subirCertificacionesCursos();
+    const certificacionesSubidas = await subirCertificacionesAnteriores();
+    const cursosEnviar = recoger().cursos.map(curso => {
+      const limpio = { nombre: curso.nombre, institucion: curso.institucion, ano: curso.ano };
+      if (curso.certificacion && curso.certificacion.url)
+        limpio.certificacion = { nombre: curso.certificacion.nombre, tipo: curso.certificacion.tipo, url: curso.certificacion.url };
+      return limpio;
+    });
+    const datosEnviar = Object.assign({}, d, { fotoLicenciaFrente: urlLicencia || null, cursos: cursosEnviar, certificaciones: certificacionesSubidas });
     const payload = {
       telefono: tel, nombre: d.nombre, correo: d.correo, datos: datosEnviar,
       foto_cedula_frente: urlFrente || null,
@@ -922,7 +1057,7 @@ $('formulario').addEventListener('submit', async (e) => {
     btn.textContent = 'Actualizar mis datos';
   } catch (err) {
     if (err && /^certificacion-/.test(err.message || '')){
-      aviso('aviso-envio', 'error', 'No pudimos subir uno de los archivos de certificaciones. Tus datos no se borraron: quita ese archivo e inténtalo de nuevo, o envíanoslo por WhatsApp al +1 829-425-6997.');
+      aviso('aviso-envio', 'error', 'No pudimos subir uno de los archivos de certificación de tus cursos. Tus datos no se borraron: quita ese archivo e inténtalo de nuevo, o envíanoslo por WhatsApp al +1 829-425-6997.');
     } else {
       aviso('aviso-envio', 'error', 'No pudimos enviar tus datos por un problema de conexión. No se borró nada: revisa tu internet y pulsa «Enviar mis datos» otra vez.');
     }
@@ -1003,7 +1138,7 @@ function actualizarResumenes(){
     const nom = b.querySelector('.c-nombre').value.trim();
     const inst = b.querySelector('.c-institucion').value.trim();
     const ano = b.querySelector('.c-ano').value.trim();
-    resumenBloque(b, 'Curso ' + (i + 1), [nom, inst, ano].filter(Boolean).join(' · '));
+    resumenBloque(b, 'Curso ' + (i + 1), [nom, inst, ano].filter(Boolean).join(' · ') + (b._cert ? ' 📎' : ''));
   });
   document.querySelectorAll('.idi').forEach((b, i) => {
     const idi = b.querySelector('.i-idioma').value.trim();
@@ -1013,6 +1148,11 @@ function actualizarResumenes(){
   document.querySelectorAll('.ref').forEach((b, i) => {
     resumenBloque(b, 'Referencia ' + (i + 1), b.querySelector('.r-nombre').value.trim());
   });
+  document.querySelectorAll('.reflab').forEach((b, i) => {
+    const nom = b.querySelector('.rl-nombre').value.trim();
+    const emp = b.querySelector('.rl-empresa').value.trim();
+    resumenBloque(b, 'Referencia laboral ' + (i + 1), [nom, emp].filter(Boolean).join(' · '));
+  });
   $('agregar-experiencia').style.display = document.querySelectorAll('.exp').length >= 3 ? 'none' : '';
   const d = recoger();
   marcarSeccion('personales', personalesCompleto(d));
@@ -1020,10 +1160,12 @@ function actualizarResumenes(){
   marcarSeccion('estudios', estudiosCompleto(d));
   marcarSeccion('experiencia', d.experiencias.length > 0);
   marcarSeccion('habilidades', habilidadesCompletas(d));
+  marcarSeccion('objetivo', !!d.objetivo);
   marcarSeccion('cursos', d.cursos.length > 0);
-  marcarSeccion('certificaciones', certificaciones.some(c => c.url || c.dataUrl));
+  marcarSeccion('valores', d.valores.length > 0);
   marcarSeccion('idiomas', d.idiomas.length > 0);
   marcarSeccion('referencias', referenciasCompletas(d));
+  marcarSeccion('referencias-laborales', referenciasLaboralesCompletas(d));
 }
 document.addEventListener('input', actualizarResumenes);
 

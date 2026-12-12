@@ -3,11 +3,20 @@
 Página pública para que el cliente llene los datos de su currículo:
 `https://sitio-rd.github.io/-/el-asistente-digital/curriculo/`
 
-- Formulario en español, 8 secciones: datos personales (con fotos de la
-  cédula por delante y por detrás, foto para el currículo y foto
-  opcional de la licencia de conducir por delante), puesto que
-  busca, estudios, experiencia laboral (repetible), habilidades, cursos
-  (repetible), idiomas (opcional, repetible) y 3 referencias personales.
+- Formulario en español con dos modos. El sencillo incluye todas las
+  secciones: datos personales (con fotos de la cédula por delante y por
+  detrás, foto para el currículo y foto opcional de la licencia de
+  conducir por delante), puesto que busca, estudios, experiencia laboral
+  (repetible, máx. 3), habilidades, cursos (repetible, cada uno con su
+  certificación en foto o PDF), idiomas (opcional, repetible) y 3
+  referencias personales con selector de título (Sr., Lic., Ing., etc.).
+  El profesional agrega objetivo (al principio, opcional), valores,
+  3 referencias laborales y el teléfono de la empresa en cada
+  experiencia. Estudios, habilidades y referencias personales son
+  obligatorios en ambos modos; valores y referencias laborales son
+  recomendados pero no bloquean el envío. Los archivos de la antigua
+  sección de certificaciones se conservan en `datos.certificaciones`
+  para no perder envíos anteriores.
 - **Autoguardado**: cada cambio se guarda en el `localStorage` del
   dispositivo (incluidas las fotos comprimidas). Si recarga la página,
   todo sigue ahí.
