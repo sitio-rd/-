@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ofertas de empleo en Santo Domingo | El Asistente Digital</title>
-<meta name="description" content="Busca ofertas de empleo en Santo Domingo por puesto. Ofertas actualizadas a diario. Información para aplicar: RD$50 en ofertas de 15 días o menos y RD$25 en ofertas de 16 días en adelante, con 2x1 al pagar una de RD$50. Plan de búsqueda de 7 días por RD$700.">
+<meta name="description" content="Busca ofertas de empleo en Santo Domingo por puesto. Ofertas actualizadas a diario. Información para aplicar: RD$50 en ofertas de 15 días o menos, RD$25 en ofertas de 16 a 25 días y gratis en ofertas de más de 25 días, con 2x1 al pagar una de RD$50. Plan de búsqueda de 7 días por RD$700.">
 <style>
   :root{
     --azul-oscuro:#155A83; --azul-medio:#2B7FAB; --cian:#3FBCD2;
@@ -131,7 +131,7 @@
   <div class="logo"><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital"></div>
   <h1>Ofertas de empleo en Santo Domingo</h1>
   <p>Busca el empleo que te interesa y mira las ofertas disponibles. Actualizamos las ofertas a diario, siempre en Santo Domingo y con su fecha de publicación.</p>
-  <span class="precio">Ofertas de 15 días o menos: RD$50 · De 16 días en adelante: RD$25</span>
+  <span class="precio">Ofertas de 15 días o menos: RD$50 · De 16 a 25 días: RD$25 · Más de 25 días: gratis</span>
   <p style="margin-top:12px;font-weight:800">2x1: al pagar una oferta de RD$50, puedes aplicar a otra de RD$50 o de RD$25 sin pagar nada.</p>
 </header>
 <main>
@@ -224,6 +224,7 @@ const PRECIO_RD_ANTIGUA = 25;
 const DIAS_ACTIVA = 15;
 const DIAS_MAXIMO = 31;
 let CONTACTOS_DUENO = null;
+let CONTACTOS_GRATIS = {};
 
 const PUESTOS = [
   "Vendedor / Representante de ventas",
@@ -440,6 +441,7 @@ function clasificarOfertas(ofertas, opciones) {
 
 function precioOferta(oferta, hoy) {
   const dias = diasDesdePublicacion(oferta && oferta.fecha_publicacion, hoy);
+  if (dias != null && dias > 25) return 0;
   return dias != null && dias >= 16 ? PRECIO_RD_ANTIGUA : PRECIO_RD;
 }
 
@@ -505,7 +507,7 @@ function tarjetaOferta(oferta, esAntigua) {
   if (oferta.codigo) tarjeta.appendChild(crearElemento("p", "codigo", "Código de la oferta: " + oferta.codigo));
   const precio = precioOferta(oferta);
   tarjeta.appendChild(crearElemento("span", "etiqueta-precio",
-    "Información para aplicar: RD$" + precio));
+    precio === 0 ? "Información para aplicar: gratis" : "Información para aplicar: RD$" + precio));
   if (precio === PRECIO_RD) {
     tarjeta.appendChild(crearElemento("p", "promo-2x1",
       "2x1: al pagar esta oferta, puedes aplicar a otra de RD$50 o de RD$25 sin pagar nada."));
@@ -534,8 +536,9 @@ function tarjetaOferta(oferta, esAntigua) {
     tarjeta.appendChild(bloque);
   }
 
-  if (CONTACTOS_DUENO && CONTACTOS_DUENO[oferta.codigo]) {
-    const contacto = CONTACTOS_DUENO[oferta.codigo];
+  const contactoVisible = (CONTACTOS_DUENO && CONTACTOS_DUENO[oferta.codigo]) || CONTACTOS_GRATIS[oferta.codigo];
+  if (contactoVisible) {
+    const contacto = contactoVisible;
     const bloque = crearElemento("div", "bloque dueno");
     bloque.appendChild(crearElemento("h4", "", "Contacto para aplicar"));
     const lineas = [];
@@ -556,6 +559,7 @@ function tarjetaOferta(oferta, esAntigua) {
     tarjeta.appendChild(bloque);
   }
 
+  if (precio === 0) return tarjeta;
   const boton = crearElemento("a", "whatsapp", "Quiero aplicar: información por RD$" + precio);
   boton.href = enlaceWhatsApp(mensajeWhatsAppOferta(oferta));
   boton.target = "_blank";
@@ -732,6 +736,24 @@ function iniciarPagina() {
       limit: "1000"
     });
     try {
+      try {
+        const respuestaGratis = await fetch(SUPABASE_URL + "/rest/v1/rpc/ofertas_contactos_gratis", {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY,
+            "Content-Type": "application/json"
+          },
+          body: "{}"
+        });
+        if (respuestaGratis.ok) {
+          const filasGratis = await respuestaGratis.json();
+          CONTACTOS_GRATIS = {};
+          filasGratis.forEach(function (fila) { CONTACTOS_GRATIS[fila.codigo] = fila.contacto; });
+        }
+      } catch (errorGratis) {
+        CONTACTOS_GRATIS = {};
+      }
       const respuesta = await fetch(SUPABASE_URL + "/rest/v1/ofertas_empleo?" + parametros.toString(), {
         headers: {
           "apikey": SUPABASE_KEY,
