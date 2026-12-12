@@ -149,6 +149,7 @@
       </div>
     </div>
     <div class="desglose" id="desglose"></div>
+    <div class="nota" id="gancho-correos" style="display:none"></div>
 
     <h3>Palabras del puesto que sí tienes</h3>
     <div class="chips" id="chips-si"></div>
@@ -239,6 +240,25 @@ const PUESTOS = {
 "Manicurista / Técnica de uñas": ["manicurista|técnica de uñas","manicura|manicure","pedicura|pedicure","uñas acrílicas|acrílico","aplicación de uñas","relleno de uñas|relleno","esmalte en gel|gel|semipermanente","diseño de uñas|decoración de uñas|nail art","bioseguridad|protocolos de higiene|esterilización","atención al cliente|servicio al cliente","atención al detalle|precisión","creatividad|sentido estético","presentación personal","agenda de citas|citas","organización|puntualidad","productos de uñas"],
 "Maestro / Tutor de inglés": ["inglés|english","enseñanza|docencia|maestro|profesor","tutor|tutorías","impartir clases|clases de inglés","enseñanza de inglés como segunda lengua|esl","lenguas modernas","planificación de clases|planes de clase","gramática|vocabulario|conversación","fluidez|nivel avanzado|bilingüe|dominio del inglés","evaluación de estudiantes|evaluaciones","material didáctico","clases virtuales|zoom|google meet","facilitación|capacitaciones","informes técnicos","paciencia|comunicación","toefl|tefl|tesol|certificación"],
 "Soporte técnico / Desarrollador de software": ["soporte técnico|soporte","help desk|mesa de ayuda","windows|windows 10|windows 11","microsoft 365|office 365","hardware|ensamblaje de computadoras","periféricos","redes y conectividad|redes","impresoras","diagnóstico de hardware|diagnóstico de software|diagnóstico","resolución de incidencias|incidencias técnicas","gestión de tickets|tickets","monitoreo remoto|administración remota|rmm","programación|desarrollo de software","javascript|python|java|php|html|css","bases de datos|sql|mysql","visitas técnicas|soporte de campo"]
+};
+
+/* Correos de empresas en Santo Domingo por puesto, conteo real del
+   dataset de El Asistente Digital (2026-12-11, 694 correos únicos). */
+const CORREOS_POR_PUESTO = {
+"Vendedor / Representante de ventas":452,"Cajero":448,
+"Atención al cliente / Servicio al cliente":646,"Auxiliar de almacén":353,
+"Agente de call center (bilingüe español-inglés)":56,"Asistente administrativo":625,
+"Recepcionista":496,"Mensajero / Delivery":463,"Chofer":439,
+"Seguridad / Vigilante":522,"Limpieza / Conserje":598,
+"Cocinero / Ayudante de cocina":167,"Camarero / Mesero":110,"Bartender":89,
+"Housekeeping / Camarista de hotel":61,"Operario de producción (zona franca)":75,
+"Empacador":214,"Encargado de inventario / Despachador":324,
+"Promotor de ventas":273,"Community manager / Manejo de redes sociales":379,
+"Auxiliar de contabilidad":567,"Auxiliar de enfermería":60,
+"Dependiente de farmacia":52,"Electricista":183,
+"Técnico en refrigeración y aire acondicionado":169,"Mecánico automotriz":122,
+"Estilista / Peluquero / Barbero":56,"Manicurista / Técnica de uñas":54,
+"Maestro / Tutor de inglés":55,"Soporte técnico / Desarrollador de software":218
 };
 
 const $ = id => document.getElementById(id);
@@ -356,6 +376,17 @@ function mostrarResultado(r, puesto){
      : nivel === "medio" ? "Tu currículum tiene una base para el puesto de " + puesto + ", pero le faltan cosas que el sistema busca. Abajo ves qué ajustar."
      : "A tu currículum le falta bastante para el puesto de " + puesto + ". Es probable que el filtro automático lo deje fuera. Abajo ves exactamente qué corregir.");
 
+
+  const cantidadCorreos = CORREOS_POR_PUESTO[puesto];
+  const gancho = $("gancho-correos");
+  if (cantidadCorreos) {
+    const puestoCorto = puesto.split("/")[0].trim().toLowerCase();
+    gancho.textContent = "Tenemos " + cantidadCorreos + " correos de empresas en Santo Domingo que buscan " +
+      puestoCorto + ". Con una mejor versión de tu currículum hecha con nosotros puedes aplicar a más empresas y conseguir empleo más rápido.";
+    gancho.style.display = "block";
+  } else {
+    gancho.style.display = "none";
+  }
   $("desglose").innerHTML = r.desglose.map(d =>
     '<div class="barra-fila"><div class="barra-head"><span>' + d.nombre + '</span><span>' +
     Math.round(100*d.pts/d.max) + '%</span></div><div class="barra"><i style="width:' +
