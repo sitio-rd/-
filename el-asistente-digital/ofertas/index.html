@@ -47,10 +47,10 @@
   button.limpiar{flex:0 0 auto;padding:13px 16px;border:1.5px solid var(--aqua);border-radius:11px;background:#fff;color:var(--azul-oscuro);font-size:.98rem;font-weight:800;cursor:pointer;font-family:inherit}
   button.limpiar:active{background:var(--fondo)}
   .conteo{margin:14px 2px 0;font-weight:700;color:var(--azul-oscuro);font-size:.98rem}
-  .etiquetas-secciones{display:flex;gap:10px;margin-top:14px}
-  .etiqueta-seccion{flex:1;padding:12px 10px;border-radius:14px;border:1.5px solid var(--borde);background:#fff;color:var(--azul-oscuro);font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer;text-align:center;line-height:1.35}
-  .etiqueta-seccion .numero{display:block;font-size:1.5rem;line-height:1.1}
-  .etiqueta-seccion.antiguas{background:#fff7ec;border-color:var(--naranja)}
+  .etiquetas-secciones{display:flex;align-items:center;gap:8px;margin-top:14px}
+  .etiqueta-seccion{padding:5px 14px;border-radius:999px;border:0;background:var(--verde);color:#fff;font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer}
+  .etiqueta-seccion.antiguas{background:var(--amarillo)}
+  .etiquetas-secciones .separador{font-weight:800;color:var(--muted)}
   .seccion-ofertas{scroll-margin-top:76px}
   .pasos{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
   .paso{display:flex;gap:11px;align-items:flex-start;background:#f0fafc;border:1.5px solid var(--aqua);border-radius:12px;padding:12px 14px;font-size:.96rem}
@@ -698,19 +698,18 @@ function iniciarPagina() {
     const etiquetas = crearElemento("div", "etiquetas-secciones");
     const etiquetaActivas = crearElemento("button", "etiqueta-seccion");
     etiquetaActivas.type = "button";
-    etiquetaActivas.appendChild(crearElemento("span", "numero", String(clasificacion.activas.length)));
-    etiquetaActivas.appendChild(document.createTextNode("Ofertas activas (15 días o menos)"));
+    etiquetaActivas.textContent = clasificacion.activas.length + (clasificacion.activas.length === 1 ? " oferta" : " ofertas");
     etiquetaActivas.addEventListener("click", function () {
       document.getElementById("seccion-activas").scrollIntoView({ behavior: "smooth" });
     });
     const etiquetaAntiguas = crearElemento("button", "etiqueta-seccion antiguas");
     etiquetaAntiguas.type = "button";
-    etiquetaAntiguas.appendChild(crearElemento("span", "numero", String(clasificacion.aunSeBuscan.length)));
-    etiquetaAntiguas.appendChild(document.createTextNode("Aún se buscan (16 a 31 días)"));
+    etiquetaAntiguas.textContent = clasificacion.aunSeBuscan.length + (clasificacion.aunSeBuscan.length === 1 ? " oferta" : " ofertas");
     etiquetaAntiguas.addEventListener("click", function () {
       document.getElementById("seccion-antiguas").scrollIntoView({ behavior: "smooth" });
     });
     etiquetas.appendChild(etiquetaActivas);
+    etiquetas.appendChild(crearElemento("span", "separador", "/"));
     etiquetas.appendChild(etiquetaAntiguas);
     resultados.appendChild(etiquetas);
     resultados.appendChild(seccionOfertas(
