@@ -42,9 +42,23 @@
   label{display:block;font-weight:600;margin:12px 0 6px;font-size:.98rem}
   input[type=search],select{width:100%;padding:13px 14px;font-size:1rem;border:1.5px solid var(--borde);border-radius:11px;background:#fbfdfe;color:var(--texto);outline:none;font-family:inherit}
   input:focus,select:focus{border-color:var(--cian);box-shadow:0 0 0 3px rgba(63,188,210,.25);background:#fff}
-  .buscador-fila{display:flex;gap:10px;align-items:flex-end}
-  .buscador-fila .campo{flex:1;min-width:0}
-  button.limpiar{flex:0 0 auto;padding:13px 16px;border:1.5px solid var(--aqua);border-radius:11px;background:#fff;color:var(--azul-oscuro);font-size:.98rem;font-weight:800;cursor:pointer;font-family:inherit}
+  #buscador{padding:12px 14px}
+  #buscador .sec-head{margin:0 0 2px}
+  #buscador .sec-num{width:26px;height:26px;font-size:.92rem}
+  #buscador .sec-head h2{font-size:1.05rem}
+  #buscador .hint{display:none}
+  #buscador label{margin:8px 0 4px;font-size:.88rem}
+  #buscador input[type=search],#buscador select,#buscador input[type=date]{padding:9px 10px;font-size:.95rem;border-radius:9px}
+  .buscador-fila{display:flex;gap:8px;align-items:flex-end}
+  .buscador-fila .campo{flex:0 0 calc(50% - 4px);min-width:0}
+  button.limpiar{flex:0 0 auto;padding:9px 14px;border:1.5px solid var(--aqua);border-radius:9px;background:#fff;color:var(--azul-oscuro);font-size:.92rem;font-weight:800;cursor:pointer;font-family:inherit}
+  .fechas-fila{display:flex;gap:8px}
+  .fechas-fila .campo{flex:1;min-width:0}
+  .fechas-fila input[type=date]{width:100%;border:1.5px solid var(--borde);background:#fbfdfe;color:var(--texto);outline:none;font-family:inherit}
+  .rangos-rapidos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .rangos-rapidos button{padding:5px 11px;border-radius:999px;border:1.5px solid var(--aqua);background:#fff;color:var(--azul-oscuro);font-family:inherit;font-weight:700;font-size:.82rem;cursor:pointer}
+  .rangos-rapidos button.activo{background:var(--azul-oscuro);color:#fff;border-color:var(--azul-oscuro)}
+  #buscador .conteo{margin:8px 2px 0;font-size:.9rem}
   button.limpiar:active{background:var(--fondo)}
   .conteo{margin:14px 2px 0;font-weight:700;color:var(--azul-oscuro);font-size:.98rem}
   .etiquetas-secciones{display:flex;align-items:center;gap:8px;margin-top:14px}
@@ -114,8 +128,8 @@
   a.whatsapp-flotante svg{width:34px;height:34px;display:block}
   @media (max-width:430px){
     header h1{font-size:1.45rem}
-    .buscador-fila{flex-direction:column;align-items:stretch}
-    button.limpiar{width:100%}
+    .buscador-fila{flex-direction:row;align-items:flex-end}
+    button.limpiar{width:auto}
     .datos{grid-template-columns:1fr}
     .oferta-head{flex-direction:column}
   }
@@ -197,15 +211,23 @@
       </div>
       <button class="limpiar" id="limpiar" type="button">Limpiar</button>
     </div>
-    <label for="antiguedad">Publicadas en</label>
-    <select id="antiguedad">
-      <option value="" selected>Cualquier fecha (últimos 31 días)</option>
-      <option value="1">Último día</option>
-      <option value="5">Últimos 5 días</option>
-      <option value="7">Última semana</option>
-      <option value="15">Últimos 15 días</option>
-      <option value="31">Últimos 31 días</option>
-    </select>
+    <div class="fechas-fila">
+      <div class="campo">
+        <label for="fecha-desde">Desde</label>
+        <input type="date" id="fecha-desde">
+      </div>
+      <div class="campo">
+        <label for="fecha-hasta">Hasta</label>
+        <input type="date" id="fecha-hasta">
+      </div>
+    </div>
+    <div class="rangos-rapidos" id="rangos-rapidos">
+      <button type="button" data-dias="1">Último día</button>
+      <button type="button" data-dias="5">5 días</button>
+      <button type="button" data-dias="7">Semana</button>
+      <button type="button" data-dias="15">15 días</button>
+      <button type="button" data-dias="31">31 días</button>
+    </div>
     <p class="conteo" id="conteo" aria-live="polite"></p>
   </section>
 
@@ -479,9 +501,10 @@ function clasificarOfertas(ofertas, opciones) {
   const opcionesSeguras = opciones || {};
   const hoy = opcionesSeguras.hoy;
   const visibles = (Array.isArray(ofertas) ? ofertas : []).filter(function (oferta) {
-    const diasMax = Number(opcionesSeguras.diasMax) || 0;
+    const fechaPub = String(oferta.fecha_publicacion || "").slice(0, 10);
     return esOfertaVisible(oferta, hoy)
-      && (!diasMax || diasDesdePublicacion(oferta.fecha_publicacion, hoy) <= diasMax)
+      && (!opcionesSeguras.desde || fechaPub >= opcionesSeguras.desde)
+      && (!opcionesSeguras.hasta || fechaPub <= opcionesSeguras.hasta)
       && coincidePuesto(oferta.puesto, opcionesSeguras.puesto || "")
       && coincideBusqueda(oferta, opcionesSeguras.texto || "");
   });
@@ -710,7 +733,9 @@ function iniciarPagina() {
   const conteo = document.getElementById("conteo");
   const entradaTexto = document.getElementById("texto-busqueda");
   const selectorPuesto = document.getElementById("puesto");
-  const selectorAntiguedad = document.getElementById("antiguedad");
+  const fechaDesde = document.getElementById("fecha-desde");
+  const fechaHasta = document.getElementById("fecha-hasta");
+  const rangosRapidos = document.getElementById("rangos-rapidos");
   const botonLimpiar = document.getElementById("limpiar");
   let ofertas = [];
   let cargando = true;
@@ -724,19 +749,39 @@ function iniciarPagina() {
     const textoParam = parametros.get("q");
     if (textoParam) entradaTexto.value = textoParam;
     const diasParam = parametros.get("dias");
-    if (diasParam && ["1", "5", "7", "15", "31"].indexOf(diasParam) !== -1) selectorAntiguedad.value = diasParam;
+    if (diasParam && ["1", "5", "7", "15", "31"].indexOf(diasParam) !== -1) aplicarRangoRapido(Number(diasParam));
+    const desdeParam = parametros.get("desde");
+    if (desdeParam) fechaDesde.value = desdeParam;
+    const hastaParam = parametros.get("hasta");
+    if (hastaParam) fechaHasta.value = hastaParam;
   } catch (error) {
     /* Sin parámetros se sigue normal. */
   }
 
+  function isoFecha(fecha) {
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    return fecha.getFullYear() + "-" + mes + "-" + dia;
+  }
+  function aplicarRangoRapido(dias) {
+    const hoyFecha = new Date();
+    const desdeFecha = new Date(hoyFecha.getFullYear(), hoyFecha.getMonth(), hoyFecha.getDate() - (dias - 1));
+    fechaDesde.value = isoFecha(desdeFecha);
+    fechaHasta.value = isoFecha(hoyFecha);
+    rangosRapidos.querySelectorAll("button").forEach(function (b) {
+      b.classList.toggle("activo", Number(b.dataset.dias) === dias);
+    });
+  }
   function hayFiltro() {
-    return Boolean(entradaTexto.value.trim() || selectorPuesto.value || selectorAntiguedad.value);
+    return Boolean(entradaTexto.value.trim() || selectorPuesto.value || (fechaDesde.value || fechaHasta.value));
   }
 
   function limpiarFiltros() {
     entradaTexto.value = "";
     selectorPuesto.value = "";
-    selectorAntiguedad.value = "";
+    fechaDesde.value = "";
+    fechaHasta.value = "";
+    rangosRapidos.querySelectorAll("button").forEach(function (b) { b.classList.remove("activo"); });
     pintar();
   }
 
@@ -760,7 +805,8 @@ function iniciarPagina() {
     const clasificacion = clasificarOfertas(ofertas, {
       texto: entradaTexto.value,
       puesto: selectorPuesto.value,
-      diasMax: selectorAntiguedad.value
+      desde: fechaDesde.value,
+      hasta: fechaHasta.value
     });
     if (clasificacion.total === 0) {
       conteo.textContent = hayFiltro() ? "Sin ofertas para tu búsqueda por ahora." : "";
@@ -854,7 +900,14 @@ function iniciarPagina() {
     temporizador = window.setTimeout(pintar, 150);
   });
   selectorPuesto.addEventListener("change", pintar);
-  selectorAntiguedad.addEventListener("change", pintar);
+  fechaDesde.addEventListener("change", pintar);
+  fechaHasta.addEventListener("change", pintar);
+  rangosRapidos.addEventListener("click", function (evento) {
+    const boton = evento.target.closest("button[data-dias]");
+    if (!boton) return;
+    aplicarRangoRapido(Number(boton.dataset.dias));
+    pintar();
+  });
   botonLimpiar.addEventListener("click", limpiarFiltros);
 
   /* Panel flotante del plan de RD$700: aparece a los 30 segundos de estar
