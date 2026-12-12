@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi plan de búsqueda de empleo | El Asistente Digital</title>
+<meta name="description" content="Buscamos ofertas activamente para tu empleo ideal durante 7 días. Entra con tu código y revisa tus ofertas diarias con los contactos desbloqueados.">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --azul-oscuro:#155A83; --azul-medio:#2B7FAB; --cian:#3FBCD2;
+    --aqua:#96D4DD; --fondo:#EBF7F8; --naranja:#FFA63D;
+    --texto:#17384a; --suave:#4c6b7a; --borde:#cfe6ec;
+    --error:#c0392b; --ok:#1e7d4f; --verde:#1e9e57;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.45}
+  header{background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 60%,var(--cian));color:#fff;padding:26px 18px 36px;text-align:center}
+  header .logo{background:#fff;border-radius:18px;padding:10px 16px;display:inline-block;box-shadow:0 6px 20px rgba(21,90,131,.35)}
+  header .logo img{max-width:190px;width:52vw;height:auto;display:block}
+  header h1{margin:18px 0 8px;font-size:1.6rem;line-height:1.2}
+  header p{margin:0 auto;max-width:560px;color:#eaf7fa;font-size:1.02rem}
+  header .precio{display:inline-block;margin-top:16px;background:var(--naranja);color:#fff;font-weight:800;padding:9px 18px;border-radius:999px;box-shadow:0 5px 16px rgba(0,0,0,.18)}
+  main{max-width:720px;margin:-18px auto 0;padding:0 14px 40px}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:20px 18px;margin:16px 0;box-shadow:0 3px 14px rgba(21,90,131,.08)}
+  .card h2{margin:0 0 8px;color:var(--azul-oscuro);font-size:1.25rem;line-height:1.25}
+  .hint{font-size:.95rem;color:var(--suave);margin:4px 0 10px}
+  label{display:block;font-weight:700;margin:14px 0 6px}
+  input[type=text]{width:100%;padding:14px;font-size:1.05rem;letter-spacing:.04em;border:1.5px solid var(--borde);border-radius:11px;background:#fbfdfe;color:var(--texto);outline:none;font-family:inherit;text-transform:uppercase}
+  input:focus{border-color:var(--cian);box-shadow:0 0 0 3px rgba(63,188,210,.25);background:#fff}
+  button.principal{width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--azul-medio),var(--azul-oscuro));color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:16px;box-shadow:0 6px 18px rgba(21,90,131,.3)}
+  button.principal:disabled{opacity:.6;cursor:wait}
+  .error{display:none;margin-top:14px;background:#fdf0ef;border:1.5px solid #f0c4c0;color:var(--error);border-radius:12px;padding:12px 14px;font-weight:700}
+  .error.visible{display:block}
+  .resumen{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+  .dato{background:#f0fafc;border:1px solid var(--borde);border-radius:11px;padding:10px 12px;min-width:0}
+  .dato .etiqueta{display:block;color:var(--suave);font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .dato .valor{display:block;margin-top:2px;font-weight:800;overflow-wrap:anywhere}
+  .dato.ancho{grid-column:1 / -1}
+  .barra-progreso{height:10px;background:var(--fondo);border:1px solid var(--borde);border-radius:999px;overflow:hidden;margin-top:14px}
+  .barra-progreso div{height:100%;background:linear-gradient(90deg,var(--cian),var(--azul-medio));border-radius:999px}
+  .fila-acciones{display:flex;gap:10px;margin-top:16px}
+  button.secundario{flex:1;padding:13px 10px;border:1.5px solid var(--aqua);border-radius:13px;background:#fff;color:var(--azul-oscuro);font-size:.98rem;font-weight:800;cursor:pointer;font-family:inherit}
+  .dia{margin:26px 0 0}
+  .dia-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 4px}
+  .dia-head h2{margin:0;font-size:1.18rem;color:var(--azul-oscuro);text-transform:capitalize}
+  .dia-head .cantidad{flex:0 0 auto;background:var(--azul-oscuro);color:#fff;font-weight:800;font-size:.86rem;padding:4px 12px;border-radius:999px}
+  .oferta{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 14px rgba(21,90,131,.08)}
+  .oferta.aplicada{border-color:#a9dcc0;background:#f7fdf9}
+  .oferta-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .oferta h3{margin:0;font-size:1.18rem;line-height:1.25;color:var(--azul-oscuro);overflow-wrap:anywhere}
+  .estado-oferta{flex:0 0 auto;font-weight:800;font-size:.84rem;padding:4px 11px;border-radius:999px;white-space:nowrap;background:#fff7ec;border:1.5px solid var(--naranja);color:#7a4a08}
+  .oferta.aplicada .estado-oferta{background:#e8f7ee;border-color:#a9dcc0;color:#14532d}
+  .empresa{margin:6px 0 0;font-weight:700;overflow-wrap:anywhere}
+  .datos{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 0}
+  .bloque{margin-top:14px}
+  .bloque h4{margin:0 0 5px;color:var(--azul-oscuro);font-size:.98rem}
+  .bloque p{margin:0;white-space:pre-line;overflow-wrap:anywhere;font-size:.97rem}
+  .contacto{display:flex;align-items:center;gap:10px;background:#f0fafc;border:1px solid var(--borde);border-radius:12px;padding:11px 12px;margin-top:9px}
+  .contacto .info{flex:1;min-width:0}
+  .contacto .etiqueta{display:block;color:var(--suave);font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .contacto .valor{display:block;font-weight:800;overflow-wrap:anywhere}
+  button.copiar{flex:0 0 auto;padding:10px 14px;border:0;border-radius:10px;background:var(--azul-oscuro);color:#fff;font-family:inherit;font-weight:800;cursor:pointer}
+  .mensaje{background:#fff7ec;border:1.5px solid #f3d3a4;border-radius:12px;padding:13px 14px}
+  .mensaje p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+  .mensaje button.copiar{margin-top:11px;background:var(--naranja);color:#fff}
+  .acciones{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  a.whatsapp{display:block;text-align:center;text-decoration:none;padding:15px;border-radius:14px;background:#1faa55;color:#fff;font-size:1.02rem;font-weight:800;box-shadow:0 6px 18px rgba(31,170,85,.3)}
+  a.fuente{display:block;text-align:center;text-decoration:none;padding:14px;border:1.5px solid var(--aqua);border-radius:14px;background:#fff;color:var(--azul-oscuro);font-weight:800}
+  button.aplicar{width:100%;padding:15px;border:0;border-radius:14px;background:var(--naranja);color:#fff;font-size:1.02rem;font-weight:900;cursor:pointer;font-family:inherit}
+  .oferta.aplicada button.aplicar{background:var(--verde)}
+  button.aplicar:disabled{opacity:.65;cursor:wait}
+  .vacio{border:2px dashed var(--aqua);border-radius:13px;padding:20px 16px;text-align:center;color:var(--suave);background:#fcfeff;margin:14px 0}
+  .estado{text-align:center;padding:30px 18px}
+  .estado h2{margin:0 0 8px;color:var(--azul-oscuro)}
+  .estado p{margin:0 auto;max-width:480px;color:var(--suave)}
+  .estado a.whatsapp{max-width:440px;margin:18px auto 0}
+  .cargando{display:none;text-align:center;color:var(--suave);font-weight:700;padding:26px 10px}
+  .cargando.visible{display:block}
+  .punto{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--cian);animation:pulso 1.1s ease-in-out infinite;vertical-align:-2px;margin-right:8px}
+  @keyframes pulso{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.55}}
+  [hidden]{display:none !important}
+  footer{text-align:center;padding:6px 18px 46px;color:var(--suave);font-size:.95rem}
+  footer a{color:var(--azul-oscuro);font-weight:800;text-decoration:none}
+  @media (max-width:430px){ .resumen,.datos{grid-template-columns:1fr} .dato.ancho{grid-column:auto} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital"></div>
+  <h1>Mi plan de búsqueda de empleo</h1>
+  <p>Buscamos ofertas activamente para tu empleo ideal. Aquí ves tus ofertas diarias con los contactos desbloqueados y el mensaje listo para aplicar.</p>
+  <span class="precio">7 días de búsqueda activa</span>
+</header>
+
+<main>
+  <section class="card" id="vista-codigo">
+    <h2>Entra con tu código</h2>
+    <p class="hint">Pega el código que te enviamos por WhatsApp al comprar tu plan. Queda guardado en este navegador para que no tengas que escribirlo cada vez.</p>
+    <form id="form-codigo">
+      <label for="codigo">Tu código del plan</label>
+      <input type="text" id="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ejemplo: PLAN-XXXXXXXXXX" required>
+      <button class="principal" type="submit" id="btn-entrar">Ver mis ofertas</button>
+      <div class="error" id="error-codigo" role="alert"></div>
+    </form>
+  </section>
+
+  <div class="cargando" id="cargando"><span class="punto"></span>Cargando tu plan...</div>
+
+  <section class="card estado" id="vista-vencido" hidden>
+    <h2>Tu plan ya venció</h2>
+    <p id="texto-vencido">Los 7 días de tu plan terminaron. Puedes renovarlo por WhatsApp y seguimos buscando ofertas activamente para tu empleo ideal.</p>
+    <a class="whatsapp" href="https://wa.me/18294256997?text=Hola%2C%20quiero%20renovar%20mi%20plan%20de%20b%C3%BAsqueda%20de%20ofertas%20por%207%20d%C3%ADas." target="_blank" rel="noopener">Renovar mi plan por WhatsApp</a>
+    <div class="fila-acciones"><button class="secundario" type="button" data-salir>Usar otro código</button></div>
+  </section>
+
+  <div id="vista-plan" hidden>
+    <section class="card">
+      <h2 id="saludo">Hola</h2>
+      <p class="hint">Estas son las ofertas que encontramos para tu perfil. Aplica a cada una y marca si ya aplicaste, para llevar tu control.</p>
+      <div class="resumen">
+        <div class="dato"><span class="etiqueta">Puesto que buscas</span><span class="valor" id="resumen-puesto"></span></div>
+        <div class="dato"><span class="etiqueta">Tiempo restante</span><span class="valor" id="resumen-restante"></span></div>
+        <div class="dato"><span class="etiqueta">Tu plan vence</span><span class="valor" id="resumen-vence"></span></div>
+        <div class="dato"><span class="etiqueta">Tu avance</span><span class="valor" id="resumen-avance"></span></div>
+      </div>
+      <div class="barra-progreso" aria-hidden="true"><div id="barra-avance" style="width:0%"></div></div>
+      <div class="fila-acciones">
+        <button class="secundario" type="button" id="btn-actualizar">Actualizar ofertas</button>
+        <button class="secundario" type="button" data-salir>Salir o cambiar código</button>
+      </div>
+    </section>
+    <div id="lista-dias"></div>
+  </div>
+</main>
+
+<footer>
+  <p><strong>El Asistente Digital</strong><br>
+  <a href="../ofertas/">Ver ofertas de empleo</a> · <a href="../ats/">Evaluar mi currículum</a></p>
+</footer>
+
+<script>
+const SUPABASE_URL = "https://iogkqxlnejcrztwhntec.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT";
+const CLAVE_CODIGO = "miPlanCodigo";
+let codigoActual = "";
+let ofertasActuales = [];
+
+const $ = (id) => document.getElementById(id);
+
+function escapar(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+async function rpc(nombre, cuerpo) {
+  const respuesta = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + nombre, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(cuerpo)
+  });
+  if (!respuesta.ok) throw new Error("rpc " + respuesta.status);
+  return respuesta.json();
+}
+
+function mostrar(vista) {
+  $("vista-codigo").hidden = vista !== "codigo";
+  $("vista-vencido").hidden = vista !== "vencido";
+  $("vista-plan").hidden = vista !== "plan";
+}
+
+function fechaCorta(fecha) {
+  const d = new Date(fecha);
+  return d.toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long" });
+}
+
+function fechaHora(fecha) {
+  const d = new Date(fecha);
+  return d.toLocaleDateString("es-DO", { day: "numeric", month: "long", year: "numeric" }) +
+    ", " + d.toLocaleTimeString("es-DO", { hour: "numeric", minute: "2-digit" });
+}
+
+function tiempoRestante(vence) {
+  const ms = new Date(vence) - new Date();
+  if (ms <= 0) return "Vencido";
+  const dias = Math.floor(ms / 86400000);
+  const horas = Math.floor((ms % 86400000) / 3600000);
+  if (dias > 0) return dias + (dias === 1 ? " día" : " días") + (horas ? " y " + horas + " h" : "");
+  if (horas > 0) return horas + (horas === 1 ? " hora" : " horas");
+  return Math.max(1, Math.ceil(ms / 60000)) + " minutos";
+}
+
+function numeroWhatsApp(valor) {
+  let digitos = String(valor || "").replace(/\D/g, "");
+  if (digitos.length === 10) digitos = "1" + digitos;
+  return digitos;
+}
+
+function bloqueContacto(etiqueta, valor) {
+  if (!valor) return "";
+  return '<div class="contacto"><div class="info"><span class="etiqueta">' + etiqueta +
+    '</span><span class="valor">' + escapar(valor) + '</span></div>' +
+    '<button class="copiar" type="button" data-copiar="' + escapar(valor) + '">Copiar</button></div>';
+}
+
+function tarjetaOferta(o) {
+  const wa = numeroWhatsApp(o.contacto_whatsapp);
+  const enlaceWa = wa
+    ? "https://wa.me/" + wa + (o.mensaje_personalizado ? "?text=" + encodeURIComponent(o.mensaje_personalizado) : "")
+    : "";
+  const datos = [
+    o.zona ? '<div class="dato"><span class="etiqueta">Zona</span><span class="valor">' + escapar(o.zona) + "</span></div>" : "",
+    o.fecha_publicacion ? '<div class="dato"><span class="etiqueta">Publicada</span><span class="valor">' + escapar(fechaCorta(o.fecha_publicacion + "T12:00:00")) + "</span></div>" : ""
+  ].join("");
+
+  return '<article class="oferta' + (o.aplicada ? " aplicada" : "") + '" data-oferta="' + o.id + '">' +
+    '<div class="oferta-head"><h3>' + escapar(o.titulo) + '</h3>' +
+    '<span class="estado-oferta">' + (o.aplicada ? "Ya aplicaste" : "Pendiente") + "</span></div>" +
+    (o.empresa ? '<p class="empresa">' + escapar(o.empresa) + "</p>" : "") +
+    (datos ? '<div class="datos">' + datos + "</div>" : "") +
+    (o.detalles ? '<div class="bloque"><h4>Detalles de la oferta</h4><p>' + escapar(o.detalles) + "</p></div>" : "") +
+    '<div class="bloque"><h4>Contacto desbloqueado para aplicar</h4>' +
+      bloqueContacto("Correo", o.contacto_correo) +
+      bloqueContacto("WhatsApp", o.contacto_whatsapp) +
+      (!o.contacto_correo && !o.contacto_whatsapp ? '<p class="hint">Aplica desde el enlace de la fuente.</p>' : "") +
+    "</div>" +
+    (o.mensaje_personalizado
+      ? '<div class="bloque"><h4>Mensaje listo para aplicar</h4><div class="mensaje"><p>' +
+        escapar(o.mensaje_personalizado) + '</p><button class="copiar" type="button" data-copiar="' +
+        escapar(o.mensaje_personalizado) + '">Copiar mensaje</button></div></div>'
+      : "") +
+    '<div class="acciones">' +
+      (enlaceWa ? '<a class="whatsapp" href="' + enlaceWa + '" target="_blank" rel="noopener">Aplicar por WhatsApp</a>' : "") +
+      (o.link_fuente ? '<a class="fuente" href="' + escapar(o.link_fuente) + '" target="_blank" rel="noopener">Ver la oferta en su fuente</a>' : "") +
+      '<button class="aplicar" type="button" data-marcar="' + o.id + '">' +
+        (o.aplicada ? "Ya apliqué a esta oferta" : "Marcar como aplicada") + "</button>" +
+    "</div></article>";
+}
+
+function pintarOfertas() {
+  const lista = $("lista-dias");
+  const total = ofertasActuales.length;
+  const aplicadas = ofertasActuales.filter((o) => o.aplicada).length;
+  $("resumen-avance").textContent = aplicadas + " de " + total + " ofertas aplicadas";
+  $("barra-avance").style.width = (total ? Math.round(aplicadas * 100 / total) : 0) + "%";
+
+  if (!total) {
+    lista.innerHTML = '<div class="vacio"><strong>Todavía no tienes ofertas cargadas.</strong><br>' +
+      "Estamos buscando ofertas actuales para tu perfil. Vuelve a entrar más tarde o toca Actualizar ofertas.</div>";
+    return;
+  }
+
+  const porDia = new Map();
+  for (const o of ofertasActuales) {
+    if (!porDia.has(o.fecha_dia)) porDia.set(o.fecha_dia, []);
+    porDia.get(o.fecha_dia).push(o);
+  }
+  const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santo_Domingo" });
+
+  lista.innerHTML = [...porDia.entries()].map(([dia, ofertas]) =>
+    '<section class="dia"><div class="dia-head"><h2>' +
+    (dia === hoy ? "Ofertas de hoy" : escapar(fechaCorta(dia + "T12:00:00"))) +
+    '</h2><span class="cantidad">' + ofertas.length + (ofertas.length === 1 ? " oferta" : " ofertas") +
+    "</span></div>" + ofertas.map(tarjetaOferta).join("") + "</section>"
+  ).join("");
+}
+
+async function cargarPlan(codigo, desdeGuardado) {
+  codigo = String(codigo || "").trim().toUpperCase();
+  if (!codigo) return;
+  $("cargando").classList.add("visible");
+  $("error-codigo").classList.remove("visible");
+  $("btn-entrar").disabled = true;
+  try {
+    const datos = await rpc("plan_cargar", { p_codigo: codigo });
+    if (!datos || datos.estado === "invalido") {
+      localStorage.removeItem(CLAVE_CODIGO);
+      mostrar("codigo");
+      const error = $("error-codigo");
+      error.textContent = desdeGuardado
+        ? "El código guardado ya no es válido. Pega tu código del plan para entrar."
+        : "Ese código no es válido. Revisa que lo pegaste completo, tal como te lo enviamos.";
+      error.classList.add("visible");
+      return;
+    }
+    codigoActual = codigo;
+    localStorage.setItem(CLAVE_CODIGO, codigo);
+    if (datos.estado === "vencido") {
+      $("texto-vencido").textContent =
+        "Hola " + (datos.nombre || "") + ", los 7 días de tu plan vencieron el " +
+        fechaHora(datos.vence) + ". Puedes renovarlo por WhatsApp y seguimos buscando ofertas activamente para tu empleo ideal.";
+      mostrar("vencido");
+      return;
+    }
+    ofertasActuales = datos.ofertas || [];
+    $("saludo").textContent = "Hola, " + (datos.nombre || "");
+    $("resumen-puesto").textContent = datos.puesto || "";
+    $("resumen-restante").textContent = tiempoRestante(datos.vence);
+    $("resumen-vence").textContent = fechaHora(datos.vence);
+    pintarOfertas();
+    mostrar("plan");
+  } catch (e) {
+    mostrar("codigo");
+    const error = $("error-codigo");
+    error.textContent = "No pudimos cargar tu plan en este momento. Revisa tu conexión e inténtalo otra vez.";
+    error.classList.add("visible");
+  } finally {
+    $("cargando").classList.remove("visible");
+    $("btn-entrar").disabled = false;
+  }
+}
+
+$("form-codigo").addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  cargarPlan($("codigo").value, false);
+});
+
+$("btn-actualizar").addEventListener("click", () => cargarPlan(codigoActual, false));
+
+document.addEventListener("click", async (evento) => {
+  const salir = evento.target.closest("[data-salir]");
+  if (salir) {
+    localStorage.removeItem(CLAVE_CODIGO);
+    codigoActual = "";
+    ofertasActuales = [];
+    $("codigo").value = "";
+    mostrar("codigo");
+    return;
+  }
+
+  const copiar = evento.target.closest("[data-copiar]");
+  if (copiar) {
+    try {
+      await navigator.clipboard.writeText(copiar.dataset.copiar);
+      const antes = copiar.textContent;
+      copiar.textContent = "¡Copiado!";
+      setTimeout(() => { copiar.textContent = antes; }, 1800);
+    } catch (e) {
+      copiar.textContent = "Copia manual";
+    }
+    return;
+  }
+
+  const marcar = evento.target.closest("[data-marcar]");
+  if (marcar) {
+    const id = Number(marcar.dataset.marcar);
+    const oferta = ofertasActuales.find((o) => o.id === id);
+    if (!oferta) return;
+    const nuevoValor = !oferta.aplicada;
+    marcar.disabled = true;
+    try {
+      const resultado = await rpc("plan_marcar_aplicada", {
+        p_codigo: codigoActual,
+        p_oferta_id: id,
+        p_aplicada: nuevoValor
+      });
+      if (!resultado || !resultado.ok) throw new Error("no guardado");
+      oferta.aplicada = nuevoValor;
+      pintarOfertas();
+    } catch (e) {
+      marcar.disabled = false;
+      marcar.textContent = "No se guardó, toca otra vez";
+    }
+  }
+});
+
+const guardado = localStorage.getItem(CLAVE_CODIGO);
+if (guardado) {
+  $("codigo").value = guardado;
+  cargarPlan(guardado, true);
+}
+</script>
+</body>
+</html>
