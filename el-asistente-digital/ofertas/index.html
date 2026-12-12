@@ -87,6 +87,9 @@
   .oferta h3{margin:0;font-size:1.18rem;line-height:1.25;color:var(--azul-oscuro);overflow-wrap:anywhere}
   .antiguedad{flex:0 0 auto;background:#e8f7ee;border:1.5px solid #a9dcc0;color:#14532d;font-weight:800;font-size:.84rem;padding:4px 11px;border-radius:999px;white-space:nowrap}
   .oferta.antigua .antiguedad{background:#fff7ec;border-color:var(--naranja);color:#7a4a08}
+  .resumen-oferta{margin:8px 0 0;color:var(--suave);font-size:.95rem;overflow-wrap:anywhere}
+  button.desplegar{width:100%;margin-top:14px;padding:13px;border:1.5px solid var(--aqua);border-radius:13px;background:#f0fafc;color:var(--azul-oscuro);font-size:1rem;font-weight:900;cursor:pointer;font-family:inherit}
+  .detalle-oferta{margin-top:4px}
   .empresa{margin:6px 0 0;font-weight:700;font-size:1rem;overflow-wrap:anywhere}
   .codigo{margin:3px 0 0;color:var(--suave);font-size:.86rem;font-weight:600}
   .datos{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 0}
@@ -698,7 +701,10 @@ function tarjetaOferta(oferta, esAntigua) {
   tarjeta.appendChild(cabeza);
 
   if (oferta.empresa) tarjeta.appendChild(crearElemento("p", "empresa", oferta.empresa));
-  if (oferta.codigo) tarjeta.appendChild(crearElemento("p", "codigo", "Código de la oferta: " + oferta.codigo));
+  const resumen = [oferta.zona || "Santo Domingo",
+    oferta.fecha_publicacion ? "Publicada el " + formatearFecha(oferta.fecha_publicacion) : ""
+  ].filter(Boolean).join(" · ");
+  if (resumen) tarjeta.appendChild(crearElemento("p", "resumen-oferta", resumen));
   const precio = precioOferta(oferta);
   const promoGratis = precio > 0 && esPromoGratis(oferta);
   if (precio > 0) {
@@ -713,8 +719,22 @@ function tarjetaOferta(oferta, esAntigua) {
       tarjeta.appendChild(etiqueta);
     }
   }
+  const botonDesplegar = crearElemento("button", "desplegar", "Ver todos los datos");
+  botonDesplegar.type = "button";
+  botonDesplegar.setAttribute("aria-expanded", "false");
+  tarjeta.appendChild(botonDesplegar);
+  const detalle = crearElemento("div", "detalle-oferta");
+  detalle.hidden = true;
+  tarjeta.appendChild(detalle);
+  botonDesplegar.addEventListener("click", function () {
+    const abrir = detalle.hidden;
+    detalle.hidden = !abrir;
+    botonDesplegar.setAttribute("aria-expanded", String(abrir));
+    botonDesplegar.textContent = abrir ? "Cerrar datos" : "Ver todos los datos";
+  });
+  if (oferta.codigo) detalle.appendChild(crearElemento("p", "codigo", "Código de la oferta: " + oferta.codigo));
   if (precio === PRECIO_RD && !promoGratis) {
-    tarjeta.appendChild(crearElemento("p", "promo-2x1",
+    detalle.appendChild(crearElemento("p", "promo-2x1",
       "2x1: al pagar esta oferta, puedes aplicar a otra de RD$50 o de RD$25 sin pagar nada."));
   }
 
@@ -726,19 +746,19 @@ function tarjetaOferta(oferta, esAntigua) {
   if (oferta.fuente_tipo && FUENTES[oferta.fuente_tipo]) {
     datos.appendChild(datoTarjeta("Fuente", FUENTES[oferta.fuente_tipo]));
   }
-  tarjeta.appendChild(datos);
+  detalle.appendChild(datos);
 
   if (oferta.requisitos) {
     const bloque = crearElemento("div", "bloque");
     bloque.appendChild(crearElemento("h4", "", "Requisitos"));
     bloque.appendChild(crearElemento("p", "", oferta.requisitos));
-    tarjeta.appendChild(bloque);
+    detalle.appendChild(bloque);
   }
   if (oferta.descripcion) {
     const bloque = crearElemento("div", "bloque");
     bloque.appendChild(crearElemento("h4", "", "Descripción"));
     bloque.appendChild(crearElemento("p", "", oferta.descripcion));
-    tarjeta.appendChild(bloque);
+    detalle.appendChild(bloque);
   }
 
   const contactoVisible = (CONTACTOS_DUENO && CONTACTOS_DUENO[oferta.codigo]) || CONTACTOS_GRATIS[oferta.codigo];
@@ -768,7 +788,7 @@ function tarjetaOferta(oferta, esAntigua) {
       parrafo.appendChild(enlace);
       bloque.appendChild(parrafo);
     }
-    tarjeta.appendChild(bloque);
+    detalle.appendChild(bloque);
   }
 
   const acciones = crearElemento("div", "acciones-oferta");
@@ -784,7 +804,7 @@ function tarjetaOferta(oferta, esAntigua) {
   botonCv.target = "_blank";
   botonCv.rel = "noopener";
   acciones.appendChild(botonCv);
-  tarjeta.appendChild(acciones);
+  detalle.appendChild(acciones);
   return tarjeta;
 }
 
