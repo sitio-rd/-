@@ -47,6 +47,11 @@
   button.limpiar{flex:0 0 auto;padding:13px 16px;border:1.5px solid var(--aqua);border-radius:11px;background:#fff;color:var(--azul-oscuro);font-size:.98rem;font-weight:800;cursor:pointer;font-family:inherit}
   button.limpiar:active{background:var(--fondo)}
   .conteo{margin:14px 2px 0;font-weight:700;color:var(--azul-oscuro);font-size:.98rem}
+  .etiquetas-secciones{display:flex;gap:10px;margin-top:14px}
+  .etiqueta-seccion{flex:1;padding:12px 10px;border-radius:14px;border:1.5px solid var(--borde);background:#fff;color:var(--azul-oscuro);font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer;text-align:center;line-height:1.35}
+  .etiqueta-seccion .numero{display:block;font-size:1.5rem;line-height:1.1}
+  .etiqueta-seccion.antiguas{background:#fff7ec;border-color:var(--naranja)}
+  .seccion-ofertas{scroll-margin-top:76px}
   .pasos{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
   .paso{display:flex;gap:11px;align-items:flex-start;background:#f0fafc;border:1.5px solid var(--aqua);border-radius:12px;padding:12px 14px;font-size:.96rem}
   .paso .num{flex:0 0 auto;width:27px;height:27px;border-radius:50%;background:var(--azul-oscuro);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.92rem}
@@ -93,6 +98,13 @@
   .ats-llamado a.boton-secundario{border:0}
   footer{text-align:center;padding:6px 18px 112px;color:var(--suave);font-size:.95rem}
   footer a{color:var(--azul-oscuro);font-weight:800;text-decoration:none}
+  #acceso-dueno{cursor:pointer}
+  .form-acceso{max-width:360px;margin:14px auto 0}
+  .form-acceso[hidden]{display:none}
+  .form-acceso input{width:100%;padding:12px 14px;font-size:1rem;border:1.5px solid var(--borde);border-radius:11px;background:#fff;color:var(--texto);outline:none;font-family:inherit;text-align:center}
+  .form-acceso button{width:100%;margin-top:10px;padding:12px;border:0;border-radius:11px;background:var(--azul-oscuro);color:#fff;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+  .bloque.dueno{background:#fff7ec;border:1.5px solid var(--naranja);border-radius:12px;padding:12px 14px}
+  .bloque.dueno a{color:var(--azul-oscuro);font-weight:800;overflow-wrap:anywhere}
   /* Botón flotante de WhatsApp, igual que en la página ATS: siempre visible */
   a.whatsapp-flotante{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:999;width:60px;height:60px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.28);text-decoration:none}
   a.whatsapp-flotante:active{background:#1eb85a}
@@ -182,7 +194,10 @@
 
 </main>
 <footer>
-  El Asistente Digital · WhatsApp <a href="https://wa.me/18294256997" target="_blank" rel="noopener">+1 829-425-6997</a>
+  <span id="acceso-dueno" title="El Asistente Digital">El Asistente Digital</span> · WhatsApp <a href="https://wa.me/18294256997" target="_blank" rel="noopener">+1 829-425-6997</a>
+  <form class="form-acceso" id="form-acceso" hidden>
+    <input type="password" id="codigo-acceso" autocomplete="off" aria-label="Código">
+  </form>
 </footer>
 
 <a class="whatsapp-flotante" href="https://wa.me/18294256997?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20ofertas%20de%20empleo%20y%20quiero%20orientarme" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp" title="Escríbenos por WhatsApp">
@@ -208,6 +223,7 @@ const PRECIO_RD = 50;
 const PRECIO_RD_ANTIGUA = 25;
 const DIAS_ACTIVA = 15;
 const DIAS_MAXIMO = 31;
+let CONTACTOS_DUENO = null;
 
 const PUESTOS = [
   "Vendedor / Representante de ventas",
@@ -518,6 +534,28 @@ function tarjetaOferta(oferta, esAntigua) {
     tarjeta.appendChild(bloque);
   }
 
+  if (CONTACTOS_DUENO && CONTACTOS_DUENO[oferta.codigo]) {
+    const contacto = CONTACTOS_DUENO[oferta.codigo];
+    const bloque = crearElemento("div", "bloque dueno");
+    bloque.appendChild(crearElemento("h4", "", "Contacto para aplicar"));
+    const lineas = [];
+    if (contacto.correo_aplicacion) lineas.push("Correo: " + contacto.correo_aplicacion);
+    if (contacto.telefono_aplicacion) lineas.push("Teléfono: " + contacto.telefono_aplicacion);
+    if (contacto.whatsapp_aplicacion) lineas.push("WhatsApp: " + contacto.whatsapp_aplicacion);
+    if (lineas.length) bloque.appendChild(crearElemento("p", "", lineas.join("\n")));
+    const urlFuente = contacto.url_fuente || contacto.fuente_url || contacto.enlace_aplicacion;
+    if (urlFuente) {
+      const parrafo = crearElemento("p", "");
+      const enlace = crearElemento("a", "", "Ver la oferta en su fuente");
+      enlace.href = urlFuente;
+      enlace.target = "_blank";
+      enlace.rel = "noopener";
+      parrafo.appendChild(enlace);
+      bloque.appendChild(parrafo);
+    }
+    tarjeta.appendChild(bloque);
+  }
+
   const boton = crearElemento("a", "whatsapp", "Quiero aplicar: información por RD$" + precio);
   boton.href = enlaceWhatsApp(mensajeWhatsAppOferta(oferta));
   boton.target = "_blank";
@@ -528,6 +566,7 @@ function tarjetaOferta(oferta, esAntigua) {
 
 function seccionOfertas(titulo, ofertas, esAntigua) {
   const seccion = crearElemento("section", "seccion-ofertas " + (esAntigua ? "antiguas" : "recientes"));
+  seccion.id = esAntigua ? "seccion-antiguas" : "seccion-activas";
   const cabeza = crearElemento("div", "titulo-seccion");
   cabeza.appendChild(crearElemento("h2", "", titulo));
   cabeza.appendChild(crearElemento("span", "cantidad",
@@ -656,6 +695,24 @@ function iniciarPagina() {
     conteo.textContent = clasificacion.total === 1
       ? "1 oferta encontrada en Santo Domingo."
       : clasificacion.total + " ofertas encontradas en Santo Domingo.";
+    const etiquetas = crearElemento("div", "etiquetas-secciones");
+    const etiquetaActivas = crearElemento("button", "etiqueta-seccion");
+    etiquetaActivas.type = "button";
+    etiquetaActivas.appendChild(crearElemento("span", "numero", String(clasificacion.activas.length)));
+    etiquetaActivas.appendChild(document.createTextNode("Ofertas activas (15 días o menos)"));
+    etiquetaActivas.addEventListener("click", function () {
+      document.getElementById("seccion-activas").scrollIntoView({ behavior: "smooth" });
+    });
+    const etiquetaAntiguas = crearElemento("button", "etiqueta-seccion antiguas");
+    etiquetaAntiguas.type = "button";
+    etiquetaAntiguas.appendChild(crearElemento("span", "numero", String(clasificacion.aunSeBuscan.length)));
+    etiquetaAntiguas.appendChild(document.createTextNode("Aún se buscan (16 a 31 días)"));
+    etiquetaAntiguas.addEventListener("click", function () {
+      document.getElementById("seccion-antiguas").scrollIntoView({ behavior: "smooth" });
+    });
+    etiquetas.appendChild(etiquetaActivas);
+    etiquetas.appendChild(etiquetaAntiguas);
+    resultados.appendChild(etiquetas);
     resultados.appendChild(seccionOfertas(
       "Ofertas activas (15 días o menos)", clasificacion.activas, false));
     resultados.appendChild(seccionOfertas(
@@ -716,6 +773,44 @@ function iniciarPagina() {
   if (panelPlan && botonCerrarPanel) {
     window.setTimeout(function () { panelPlan.hidden = false; }, 30000);
     botonCerrarPanel.addEventListener("click", function () { panelPlan.hidden = true; });
+  }
+
+  /* Acceso discreto de dueño: al presionar el texto del pie se pide el
+     código. Los contactos solo llegan si Supabase valida el código;
+     sin código correcto no aparece nada. */
+  const accesoDueno = document.getElementById("acceso-dueno");
+  const formAcceso = document.getElementById("form-acceso");
+  const codigoAcceso = document.getElementById("codigo-acceso");
+  if (accesoDueno && formAcceso && codigoAcceso) {
+    accesoDueno.addEventListener("click", function () {
+      formAcceso.hidden = !formAcceso.hidden;
+      if (!formAcceso.hidden) codigoAcceso.focus();
+    });
+    formAcceso.addEventListener("submit", async function (evento) {
+      evento.preventDefault();
+      try {
+        const respuesta = await fetch(SUPABASE_URL + "/rest/v1/rpc/ofertas_contactos_dueno", {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ codigo_acceso: codigoAcceso.value })
+        });
+        if (!respuesta.ok) return;
+        const filas = await respuesta.json();
+        if (!Array.isArray(filas) || filas.length === 0) return;
+        CONTACTOS_DUENO = {};
+        filas.forEach(function (fila) { CONTACTOS_DUENO[fila.codigo] = fila.contacto; });
+        formAcceso.hidden = true;
+        codigoAcceso.value = "";
+        pintar();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (error) {
+        /* Sin acceso válido no aparece nada. */
+      }
+    });
   }
 
   cargarOfertas();
