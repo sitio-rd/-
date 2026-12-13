@@ -34,6 +34,10 @@
   .btn .desc{display:block;font-size:.92rem;color:#eaf7fa;margin-top:2px}
   .btn .precio{flex:0 0 auto;background:var(--naranja);color:#fff;font-weight:800;font-size:.88rem;padding:5px 11px;border-radius:999px;white-space:nowrap}
   .btn .flecha{flex:0 0 auto;font-size:1.3rem;font-weight:800;color:rgba(255,255,255,.85)}
+  .btn.con-foto{background-size:cover;background-position:center;position:relative;overflow:hidden;
+    text-shadow:0 1px 8px rgba(10,45,66,.65);min-height:86px}
+  .btn.con-foto .icono{background:rgba(255,255,255,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .btn.con-foto .desc{color:#fff}
   .btn.destacado{background:linear-gradient(135deg,rgba(21,90,131,.94),rgba(43,127,171,.90))}
   .btn.whatsapp{background:linear-gradient(135deg,rgba(18,140,74,.94),rgba(31,170,85,.90));box-shadow:0 4px 14px rgba(31,170,85,.32)}
   .btn.instagram{background:linear-gradient(135deg,rgba(131,58,180,.92),rgba(253,29,29,.88) 55%,rgba(252,176,69,.90))}
@@ -187,7 +191,12 @@
       ? '<span class="precio">' + esc(b.precio) + '</span>'
       : '<span class="flecha">›</span>';
     var desc = b.descripcion ? '<span class="desc">' + esc(b.descripcion) + '</span>' : "";
-    return '<a class="' + clases + '" href="' + esc(b.url) + '">'
+    var estilo = "";
+    if (b.foto_url && /^https:\/\//.test(b.foto_url)) {
+      clases += " con-foto";
+      estilo = ' style="background-image:linear-gradient(100deg,rgba(21,90,131,.82),rgba(43,127,171,.62) 55%,rgba(63,188,210,.45)),url(&quot;' + esc(b.foto_url) + '&quot;)"';
+    }
+    return '<a class="' + clases + '" href="' + esc(b.url) + '"' + estilo + '>'
       + iconoHtml(b.icono)
       + '<span class="txt"><span class="titulo">' + esc(b.titulo) + '</span>' + desc + '</span>'
       + derecha + '</a>';
