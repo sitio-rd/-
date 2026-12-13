@@ -193,6 +193,36 @@
   html.con-foto button.copiar-contacto,html.con-foto .ventana-ofertas .cerrar-ventana,
   html.con-foto .panel-plan button.cerrar-panel{background:rgba(255,255,255,.88)}
   html.con-foto footer{color:#fff;text-shadow:0 1px 8px rgba(10,45,66,.65)}
+
+  /* Legibilidad sobre la foto (correccion Jason 2026-12-12): ningun texto
+     suelto queda directo sobre la fotografia sin respaldo. */
+  html.con-foto body{overflow-x:clip}
+  html.con-foto img{max-width:100%}
+  html.con-foto input,html.con-foto select,html.con-foto textarea{max-width:100%;min-width:0}
+  html.con-foto input[type=date]{width:100%;min-width:0}
+  html.con-foto footer a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+  html.con-foto .guardado{color:#fff;font-weight:700;text-shadow:0 1px 8px rgba(10,45,66,.7)}
+  html.con-foto .guardado b{color:#fff}
+  html.con-foto .cargando{color:#fff;text-shadow:0 1px 8px rgba(10,45,66,.7)}
+  html.con-foto .seccion-ofertas .titulo-seccion,html.con-foto .dia-head{
+    background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.65);
+    border-radius:14px;padding:10px 14px;margin:0 0 10px;
+    box-shadow:0 8px 24px rgba(10,45,66,.20);
+    backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
+  html.con-foto .etiquetas-secciones{
+    background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.65);
+    border-radius:999px;padding:7px 10px;width:fit-content;max-width:100%;flex-wrap:wrap;
+    box-shadow:0 8px 24px rgba(10,45,66,.20);
+    backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
+  html.con-foto .etiquetas-secciones .separador{color:var(--azul-oscuro)}
+  html.con-foto .seccion-vacia,html.con-foto .modelos-vacio{
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  html.con-foto .card.ats-llamado{
+    background:linear-gradient(135deg,rgba(21,90,131,.95),rgba(43,127,171,.92) 65%,rgba(63,188,210,.88))}
+  html.con-foto .rec-seccion{background:rgba(253,241,239,.90);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  html.con-foto button.borrar-datos{background:rgba(255,255,255,.90)}
 </style>
 <script id="fondo-supabase-js">
 (function(){

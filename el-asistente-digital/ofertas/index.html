@@ -50,13 +50,14 @@
   #buscador .sec-head h2{font-size:1.05rem}
   #buscador .hint{display:none}
   #buscador label{margin:8px 0 4px;font-size:.88rem}
-  #buscador input[type=search],#buscador select,#buscador input[type=date]{padding:9px 10px;font-size:.95rem;border-radius:9px}
+  #buscador input[type=search],#buscador select{padding:9px 10px;font-size:.95rem;border-radius:9px}
+  #buscador input[type=date]{padding:9px 6px;font-size:.9rem;border-radius:9px;min-width:0}
   .buscador-fila{display:flex;gap:8px;align-items:flex-end}
   .buscador-fila .campo{flex:0 0 calc(50% - 4px);min-width:0}
   button.limpiar{flex:0 0 auto;padding:9px 14px;border:1.5px solid var(--aqua);border-radius:9px;background:#fff;color:var(--azul-oscuro);font-size:.92rem;font-weight:800;cursor:pointer;font-family:inherit}
-  .fechas-fila{display:flex;gap:8px}
-  .fechas-fila .campo{flex:1;min-width:0}
-  .fechas-fila input[type=date]{width:100%;border:1.5px solid var(--borde);background:#fbfdfe;color:var(--texto);outline:none;font-family:inherit}
+  .fechas-fila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .fechas-fila .campo{min-width:0}
+  .fechas-fila input[type=date]{width:100%;min-width:0;max-width:100%;border:1.5px solid var(--borde);background:#fbfdfe;color:var(--texto);outline:none;font-family:inherit}
   .rangos-rapidos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .rangos-rapidos button{padding:5px 11px;border-radius:999px;border:1.5px solid var(--aqua);background:#fff;color:var(--azul-oscuro);font-family:inherit;font-weight:700;font-size:.82rem;cursor:pointer}
   .rangos-rapidos button.activo{background:var(--azul-oscuro);color:#fff;border-color:var(--azul-oscuro)}
@@ -66,7 +67,7 @@
   .etiquetas-secciones{display:flex;align-items:center;gap:8px;margin-top:14px}
   .etiqueta-seccion{padding:5px 14px;border-radius:999px;border:0;background:var(--verde);color:#fff;font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer}
   .etiqueta-seccion.antiguas{background:var(--amarillo)}
-  .etiquetas-secciones .separador{font-weight:800;color:var(--muted)}
+  .etiquetas-secciones .separador{font-weight:800;color:var(--azul-oscuro)}
   .seccion-ofertas{scroll-margin-top:76px}
   .pasos{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
   .paso{display:flex;gap:11px;align-items:flex-start;background:#f0fafc;border:1.5px solid var(--aqua);border-radius:12px;padding:12px 14px;font-size:.96rem}
@@ -197,6 +198,36 @@
   html.con-foto button.copiar-contacto,html.con-foto .ventana-ofertas .cerrar-ventana,
   html.con-foto .panel-plan button.cerrar-panel{background:rgba(255,255,255,.88)}
   html.con-foto footer{color:#fff;text-shadow:0 1px 8px rgba(10,45,66,.65)}
+
+  /* Legibilidad sobre la foto (correccion Jason 2026-12-12): ningun texto
+     suelto queda directo sobre la fotografia sin respaldo. */
+  html.con-foto body{overflow-x:clip}
+  html.con-foto img{max-width:100%}
+  html.con-foto input,html.con-foto select,html.con-foto textarea{max-width:100%;min-width:0}
+  html.con-foto input[type=date]{width:100%;min-width:0}
+  html.con-foto footer a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+  html.con-foto .guardado{color:#fff;font-weight:700;text-shadow:0 1px 8px rgba(10,45,66,.7)}
+  html.con-foto .guardado b{color:#fff}
+  html.con-foto .cargando{color:#fff;text-shadow:0 1px 8px rgba(10,45,66,.7)}
+  html.con-foto .seccion-ofertas .titulo-seccion,html.con-foto .dia-head{
+    background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.65);
+    border-radius:14px;padding:10px 14px;margin:0 0 10px;
+    box-shadow:0 8px 24px rgba(10,45,66,.20);
+    backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
+  html.con-foto .etiquetas-secciones{
+    background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.65);
+    border-radius:999px;padding:7px 10px;width:fit-content;max-width:100%;flex-wrap:wrap;
+    box-shadow:0 8px 24px rgba(10,45,66,.20);
+    backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
+  html.con-foto .etiquetas-secciones .separador{color:var(--azul-oscuro)}
+  html.con-foto .seccion-vacia,html.con-foto .modelos-vacio{
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  html.con-foto .card.ats-llamado{
+    background:linear-gradient(135deg,rgba(21,90,131,.95),rgba(43,127,171,.92) 65%,rgba(63,188,210,.88))}
+  html.con-foto .rec-seccion{background:rgba(253,241,239,.90);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  html.con-foto button.borrar-datos{background:rgba(255,255,255,.90)}
 </style>
 <script id="fondo-supabase-js">
 (function(){
