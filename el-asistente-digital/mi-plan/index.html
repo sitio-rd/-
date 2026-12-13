@@ -162,6 +162,71 @@
     .oferta{padding:20px 17px 20px 19px}
   }
 </style>
+<!-- Fondo con fotografia controlado desde Supabase (orden de Jason 2026-12-12).
+     La foto se cambia en Supabase > Table Editor > configuracion_paginas,
+     clave fondo_url, sin tocar GitHub. Si Supabase o la foto fallan,
+     la pagina queda con su fondo solido de siempre. -->
+<style id="fondo-supabase-css">
+  html.con-foto body{background:#155A83}
+  html.con-foto body::before{content:"";position:fixed;inset:0;z-index:-1;
+    background:linear-gradient(165deg,
+      rgba(21,90,131,calc(.72*var(--fondo-ov,1))),
+      rgba(43,127,171,calc(.55*var(--fondo-ov,1))) 45%,
+      rgba(63,188,210,calc(.42*var(--fondo-ov,1))) 75%,
+      rgba(150,212,221,calc(.50*var(--fondo-ov,1)))),
+      var(--fondo-foto) var(--fondo-pos,center top)/cover no-repeat}
+  html.con-foto header{background:linear-gradient(135deg,rgba(21,90,131,.55),rgba(43,127,171,.38) 60%,rgba(63,188,210,.30));
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  html.con-foto header h1,html.con-foto header p,html.con-foto header .subtitulo{text-shadow:0 2px 10px rgba(10,45,66,.55)}
+  html.con-foto header .logo{background:rgba(255,255,255,.90);border:1px solid rgba(255,255,255,.65);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  html.con-foto .card,html.con-foto .oferta,html.con-foto .panel-plan,
+  html.con-foto .ventana-ofertas,html.con-foto .pestanas,
+  html.con-foto .rec-seccion .rec-card,html.con-foto .rec-seccion .rec-estado{
+    background:rgba(255,255,255,.80);border-color:rgba(255,255,255,.60);
+    box-shadow:0 8px 28px rgba(10,45,66,.22);
+    backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
+  html.con-foto .card.recuperar,html.con-foto .card.modo{
+    background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(242,251,252,.78))}
+  html.con-foto .oferta.aplicada{background:linear-gradient(180deg,rgba(251,255,252,.88),rgba(242,251,245,.80))}
+  html.con-foto .sec-toggle{background:transparent}
+  html.con-foto .sec-toggle:active{background:rgba(242,251,252,.65)}
+  html.con-foto input,html.con-foto select,html.con-foto textarea,
+  html.con-foto .resultado-busqueda{background:rgba(255,255,255,.96)}
+  html.con-foto button.secundario,html.con-foto button.limpiar,
+  html.con-foto .rangos-rapidos button,html.con-foto a.boton-secundario,
+  html.con-foto button.copiar-contacto,html.con-foto .ventana-ofertas .cerrar-ventana,
+  html.con-foto .panel-plan button.cerrar-panel{background:rgba(255,255,255,.88)}
+  html.con-foto footer{color:#fff;text-shadow:0 1px 8px rgba(10,45,66,.65)}
+</style>
+<script id="fondo-supabase-js">
+(function(){
+  var SUPABASE_URL="https://iogkqxlnejcrztwhntec.supabase.co";
+  var SUPABASE_KEY="sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT";
+  fetch(SUPABASE_URL+"/rest/v1/configuracion_paginas?select=clave,valor",{
+    headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}
+  }).then(function(r){
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(filas){
+    var cfg={};
+    (filas||[]).forEach(function(f){cfg[f.clave]=f.valor;});
+    var url=cfg.fondo_url;
+    if(!url || !/^https:\/\//.test(url)) return;
+    var img=new Image();
+    img.onload=function(){
+      var raiz=document.documentElement;
+      raiz.style.setProperty("--fondo-foto",'url("'+url.replace(/"/g,"%22")+'")');
+      var ov=parseFloat(cfg.fondo_opacidad);
+      if(!isNaN(ov)) raiz.style.setProperty("--fondo-ov",String(Math.max(0,Math.min(1.5,ov))));
+      if(cfg.fondo_posicion && /^[a-z0-9% ]+$/i.test(cfg.fondo_posicion))
+        raiz.style.setProperty("--fondo-pos",cfg.fondo_posicion);
+      raiz.classList.add("con-foto");
+    };
+    img.src=url;
+  }).catch(function(){/* sin foto: queda el fondo solido de la pagina */});
+})();
+</script>
 </head>
 <body>
 <header>
