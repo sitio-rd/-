@@ -92,8 +92,8 @@ const SUPABASE_URL="https://iogkqxlnejcrztwhntec.supabase.co";
 const SUPABASE_KEY="sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT";
 const PERSONAJES=["Hombre 18","Mujer 18","Hombre 30","Mujer 30","Hombre 50","Mujer 50"];
 const TIPOS={publicacion:"Publicación",video:"Video",historia:"Historia / estado"};
-let CLAVE="";
-async function rpc(n,c){const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+n,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(c)});if(!r.ok)throw new Error("rpc");return r.json();}
+let CLAVE="";let ultimaCarga=0;let ocultaDesde=0;
+async function rpc(n,c){const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+n,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(c),cache:"no-store"});if(!r.ok)throw new Error("rpc");return r.json();}
 function el(t,cl,tx){const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e;}
 function media(p){
  let items=(Array.isArray(p.imagenes)?p.imagenes:[]).map(x=>typeof x==="string"?{ver:x,descargar:x,tipo:"imagen",nombre:"archivo"}:x);
@@ -104,8 +104,8 @@ function media(p){
  const g=el("div","media");
  items.forEach(it=>{
    const fig=document.createElement("figure");
-   if(it.tipo==="video"){const v=document.createElement("video");v.src=it.reproducir||it.descargar;if(it.ver)v.poster=it.ver;v.controls=true;v.playsInline=true;v.preload="metadata";fig.appendChild(v);}
-   else{const i=document.createElement("img");i.src=it.ver;i.alt=it.nombre||p.titulo;i.loading="lazy";fig.appendChild(i);}
+   if(it.tipo==="video"){const v=document.createElement("video");v.src=it.reproducir||it.descargar;if(it.ver)v.poster=it.ver+(it.ver.includes("?")?"&":"?")+"v="+Date.now();v.controls=true;v.playsInline=true;v.preload="metadata";fig.appendChild(v);}
+   else{const i=document.createElement("img");i.src=it.ver+(it.ver.includes("?")?"&":"?")+"v="+Date.now();i.alt=it.nombre||p.titulo;i.loading="lazy";fig.appendChild(i);}
    const a=el("a","descargar","⬇ Descargar");a.href=it.descargar;a.target="_blank";a.rel="noopener";
    fig.appendChild(document.createElement("br"));fig.appendChild(a);g.appendChild(fig);
  });
@@ -114,7 +114,7 @@ function media(p){
 function tarjeta(p){
  const hoy=new Date().toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"});
  const esPrioridad=!!p.prioridad&&p.prioridad_fecha===hoy&&p.estado!=="publicada";
- const d=el("details","tarjeta"+(esPrioridad?" prioritaria":""));
+ const d=el("details","tarjeta"+(esPrioridad?" prioritaria":""));d.dataset.id=p.id;
  const s=document.createElement("summary");
  const chk=document.createElement("input");chk.type="checkbox";chk.className="sel";chk.dataset.id=p.id;chk.title="Seleccionar para eliminar";
  chk.addEventListener("click",e=>e.stopPropagation());
@@ -267,6 +267,9 @@ async function entrar(claveGuardada){
  localStorage.setItem("aprobaciones-clave",CLAVE);
  document.getElementById("acceso").hidden=true;document.getElementById("contenido").hidden=false;
  const pend=document.getElementById("pendientes"),pub=document.getElementById("publicadas");
+ const abiertas=new Set([...document.querySelectorAll("details.tarjeta[open]")].map(x=>x.dataset.id));
+ const scrollY=window.scrollY;
+ pend.replaceChildren();pub.replaceChildren();
  const hoy2=new Date().toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"});
  const pendientes=filas.filter(p=>p.estado!=="publicada").sort((a,b)=>((b.prioridad&&b.prioridad_fecha===hoy2)?1:0)-((a.prioridad&&a.prioridad_fecha===hoy2)?1:0));
  const publicadas=filas.filter(p=>p.estado==="publicada"&&p.tipo!=="historia");
@@ -274,6 +277,9 @@ async function entrar(claveGuardada){
  pendientes.forEach(p=>pend.appendChild(tarjeta(p)));
  if(!publicadas.length)pub.appendChild(el("p","vacio","Todavía no hay publicaciones en el historial."));
  publicadas.forEach(p=>pub.appendChild(tarjeta(p)));
+ document.querySelectorAll("details.tarjeta").forEach(x=>{if(abiertas.has(x.dataset.id))x.open=true;});
+ if(abiertas.size)window.scrollTo(0,scrollY);
+ ultimaCarga=Date.now();
  cargarEstadisticas();
 }
 document.getElementById("entrar").addEventListener("click",()=>entrar());
@@ -281,5 +287,24 @@ document.getElementById("salir").addEventListener("click",()=>{localStorage.remo
 const guardada=localStorage.getItem("aprobaciones-clave");
 if(guardada)entrar(guardada);
 document.getElementById("clave").addEventListener("keydown",e=>{if(e.key==="Enter")entrar();});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+ let recargando=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+   if(recargando)return;recargando=true;
+   const ultimo=Number(sessionStorage.getItem('aprobaciones-sw-recarga')||0);
+   if(Date.now()-ultimo>10000){sessionStorage.setItem('aprobaciones-sw-recarga',String(Date.now()));location.reload();}
+ });
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+   reg.update().catch(()=>{});
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{});});
+ }).catch(()=>{});
+}
+// La app instalada no recarga al reabrirse: al volver, refrescar datos e imagenes.
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){ocultaDesde=Date.now();return;}
+ if(CLAVE&&ocultaDesde&&Date.now()-ocultaDesde>5000&&Date.now()-ultimaCarga>5000)entrar(CLAVE);
+});
+window.addEventListener('pageshow',e=>{
+ if(e.persisted&&CLAVE&&Date.now()-ultimaCarga>5000)entrar(CLAVE);
+});
 </script></body></html>
