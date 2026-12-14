@@ -64,6 +64,15 @@ button:disabled{opacity:.55}
 .btn-corregir{width:100%;margin-top:10px;background:var(--m);color:#fff}
 .estado{font-weight:800;color:var(--o);margin-top:12px}
 .salir{display:block;margin:18px auto 0;background:transparent;color:var(--m);font-size:.95rem;padding:8px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+.stat{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 18px rgba(21,90,131,.12);border:1px solid rgba(150,212,221,.5);text-align:center}
+.stat b{display:block;font-size:1.7rem;color:var(--o)}
+.stat span{color:#456;font-weight:700;font-size:.9rem}
+.stats-tabla{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 18px rgba(21,90,131,.12)}
+.stats-tabla th,.stats-tabla td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--f);font-size:.94rem;word-break:break-all}
+.stats-tabla th{background:var(--o);color:#fff}
+.stats-tabla td.num,.stats-tabla th.num{text-align:right;white-space:nowrap}
+.stats-nota{color:#456;text-align:center;line-height:1.55;padding:10px 6px}
 </style></head><body>
 <header><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital">
 <h1>Aprobaciones de contenido</h1><p>Sugerencias para tu visto bueno e historial publicado</p></header>
@@ -72,9 +81,10 @@ button:disabled{opacity:.55}
 <input type="password" id="clave" autocomplete="current-password" placeholder="Escribe tu clave">
 <button class="btn-entrar" id="entrar">Entrar</button><p class="error" id="error"></p></section>
 <div id="contenido" hidden>
-<nav class="tabs"><button id="tab-sugerencias" class="activa">💡 Sugerencias</button><button id="tab-historial">🗂️ Historial</button></nav>
+<nav class="tabs"><button id="tab-sugerencias" class="activa">💡 Sugerencias</button><button id="tab-historial">🗂️ Historial</button><button id="tab-estadisticas">📊 Estadísticas</button></nav>
 <section id="panel-sugerencias"><button class="barra-eliminar" id="eliminar-pendientes"></button><div id="pendientes"></div></section>
 <section id="panel-historial" hidden><button class="barra-eliminar" id="eliminar-publicadas"></button><div id="publicadas"></div></section>
+<section id="panel-estadisticas" hidden><div id="estadisticas"><p class="stats-nota">Conectando con Microsoft Clarity…</p></div></section>
 <button class="salir" id="salir">Cerrar sesión</button>
 </div></main>
 <script>
@@ -199,13 +209,56 @@ async function eliminarSeleccionadas(contenedor){
 document.getElementById("eliminar-pendientes").addEventListener("click",()=>eliminarSeleccionadas("pendientes"));
 document.getElementById("eliminar-publicadas").addEventListener("click",()=>eliminarSeleccionadas("publicadas"));
 function pestana(cual){
- document.getElementById("tab-sugerencias").classList.toggle("activa",cual==="sugerencias");
- document.getElementById("tab-historial").classList.toggle("activa",cual==="historial");
- document.getElementById("panel-sugerencias").hidden=cual!=="sugerencias";
- document.getElementById("panel-historial").hidden=cual!=="historial";
+ ["sugerencias","historial","estadisticas"].forEach(k=>{
+  document.getElementById("tab-"+k).classList.toggle("activa",cual===k);
+  document.getElementById("panel-"+k).hidden=cual!==k;
+ });
 }
 document.getElementById("tab-sugerencias").addEventListener("click",()=>pestana("sugerencias"));
 document.getElementById("tab-historial").addEventListener("click",()=>pestana("historial"));
+document.getElementById("tab-estadisticas").addEventListener("click",()=>pestana("estadisticas"));
+function metrica(lista,nombre){const m=(lista||[]).find(x=>x.metricName===nombre);return m&&Array.isArray(m.information)?m.information:[];}
+function num(v){const n=parseFloat(v);return isNaN(n)?0:n;}
+function fmtSeg(s){s=Math.round(num(s));if(s<60)return s+" s";const m=Math.floor(s/60);return m+" min "+(s%60)+" s";}
+async function cargarEstadisticas(){
+ const cont=document.getElementById("estadisticas");
+ let filas;try{filas=await rpc("estadisticas_listar",{codigo_acceso:CLAVE});}catch(e){cont.replaceChildren(el("p","stats-nota","No se pudo conectar. Revisa tu internet."));return;}
+ if(!Array.isArray(filas)||!filas.length){cont.replaceChildren(el("p","stats-nota","📊 Conectando con Microsoft Clarity. En cuanto se genere el token de datos, aquí verás sesiones, usuarios, tiempo, scroll y clics de los últimos 3 días, sin iniciar sesión en Clarity."));return;}
+ const snap=filas[0],datos=snap.datos||{};
+ const trafico=metrica(datos.totales,"Traffic")[0]||{};
+ const tiempo=metrica(datos.totales,"EngagementTime")[0]||{};
+ const scroll=metrica(datos.totales,"ScrollDepth")[0]||{};
+ const clics=nombre=>metrica(datos.totales,nombre).reduce((a,r)=>a+num(r.subTotal),0);
+ const grid=el("div","stats-grid");
+ [["Sesiones",Math.round(num(trafico.totalSessionCount))],["Usuarios",Math.round(num(trafico.distinctUserCount))],
+  ["Tiempo activo",fmtSeg(tiempo.activeTime)],["Scroll promedio",Math.round(num(scroll.averageScrollDepth))+"%"],
+  ["Clics muertos",Math.round(clics("DeadClickCount"))],["Clics de frustración",Math.round(clics("RageClickCount"))]]
+ .forEach(([et,val])=>{const d=el("div","stat");d.appendChild(el("b",null,String(val)));d.appendChild(el("span",null,et));grid.appendChild(d);});
+ const frag=document.createDocumentFragment();
+ frag.appendChild(el("p","stats-nota","Últimos 3 días · actualizado "+new Date(snap.creado_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo"})));
+ frag.appendChild(grid);
+ const porUrl={};
+ metrica(datos.por_pagina,"Traffic").forEach(r=>{if(r.URL)porUrl[r.URL]={sesiones:num(r.totalSessionCount),usuarios:num(r.distinctUserCount)};});
+ metrica(datos.por_pagina,"ScrollDepth").forEach(r=>{if(r.URL&&porUrl[r.URL])porUrl[r.URL].scroll=num(r.averageScrollDepth);});
+ const urls=Object.keys(porUrl).sort((a,b)=>porUrl[b].sesiones-porUrl[a].sesiones);
+ if(urls.length){
+  frag.appendChild(el("h3",null,"Por página"));
+  const tabla=el("table","stats-tabla");
+  const thead=document.createElement("thead"),tr=document.createElement("tr");
+  ["Página","Sesiones","Usuarios","Scroll"].forEach((h,i)=>{const th=el("th",i?"num":null,h);tr.appendChild(th);});
+  thead.appendChild(tr);tabla.appendChild(thead);
+  const tbody=document.createElement("tbody");
+  urls.forEach(u=>{const fila=document.createElement("tr");
+   fila.appendChild(el("td",null,u.replace("https://sitio-rd.github.io/-","")));
+   fila.appendChild(el("td","num",String(Math.round(porUrl[u].sesiones))));
+   fila.appendChild(el("td","num",String(Math.round(porUrl[u].usuarios))));
+   fila.appendChild(el("td","num",porUrl[u].scroll!=null?Math.round(porUrl[u].scroll)+"%":"—"));
+   tbody.appendChild(fila);});
+  tabla.appendChild(tbody);frag.appendChild(tabla);
+ }
+ frag.appendChild(el("p","stats-nota","Grabaciones y mapas de calor se ven en Microsoft Clarity."));
+ cont.replaceChildren(frag);
+}
 async function entrar(claveGuardada){
  const error=document.getElementById("error");error.textContent="";
  CLAVE=claveGuardada||document.getElementById("clave").value;
@@ -221,6 +274,7 @@ async function entrar(claveGuardada){
  pendientes.forEach(p=>pend.appendChild(tarjeta(p)));
  if(!publicadas.length)pub.appendChild(el("p","vacio","Todavía no hay publicaciones en el historial."));
  publicadas.forEach(p=>pub.appendChild(tarjeta(p)));
+ cargarEstadisticas();
 }
 document.getElementById("entrar").addEventListener("click",()=>entrar());
 document.getElementById("salir").addEventListener("click",()=>{localStorage.removeItem("aprobaciones-clave");location.reload();});
