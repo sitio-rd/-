@@ -75,6 +75,13 @@ button:disabled{opacity:.55}
 .stats-tabla th{background:var(--o);color:#fff}
 .stats-tabla td.num,.stats-tabla th.num{text-align:right;white-space:nowrap}
 .stats-nota{color:#456;text-align:center;line-height:1.55;padding:10px 6px}
+.stats-pagina .sesiones{flex:none;text-align:right;color:var(--o);font-weight:800;line-height:1.15}
+.stats-pagina .sesiones b{display:block;font-size:1.35rem}
+.stats-pagina .sesiones span{color:#456;font-size:.78rem;font-weight:700}
+.stats-pagina .stats-grid{margin:0}
+.stats-pagina .stat{padding:12px 8px}
+.stats-pagina .stat b{font-size:1.25rem}
+.stats-enlace{display:inline-block;margin-top:14px;color:var(--m);font-weight:800;text-decoration:none;word-break:break-all}
 </style></head><body>
 <header><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital">
 <h1>Aprobaciones de contenido</h1><p>Sugerencias para tu visto bueno e historial publicado</p></header>
@@ -251,27 +258,46 @@ async function cargarEstadisticas(){
   ["Clics muertos",Math.round(clics("DeadClickCount"))],["Clics de frustración",Math.round(clics("RageClickCount"))]]
  .forEach(([et,val])=>{const d=el("div","stat");d.appendChild(el("b",null,String(val)));d.appendChild(el("span",null,et));grid.appendChild(d);});
  const frag=document.createDocumentFragment();
- frag.appendChild(el("p","stats-nota","Últimos 3 días · actualizado "+new Date(snap.creado_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo"})));
+ frag.appendChild(el("p","stats-nota","Últimos 3 días · actualizado "+new Date(snap.creado_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo"})+" · Se actualiza cada 8 horas. Clarity permite 10 consultas al día; usamos 2 por corrida (6 al día)."));
  frag.appendChild(grid);
- const porUrl={};
- metrica(datos.por_pagina,"Traffic").forEach(r=>{if(r.URL)porUrl[r.URL]={sesiones:num(r.totalSessionCount),usuarios:num(r.distinctUserCount)};});
- metrica(datos.por_pagina,"ScrollDepth").forEach(r=>{if(r.URL&&porUrl[r.URL])porUrl[r.URL].scroll=num(r.averageScrollDepth);});
- const urls=Object.keys(porUrl).sort((a,b)=>porUrl[b].sesiones-porUrl[a].sesiones);
- if(urls.length){
-  frag.appendChild(el("h3",null,"Por página"));
-  const tabla=el("table","stats-tabla");
-  const thead=document.createElement("thead"),tr=document.createElement("tr");
-  ["Página","Sesiones","Usuarios","Scroll"].forEach((h,i)=>{const th=el("th",i?"num":null,h);tr.appendChild(th);});
-  thead.appendChild(tr);tabla.appendChild(thead);
-  const tbody=document.createElement("tbody");
-  urls.forEach(u=>{const fila=document.createElement("tr");
-   fila.appendChild(el("td",null,u.replace("https://sitio-rd.github.io/-","")));
-   fila.appendChild(el("td","num",String(Math.round(porUrl[u].sesiones))));
-   fila.appendChild(el("td","num",String(Math.round(porUrl[u].usuarios))));
-   fila.appendChild(el("td","num",porUrl[u].scroll!=null?Math.round(porUrl[u].scroll)+"%":"—"));
-   tbody.appendChild(fila);});
-  tabla.appendChild(tbody);frag.appendChild(tabla);
+ const PAGINAS=[["ofertas","Ofertas"],["ats","ATS"],["mi-plan","Mi plan"],["curriculo","Currículum"],["cuenta-courier","Cuenta courier"],["enlaces","Enlaces"],["aprobaciones","Aprobaciones"],["citas","Citas"]];
+ const porPagina={};
+ PAGINAS.forEach(([slug,nombre])=>porPagina[slug]={slug:slug,nombre:nombre,url:"https://sitio-rd.github.io/-/el-asistente-digital/"+slug+"/",sesiones:0,usuarios:0,tiempo:0,scrollSuma:0,scrollPeso:0,muertos:0,frustracion:0});
+ function paginaDe(url){
+  let ruta=String(url||"");
+  try{ruta=new URL(ruta).pathname;}catch(e){}
+  const partes=ruta.split("/").filter(Boolean);
+  const i=partes.indexOf("el-asistente-digital");
+  const slug=i>=0&&partes[i+1]?partes[i+1]:"otras";
+  if(!porPagina[slug])porPagina[slug]={slug:slug,nombre:slug==="otras"?"Otras páginas":slug,url:url,sesiones:0,usuarios:0,tiempo:0,scrollSuma:0,scrollPeso:0,muertos:0,frustracion:0};
+  return porPagina[slug];
  }
+ metrica(datos.por_pagina,"Traffic").forEach(r=>{if(!r.URL)return;const p=paginaDe(r.URL);p.sesiones+=num(r.totalSessionCount);p.usuarios+=num(r.distinctUserCount);});
+ metrica(datos.por_pagina,"EngagementTime").forEach(r=>{if(r.URL)paginaDe(r.URL).tiempo+=num(r.activeTime);});
+ metrica(datos.por_pagina,"ScrollDepth").forEach(r=>{if(!r.URL||r.averageScrollDepth==null)return;const p=paginaDe(r.URL);const peso=Math.max(p.sesiones,1);p.scrollSuma+=num(r.averageScrollDepth)*peso;p.scrollPeso+=peso;});
+ metrica(datos.por_pagina,"DeadClickCount").forEach(r=>{if(r.URL)paginaDe(r.URL).muertos+=num(r.subTotal);});
+ metrica(datos.por_pagina,"RageClickCount").forEach(r=>{if(r.URL)paginaDe(r.URL).frustracion+=num(r.subTotal);});
+ const paginas=Object.values(porPagina).sort((a,b)=>b.sesiones-a.sesiones||a.nombre.localeCompare(b.nombre,"es"));
+ frag.appendChild(el("h3",null,"Por página"));
+ frag.appendChild(el("p","stats-nota","Toca una página para ver su detalle. Ordenadas de mayor a menor sesiones."));
+ paginas.forEach(p=>{
+  const d=el("details","tarjeta stats-pagina");
+  const sum=document.createElement("summary");
+  const r=el("div","resumen");
+  r.appendChild(el("span","etiqueta","Página"));
+  r.appendChild(el("h3",null,p.nombre));
+  sum.appendChild(r);
+  const ses=el("div","sesiones");ses.appendChild(el("b",null,String(Math.round(p.sesiones))));ses.appendChild(el("span",null,"sesiones"));sum.appendChild(ses);
+  sum.appendChild(el("span","flecha","⌄"));
+  d.appendChild(sum);
+  const c=el("div","cuerpo");
+  const g=el("div","stats-grid");
+  [["Sesiones",Math.round(p.sesiones)],["Usuarios",Math.round(p.usuarios)],["Tiempo activo",fmtSeg(p.tiempo)],["Scroll promedio",p.scrollPeso?Math.round(p.scrollSuma/p.scrollPeso)+"%":"—"],["Clics muertos",Math.round(p.muertos)],["Clics de frustración",Math.round(p.frustracion)]]
+  .forEach(([et,val])=>{const x=el("div","stat");x.appendChild(el("b",null,String(val)));x.appendChild(el("span",null,et));g.appendChild(x);});
+  c.appendChild(g);
+  const a=el("a","stats-enlace",p.url);a.href=p.url;a.target="_blank";a.rel="noopener";c.appendChild(a);
+  d.appendChild(c);frag.appendChild(d);
+ });
  frag.appendChild(el("p","stats-nota","Grabaciones y mapas de calor se ven en Microsoft Clarity."));
  cont.replaceChildren(frag);
 }
