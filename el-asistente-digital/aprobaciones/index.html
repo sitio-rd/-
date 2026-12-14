@@ -2,6 +2,16 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aprobaciones · El Asistente Digital</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#155A83">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Asistente Digital">
+<link rel="apple-touch-icon" sizes="180x180" href="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/aprobaciones/icono-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/aprobaciones/icono-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/aprobaciones/icono-152.png">
+<link rel="icon" type="image/png" sizes="192x192" href="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/aprobaciones/icono-192.png">
 <style>
 :root{--o:#155A83;--m:#2B7FAB;--c:#3FBCD2;--a:#96D4DD;--f:#EBF7F8;--n:#FFA63D}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -12,7 +22,7 @@ header h1{margin:10px 0 2px;font-size:1.55rem;letter-spacing:-.02em}header p{mar
 main{max-width:720px;margin:0 auto;padding:18px 14px 56px}
 .card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 4px 18px rgba(21,90,131,.12);border:1px solid rgba(150,212,221,.5)}
 label{font-weight:800;color:var(--o);display:block;margin:14px 0 8px}
-input[type=password],select{width:100%;padding:15px;font-size:1.05rem;border:2px solid var(--a);border-radius:14px;background:#fff}
+input[type=password],select,textarea{width:100%;padding:15px;font-size:1.05rem;border:2px solid var(--a);border-radius:14px;background:#fff}
 button{border:0;border-radius:14px;padding:15px 18px;font-size:1.05rem;font-weight:800;cursor:pointer}
 .btn-entrar{width:100%;margin-top:14px;background:var(--n);color:#123;box-shadow:0 6px 16px rgba(255,166,61,.45)}
 .tabs{display:flex;background:#fff;border-radius:999px;padding:5px;box-shadow:0 4px 18px rgba(21,90,131,.14);margin:4px 0 18px;position:sticky;top:10px;z-index:5}
@@ -45,6 +55,8 @@ button:disabled{opacity:.55}
 .barra-eliminar{width:100%;margin:0 0 14px;background:#c0392b;color:#fff;display:none}
 .barra-eliminar.visible{display:block}
 .sel{width:26px;height:26px;flex:none;accent-color:#c0392b}
+.btn-corregir{width:100%;margin-top:10px;background:var(--m);color:#fff}
+.estado{font-weight:800;color:var(--o);margin-top:12px}
 .salir{display:block;margin:18px auto 0;background:transparent;color:var(--m);font-size:.95rem;padding:8px}
 </style></head><body>
 <header><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital">
@@ -62,7 +74,7 @@ button:disabled{opacity:.55}
 <script>
 const SUPABASE_URL="https://iogkqxlnejcrztwhntec.supabase.co";
 const SUPABASE_KEY="sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT";
-const PERSONAJES=["Hombre 18","Mujer 18","Hombre 30","Mujer 30","Hombre 50","Mujer 50","Señor del carrusel"];
+const PERSONAJES=["Hombre 18","Mujer 18","Hombre 30","Mujer 30","Hombre 50","Mujer 50"];
 const TIPOS={publicacion:"Publicación",video:"Video",historia:"Historia / estado"};
 let CLAVE="";
 async function rpc(n,c){const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+n,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(c)});if(!r.ok)throw new Error("rpc");return r.json();}
@@ -114,28 +126,45 @@ function tarjeta(p){
    c.appendChild(links);c.appendChild(bE);d.appendChild(c);return d;
  }
  let selector=null;
- if(p.tipo==="video"){
+ if(p.tipo==="video"&&p.estado==="pendiente"){
    c.appendChild(el("label",null,"Personaje"+(p.personaje_recomendado?" (recomendado: "+p.personaje_recomendado+")":"")));
    selector=document.createElement("select");
    PERSONAJES.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n+(n===p.personaje_recomendado?" · recomendado":"");selector.appendChild(o);});
    if(p.personaje_recomendado)selector.value=p.personaje_recomendado;
    c.appendChild(selector);
  }
+ const ESTADOS={pendiente:p.tipo==="historia"?"Imagen de historia esperando aprobación":p.tipo==="video"?"Idea de video esperando aprobación":"Esperando tu aprobación",aprobada_imagen:"Imagen aprobada: se está animando",animada_pendiente:"Historia animada: verifica si está correcta",idea_aprobada:"Idea aprobada: se está creando el video",video_pendiente:"Video listo: revísalo aquí",aprobada:"Aprobada: pendiente de publicar",aprobada_final:"Aprobación final: pendiente de publicar",rechazada:"No aprobada"};
+ if(ESTADOS[p.estado])c.appendChild(el("p","estado",ESTADOS[p.estado]));
  const acciones=el("div","acciones");
- const bA=el("button","btn-aprobar","Aprobar"),bR=el("button","btn-rechazar","No aprobar");
+ const bA=el("button","btn-aprobar",p.estado==="pendiente"&&p.tipo==="historia"?"Aprobar imagen":p.estado==="pendiente"&&p.tipo==="video"?"Aprobar idea":(p.estado==="animada_pendiente"||p.estado==="video_pendiente")?"Aprobar y publicar":"Aprobar"),bR=el("button","btn-rechazar","No aprobar");
  const resultado=el("p","decision","");
  async function decidir(decision){
    bA.disabled=true;bR.disabled=true;
    try{const filas=await rpc("propuestas_decidir",{codigo_acceso:CLAVE,propuesta_id:p.id,decision:decision,personaje:selector?selector.value:null});
      if(!filas.length)throw new Error("sin cambio");
-     resultado.textContent=decision==="aprobada"?"✅ Aprobada. Queda pendiente de producir/publicar.":"❌ No aprobada.";
+     const e=filas[0].estado;
+     resultado.textContent=decision!=="aprobada"?"❌ No aprobada.":e==="aprobada_imagen"?"✅ Imagen aprobada. Se anima y la animada reemplaza esta imagen aquí mismo.":e==="idea_aprobada"?"✅ Idea aprobada. Se crea el video y aparecerá aquí mismo para revisarlo.":e==="aprobada_final"?"✅ Aprobación final. Se publica en redes.":"✅ Aprobada. Queda pendiente de publicar.";
      acciones.remove();if(selector)selector.disabled=true;
    }catch(e){resultado.textContent="No se pudo guardar. Inténtalo otra vez.";bA.disabled=false;bR.disabled=false;}
  }
  bA.addEventListener("click",()=>decidir("aprobada"));
  bR.addEventListener("click",()=>decidir("rechazada"));
- acciones.appendChild(bA);acciones.appendChild(bR);
- c.appendChild(acciones);c.appendChild(resultado);c.appendChild(bE);d.appendChild(c);return d;
+ if(["pendiente","animada_pendiente","video_pendiente"].includes(p.estado)){acciones.appendChild(bA);acciones.appendChild(bR);}
+ // Campo de correcciones
+ const ta=document.createElement("textarea");ta.rows=3;ta.placeholder="¿Qué se puede mejorar? Escríbelo aquí y se regenera en esta misma tarjeta.";
+ if(p.comentario)ta.value=p.comentario;
+ const bC=el("button","btn-corregir","Enviar corrección");
+ const resC=el("p","decision","");
+ bC.addEventListener("click",async()=>{
+   if(!ta.value.trim()){resC.textContent="Escribe primero qué mejorar.";return;}
+   bC.disabled=true;
+   try{const filas=await rpc("propuestas_comentar",{codigo_acceso:CLAVE,propuesta_id:p.id,texto_comentario:ta.value});
+     if(!filas.length)throw new Error("sin cambio");
+     resC.textContent="✅ Corrección enviada. Se regenera y se reemplaza aquí mismo.";
+   }catch(e){resC.textContent="No se pudo enviar. Inténtalo otra vez.";}
+   bC.disabled=false;
+ });
+ c.appendChild(acciones);c.appendChild(resultado);c.appendChild(el("label",null,"Correcciones"));c.appendChild(ta);c.appendChild(bC);c.appendChild(resC);c.appendChild(bE);d.appendChild(c);return d;
 }
 function seleccionadas(contenedor){return [...document.querySelectorAll("#"+contenedor+" .sel:checked")];}
 function actualizarBarras(){
@@ -174,7 +203,7 @@ async function entrar(claveGuardada){
  localStorage.setItem("aprobaciones-clave",CLAVE);
  document.getElementById("acceso").hidden=true;document.getElementById("contenido").hidden=false;
  const pend=document.getElementById("pendientes"),pub=document.getElementById("publicadas");
- const pendientes=filas.filter(p=>p.estado==="pendiente");
+ const pendientes=filas.filter(p=>p.estado!=="publicada");
  const publicadas=filas.filter(p=>p.estado==="publicada"&&p.tipo!=="historia");
  if(!pendientes.length)pend.appendChild(el("p","vacio","No hay sugerencias pendientes."));
  pendientes.forEach(p=>pend.appendChild(tarjeta(p)));
@@ -186,4 +215,5 @@ document.getElementById("salir").addEventListener("click",()=>{localStorage.remo
 const guardada=localStorage.getItem("aprobaciones-clave");
 if(guardada)entrar(guardada);
 document.getElementById("clave").addEventListener("keydown",e=>{if(e.key==="Enter")entrar();});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
