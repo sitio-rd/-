@@ -41,6 +41,11 @@ button:disabled{opacity:.55}
 .error{color:#c0392b;font-weight:700;margin-top:10px;min-height:1.2em}
 .vacio{color:#456;text-align:center;padding:22px 8px}
 .decision{font-weight:800;margin-top:12px}
+.btn-eliminar{width:100%;margin-top:14px;background:#fff;color:#c0392b;border:2px solid #e6b0aa;padding:12px}
+.barra-eliminar{width:100%;margin:0 0 14px;background:#c0392b;color:#fff;display:none}
+.barra-eliminar.visible{display:block}
+.sel{width:26px;height:26px;flex:none;accent-color:#c0392b}
+.salir{display:block;margin:18px auto 0;background:transparent;color:var(--m);font-size:.95rem;padding:8px}
 </style></head><body>
 <header><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital">
 <h1>Aprobaciones de contenido</h1><p>Sugerencias para tu visto bueno e historial publicado</p></header>
@@ -50,8 +55,9 @@ button:disabled{opacity:.55}
 <button class="btn-entrar" id="entrar">Entrar</button><p class="error" id="error"></p></section>
 <div id="contenido" hidden>
 <nav class="tabs"><button id="tab-sugerencias" class="activa">💡 Sugerencias</button><button id="tab-historial">🗂️ Historial</button></nav>
-<section id="panel-sugerencias"><div id="pendientes"></div></section>
-<section id="panel-historial" hidden><div id="publicadas"></div></section>
+<section id="panel-sugerencias"><button class="barra-eliminar" id="eliminar-pendientes"></button><div id="pendientes"></div></section>
+<section id="panel-historial" hidden><button class="barra-eliminar" id="eliminar-publicadas"></button><div id="publicadas"></div></section>
+<button class="salir" id="salir">Cerrar sesión</button>
 </div></main>
 <script>
 const SUPABASE_URL="https://iogkqxlnejcrztwhntec.supabase.co";
@@ -62,7 +68,10 @@ let CLAVE="";
 async function rpc(n,c){const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+n,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(c)});if(!r.ok)throw new Error("rpc");return r.json();}
 function el(t,cl,tx){const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e;}
 function media(p){
- const items=(Array.isArray(p.imagenes)?p.imagenes:[]).map(x=>typeof x==="string"?{ver:x,descargar:x,tipo:"imagen",nombre:"archivo"}:x);
+ let items=(Array.isArray(p.imagenes)?p.imagenes:[]).map(x=>typeof x==="string"?{ver:x,descargar:x,tipo:"imagen",nombre:"archivo"}:x);
+ // Video solo idea (sin archivo real en Drive): sin reproductor ni vista previa.
+ if(p.tipo==="video")items=items.filter(it=>it&&it.tipo==="video"&&it.descargar&&it.drive);
+ else items=items.filter(it=>it&&(it.ver||it.descargar));
  if(!items.length)return null;
  const g=el("div","media");
  items.forEach(it=>{
@@ -77,19 +86,32 @@ function media(p){
 function tarjeta(p){
  const d=el("details","tarjeta");
  const s=document.createElement("summary");
+ const chk=document.createElement("input");chk.type="checkbox";chk.className="sel";chk.dataset.id=p.id;chk.title="Seleccionar para eliminar";
+ chk.addEventListener("click",e=>e.stopPropagation());
+ chk.addEventListener("change",actualizarBarras);
+ s.appendChild(chk);
  const r=el("div","resumen");
  r.appendChild(el("span","etiqueta"+(p.tipo==="video"?" video":""),TIPOS[p.tipo]||p.tipo));
  r.appendChild(el("h3",null,p.titulo));
  s.appendChild(r);s.appendChild(el("span","flecha","⌄"));d.appendChild(s);
  const c=el("div","cuerpo");
  const md=media(p);if(md)c.appendChild(md);
+ const bE=el("button","btn-eliminar","🗑 Eliminar tarjeta y sus archivos");
+ bE.addEventListener("click",async()=>{
+   if(!confirm("¿Eliminar esta tarjeta por completo, incluida su imagen o video de Drive?"))return;
+   bE.disabled=true;bE.textContent="Eliminando…";
+   try{const filas=await rpc("propuestas_eliminar",{codigo_acceso:CLAVE,propuesta_id:p.id});
+     if(!filas.length)throw new Error("sin cambio");
+     d.remove();
+   }catch(e){bE.disabled=false;bE.textContent="🗑 Eliminar tarjeta y sus archivos";alert("No se pudo eliminar. Inténtalo otra vez.");}
+ });
  if(p.idea)c.appendChild(el("p","idea",p.idea));
  if(p.texto)c.appendChild(el("div","texto",p.texto));
  if(p.nota)c.appendChild(el("p","nota",p.nota));
  if(p.estado==="publicada"){
    const links=el("div","links");const nombres={instagram:"Instagram",facebook:"Facebook",tiktok:"TikTok"};
    Object.keys(nombres).forEach(k=>{if(p.links&&p.links[k]){const a=el("a",null,nombres[k]);a.href=p.links[k];a.target="_blank";a.rel="noopener";links.appendChild(a);}});
-   c.appendChild(links);d.appendChild(c);return d;
+   c.appendChild(links);c.appendChild(bE);d.appendChild(c);return d;
  }
  let selector=null;
  if(p.tipo==="video"){
@@ -113,8 +135,29 @@ function tarjeta(p){
  bA.addEventListener("click",()=>decidir("aprobada"));
  bR.addEventListener("click",()=>decidir("rechazada"));
  acciones.appendChild(bA);acciones.appendChild(bR);
- c.appendChild(acciones);c.appendChild(resultado);d.appendChild(c);return d;
+ c.appendChild(acciones);c.appendChild(resultado);c.appendChild(bE);d.appendChild(c);return d;
 }
+function seleccionadas(contenedor){return [...document.querySelectorAll("#"+contenedor+" .sel:checked")];}
+function actualizarBarras(){
+ [["pendientes","eliminar-pendientes"],["publicadas","eliminar-publicadas"]].forEach(([cont,btn])=>{
+  const n=seleccionadas(cont).length,b=document.getElementById(btn);
+  b.classList.toggle("visible",n>0);
+  b.textContent="🗑 Eliminar seleccionadas ("+n+")";
+ });
+}
+async function eliminarSeleccionadas(contenedor){
+ const sels=seleccionadas(contenedor);
+ if(!sels.length)return;
+ if(!confirm("¿Eliminar "+sels.length+" tarjeta(s) por completo, incluidos sus archivos de Drive?"))return;
+ for(const chk of sels){
+   try{const filas=await rpc("propuestas_eliminar",{codigo_acceso:CLAVE,propuesta_id:Number(chk.dataset.id)});
+     if(filas.length)chk.closest("details").remove();
+   }catch(e){}
+ }
+ actualizarBarras();
+}
+document.getElementById("eliminar-pendientes").addEventListener("click",()=>eliminarSeleccionadas("pendientes"));
+document.getElementById("eliminar-publicadas").addEventListener("click",()=>eliminarSeleccionadas("publicadas"));
 function pestana(cual){
  document.getElementById("tab-sugerencias").classList.toggle("activa",cual==="sugerencias");
  document.getElementById("tab-historial").classList.toggle("activa",cual==="historial");
@@ -123,11 +166,12 @@ function pestana(cual){
 }
 document.getElementById("tab-sugerencias").addEventListener("click",()=>pestana("sugerencias"));
 document.getElementById("tab-historial").addEventListener("click",()=>pestana("historial"));
-async function entrar(){
+async function entrar(claveGuardada){
  const error=document.getElementById("error");error.textContent="";
- CLAVE=document.getElementById("clave").value;
+ CLAVE=claveGuardada||document.getElementById("clave").value;
  let filas;try{filas=await rpc("propuestas_listar",{codigo_acceso:CLAVE});}catch(e){error.textContent="No se pudo conectar. Revisa tu internet.";return;}
- if(!Array.isArray(filas)||!filas.length){error.textContent="Clave incorrecta.";return;}
+ if(!Array.isArray(filas)||!filas.length){localStorage.removeItem("aprobaciones-clave");if(!claveGuardada)error.textContent="Clave incorrecta.";return;}
+ localStorage.setItem("aprobaciones-clave",CLAVE);
  document.getElementById("acceso").hidden=true;document.getElementById("contenido").hidden=false;
  const pend=document.getElementById("pendientes"),pub=document.getElementById("publicadas");
  const pendientes=filas.filter(p=>p.estado==="pendiente");
@@ -137,6 +181,9 @@ async function entrar(){
  if(!publicadas.length)pub.appendChild(el("p","vacio","Todavía no hay publicaciones en el historial."));
  publicadas.forEach(p=>pub.appendChild(tarjeta(p)));
 }
-document.getElementById("entrar").addEventListener("click",entrar);
+document.getElementById("entrar").addEventListener("click",()=>entrar());
+document.getElementById("salir").addEventListener("click",()=>{localStorage.removeItem("aprobaciones-clave");location.reload();});
+const guardada=localStorage.getItem("aprobaciones-clave");
+if(guardada)entrar(guardada);
 document.getElementById("clave").addEventListener("keydown",e=>{if(e.key==="Enter")entrar();});
 </script></body></html>
