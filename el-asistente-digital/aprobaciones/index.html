@@ -183,8 +183,8 @@ function tarjeta(p){
    }catch(e){resC.textContent="No se pudo enviar. Inténtalo otra vez.";}
    bC.disabled=false;
  });
- const bP=el("button","btn-prioridad"+(esPrioridad?" activa":""),esPrioridad?"⭐ Prioridad de hoy":"⭐ Marcar prioridad de hoy");
- bP.addEventListener("click",async()=>{bP.disabled=true;try{const filas=await rpc("propuestas_marcar_prioridad",{codigo_acceso:CLAVE,propuesta_id:p.id});if(!filas.length)throw new Error("sin cambio");location.reload();}catch(e){bP.disabled=false;alert("No se pudo marcar. Inténtalo otra vez.");}});
+ const bP=el("button","btn-prioridad"+(esPrioridad?" activa":""),esPrioridad?"⭐ Prioridad de hoy · tocar para quitar":"⭐ Marcar prioridad de hoy");
+ bP.addEventListener("click",async()=>{bP.disabled=true;try{const filas=await rpc("propuestas_marcar_prioridad",{codigo_acceso:CLAVE,propuesta_id:p.id});if(!filas.length)throw new Error("sin cambio");location.reload();}catch(e){bP.disabled=false;alert("No se pudo cambiar la prioridad. Inténtalo otra vez.");}});
  c.appendChild(bP);c.appendChild(acciones);c.appendChild(resultado);c.appendChild(el("label",null,"Correcciones"));c.appendChild(ta);c.appendChild(bC);c.appendChild(resC);c.appendChild(bE);d.appendChild(c);return d;
 }
 function seleccionadas(contenedor){return [...document.querySelectorAll("#"+contenedor+" .sel:checked")];}
