@@ -112,6 +112,39 @@ header{position:relative}
 .notif-escribir textarea{flex:1;resize:none;padding:13px;font-size:1rem}
 .notif-escribir button{background:var(--n);color:#123;padding:13px 18px}
 .btn-comentar{width:100%;margin-top:14px;background:#fff;color:var(--o);border:2px solid var(--m);padding:12px}
+
+/* Animaciones fluidas (Jason, 2026-12-14) */
+.tabs{position:relative}
+.tab-indicador{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:999px;background:linear-gradient(135deg,var(--o),var(--m));box-shadow:0 4px 12px rgba(21,90,131,.35);transition:transform .38s cubic-bezier(.65,0,.25,1);z-index:0}
+.tabs button{position:relative;z-index:1;transition:color .3s ease,transform .15s ease}
+.tabs button.activa{background:transparent;box-shadow:none}
+.tabs button:active{transform:scale(.96)}
+button{transition:transform .15s ease,box-shadow .2s ease,background .25s ease,opacity .2s ease}
+button:active{transform:scale(.97)}
+details.tarjeta{animation:tarjetaEntra .45s cubic-bezier(.25,.8,.35,1) both}
+@keyframes tarjetaEntra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+details.tarjeta summary{transition:background .25s ease}
+details.tarjeta summary:active{background:var(--f)}
+details.tarjeta[open] .cuerpo{animation:cuerpoAbre .38s cubic-bezier(.25,.8,.35,1) both}
+@keyframes cuerpoAbre{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.flecha{transition:transform .35s cubic-bezier(.65,0,.25,1)}
+.media{scroll-behavior:smooth}
+.media img,.media video{transition:transform .3s ease}
+.links a,.descargar{transition:transform .15s ease,box-shadow .2s ease}
+.links a:active,.descargar:active{transform:scale(.96)}
+.campana{transition:transform .2s ease,background .25s ease}
+.campana:active{transform:scale(.9) rotate(-8deg)}
+.campana .badge.visible{animation:badgePop .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes badgePop{from{transform:scale(0)}to{transform:scale(1)}}
+.notif-fondo{display:block;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.notif-fondo.visible{opacity:1;pointer-events:auto}
+.notif-panel{display:flex;transform:translateX(105%);visibility:hidden;transition:transform .4s cubic-bezier(.65,0,.25,1),visibility 0s linear .4s}
+.notif-panel.visible{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.65,0,.25,1)}
+.burbuja{animation:burbujaEntra .35s cubic-bezier(.25,.8,.35,1) both}
+@keyframes burbujaEntra{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.notif-cita.visible{animation:burbujaEntra .3s ease both}
+.stat{animation:tarjetaEntra .45s cubic-bezier(.25,.8,.35,1) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><button class="campana" id="campana" aria-label="Notificaciones">🔔<span class="badge" id="campana-badge"></span></button><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital">
 <h1>Aprobaciones de contenido</h1><p>Sugerencias para tu visto bueno e historial publicado</p></header>
@@ -120,7 +153,7 @@ header{position:relative}
 <input type="password" id="clave" autocomplete="current-password" placeholder="Escribe tu clave">
 <button class="btn-entrar" id="entrar">Entrar</button><p class="error" id="error"></p></section>
 <div id="contenido" hidden>
-<nav class="tabs"><button id="tab-sugerencias" class="activa">💡 Sugerencias</button><button id="tab-historial">🗂️ Historial</button><button id="tab-estadisticas">📊 Estadísticas</button></nav>
+<nav class="tabs"><span class="tab-indicador" id="tab-indicador"></span><button id="tab-sugerencias" class="activa">💡 Sugerencias</button><button id="tab-historial">🗂️ Historial</button><button id="tab-estadisticas">📊 Estadísticas</button></nav>
 <section id="panel-sugerencias"><button class="barra-eliminar" id="eliminar-pendientes"></button><div id="pendientes"></div></section>
 <section id="panel-historial" hidden><button class="barra-eliminar" id="eliminar-publicadas"></button><div id="publicadas"></div></section>
 <section id="panel-estadisticas" hidden><div id="estadisticas"><p class="stats-nota">Conectando con Microsoft Clarity…</p></div></section>
@@ -276,7 +309,9 @@ async function eliminarSeleccionadas(contenedor){
 document.getElementById("eliminar-pendientes").addEventListener("click",()=>eliminarSeleccionadas("pendientes"));
 document.getElementById("eliminar-publicadas").addEventListener("click",()=>eliminarSeleccionadas("publicadas"));
 function pestana(cual){
- ["sugerencias","historial","estadisticas"].forEach(k=>{
+ const orden=["sugerencias","historial","estadisticas"];
+ document.getElementById("tab-indicador").style.transform="translateX("+(orden.indexOf(cual)*100)+"%)";
+ orden.forEach(k=>{
   document.getElementById("tab-"+k).classList.toggle("activa",cual===k);
   document.getElementById("panel-"+k).hidden=cual!==k;
  });
