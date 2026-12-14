@@ -38,6 +38,11 @@ details[open] .flecha{transform:rotate(180deg)}
 .cuerpo{padding:0 18px 18px}
 .etiqueta{display:inline-block;background:var(--a);color:var(--o);font-weight:800;font-size:.74rem;padding:4px 11px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
 .etiqueta.video{background:var(--n);color:#123}
+details.tarjeta.prioritaria{border:3px solid var(--n);background:linear-gradient(180deg,#FFF3E2,#fff 45%);box-shadow:0 8px 26px rgba(255,166,61,.45)}
+details.tarjeta.prioritaria .resumen h3{color:#9a5a00}
+.etiqueta.prioridad{background:var(--n);color:#123;margin-right:6px}
+.btn-prioridad{width:100%;margin-top:14px;background:#fff;color:#9a5a00;border:2px solid var(--n);padding:12px}
+.btn-prioridad.activa{background:var(--n);color:#123}
 .texto{white-space:pre-wrap;background:var(--f);border-radius:14px;padding:13px;line-height:1.5;margin-top:12px}
 .idea{line-height:1.55}.nota{color:#456;font-size:.94rem;line-height:1.5}
 .media{display:flex;gap:12px;overflow-x:auto;padding:8px 2px;scroll-snap-type:x mandatory}
@@ -97,13 +102,16 @@ function media(p){
  return g;
 }
 function tarjeta(p){
- const d=el("details","tarjeta");
+ const hoy=new Date().toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"});
+ const esPrioridad=!!p.prioridad&&p.prioridad_fecha===hoy&&p.estado!=="publicada";
+ const d=el("details","tarjeta"+(esPrioridad?" prioritaria":""));
  const s=document.createElement("summary");
  const chk=document.createElement("input");chk.type="checkbox";chk.className="sel";chk.dataset.id=p.id;chk.title="Seleccionar para eliminar";
  chk.addEventListener("click",e=>e.stopPropagation());
  chk.addEventListener("change",actualizarBarras);
  s.appendChild(chk);
  const r=el("div","resumen");
+ if(esPrioridad)r.appendChild(el("span","etiqueta prioridad","⭐ Prioridad de hoy"));
  r.appendChild(el("span","etiqueta"+(p.tipo==="video"?" video":""),TIPOS[p.tipo]||p.tipo));
  r.appendChild(el("h3",null,p.titulo));
  s.appendChild(r);s.appendChild(el("span","flecha","⌄"));d.appendChild(s);
@@ -165,7 +173,9 @@ function tarjeta(p){
    }catch(e){resC.textContent="No se pudo enviar. Inténtalo otra vez.";}
    bC.disabled=false;
  });
- c.appendChild(acciones);c.appendChild(resultado);c.appendChild(el("label",null,"Correcciones"));c.appendChild(ta);c.appendChild(bC);c.appendChild(resC);c.appendChild(bE);d.appendChild(c);return d;
+ const bP=el("button","btn-prioridad"+(esPrioridad?" activa":""),esPrioridad?"⭐ Prioridad de hoy":"⭐ Marcar prioridad de hoy");
+ bP.addEventListener("click",async()=>{bP.disabled=true;try{const filas=await rpc("propuestas_marcar_prioridad",{codigo_acceso:CLAVE,propuesta_id:p.id});if(!filas.length)throw new Error("sin cambio");location.reload();}catch(e){bP.disabled=false;alert("No se pudo marcar. Inténtalo otra vez.");}});
+ c.appendChild(bP);c.appendChild(acciones);c.appendChild(resultado);c.appendChild(el("label",null,"Correcciones"));c.appendChild(ta);c.appendChild(bC);c.appendChild(resC);c.appendChild(bE);d.appendChild(c);return d;
 }
 function seleccionadas(contenedor){return [...document.querySelectorAll("#"+contenedor+" .sel:checked")];}
 function actualizarBarras(){
@@ -204,7 +214,8 @@ async function entrar(claveGuardada){
  localStorage.setItem("aprobaciones-clave",CLAVE);
  document.getElementById("acceso").hidden=true;document.getElementById("contenido").hidden=false;
  const pend=document.getElementById("pendientes"),pub=document.getElementById("publicadas");
- const pendientes=filas.filter(p=>p.estado!=="publicada");
+ const hoy2=new Date().toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"});
+ const pendientes=filas.filter(p=>p.estado!=="publicada").sort((a,b)=>((b.prioridad&&b.prioridad_fecha===hoy2)?1:0)-((a.prioridad&&a.prioridad_fecha===hoy2)?1:0));
  const publicadas=filas.filter(p=>p.estado==="publicada"&&p.tipo!=="historia");
  if(!pendientes.length)pend.appendChild(el("p","vacio","No hay sugerencias pendientes."));
  pendientes.forEach(p=>pend.appendChild(tarjeta(p)));
