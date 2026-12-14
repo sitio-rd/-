@@ -40,6 +40,7 @@ details[open] .flecha{transform:rotate(180deg)}
 .etiqueta.video{background:var(--n);color:#123}
 details.tarjeta.prioritaria{border:3px solid var(--n);background:linear-gradient(180deg,#FFF3E2,#fff 45%);box-shadow:0 8px 26px rgba(255,166,61,.45)}
 details.tarjeta.prioritaria .resumen h3{color:#9a5a00}
+details.tarjeta.opaca{opacity:.55;filter:saturate(.8);transition:opacity .35s ease,filter .35s ease}
 .etiqueta.prioridad{background:var(--n);color:#123;margin-right:6px}
 .btn-prioridad{width:100%;margin-top:14px;background:#fff;color:#9a5a00;border:2px solid var(--n);padding:12px}
 .btn-prioridad.activa{background:var(--n);color:#123}
@@ -122,7 +123,7 @@ header{position:relative}
 button{transition:transform .15s ease,box-shadow .2s ease,background .25s ease,opacity .2s ease}
 button:active{transform:scale(.97)}
 details.tarjeta{animation:tarjetaEntra .45s cubic-bezier(.25,.8,.35,1) both}
-@keyframes tarjetaEntra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes tarjetaEntra{from{transform:translateY(14px)}to{transform:none}}
 details.tarjeta summary{transition:background .25s ease}
 details.tarjeta summary:active{background:var(--f)}
 details.tarjeta[open] .cuerpo{animation:cuerpoAbre .38s cubic-bezier(.25,.8,.35,1) both}
@@ -194,7 +195,8 @@ function media(p){
 function tarjeta(p){
  const hoy=new Date().toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"});
  const esPrioridad=!!p.prioridad&&p.prioridad_fecha===hoy&&p.estado!=="publicada";
- const d=el("details","tarjeta"+(esPrioridad?" prioritaria":""));d.dataset.id=p.id;
+ const yaAprobada=["aprobada_imagen","idea_aprobada","aprobada","aprobada_final","programada"].includes(p.estado);
+ const d=el("details","tarjeta"+(esPrioridad?" prioritaria":"")+(yaAprobada?" opaca":""));d.dataset.id=p.id;
  const s=document.createElement("summary");
  const chk=document.createElement("input");chk.type="checkbox";chk.className="sel";chk.dataset.id=p.id;chk.title="Seleccionar para eliminar";
  chk.addEventListener("click",e=>e.stopPropagation());
@@ -205,7 +207,7 @@ function tarjeta(p){
  r.appendChild(el("span","etiqueta"+(p.tipo==="video"?" video":""),TIPOS[p.tipo]||p.tipo));
  r.appendChild(el("h3",null,p.titulo));
  const fechaPub=p.estado==="publicada"?(p.publicada_en||p.publicar_en||p.decidido_en):p.publicar_en;
- if(fechaPub)r.appendChild(el("div","fecha-pub","🗓 "+(p.estado==="publicada"?"Publicado ":"")+new Date(fechaPub).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})));
+ if(fechaPub)r.appendChild(el("div","fecha-pub","🗓 "+new Date(fechaPub).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})));
  s.appendChild(r);s.appendChild(el("span","flecha","⌄"));d.appendChild(s);
  const c=el("div","cuerpo");
  const md=media(p);if(md)c.appendChild(md);
@@ -248,6 +250,7 @@ function tarjeta(p){
      if(!filas.length)throw new Error("sin cambio");
      const e=filas[0].estado;
      resultado.textContent=decision!=="aprobada"?"❌ No aprobada.":e==="aprobada_imagen"?"✅ Imagen aprobada. Se anima y la animada reemplaza esta imagen aquí mismo.":e==="idea_aprobada"?"✅ Idea aprobada. Se crea el video y aparecerá aquí mismo para revisarlo.":e==="programada"?"✅ Aprobada y programada para "+new Date(p.publicar_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+". No se publica hasta esa hora.":e==="aprobada_final"?"✅ Aprobación final. Se publica en redes.":"✅ Aprobada. Queda pendiente de publicar.";
+     if(["aprobada_imagen","idea_aprobada","aprobada","aprobada_final","programada"].includes(e))d.classList.add("opaca");
      acciones.remove();if(selector)selector.disabled=true;
    }catch(e){resultado.textContent="No se pudo guardar. Inténtalo otra vez.";bA.disabled=false;bR.disabled=false;}
  }
