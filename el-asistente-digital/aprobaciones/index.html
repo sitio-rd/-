@@ -23,7 +23,7 @@ header h1{margin:10px 0 2px;font-size:1.55rem;letter-spacing:-.02em}header p{mar
 main{max-width:720px;margin:0 auto;padding:18px 14px 56px}
 .card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 4px 18px rgba(21,90,131,.12);border:1px solid rgba(150,212,221,.5)}
 label{font-weight:800;color:var(--o);display:block;margin:14px 0 8px}
-input[type=password],select,textarea{width:100%;padding:15px;font-size:1.05rem;border:2px solid var(--a);border-radius:14px;background:#fff}
+input[type=password],input[type=datetime-local],select,textarea{width:100%;padding:15px;font-size:1.05rem;border:2px solid var(--a);border-radius:14px;background:#fff}
 button{border:0;border-radius:14px;padding:15px 18px;font-size:1.05rem;font-weight:800;cursor:pointer}
 .btn-entrar{width:100%;margin-top:14px;background:var(--n);color:#123;box-shadow:0 6px 16px rgba(255,166,61,.45)}
 .tabs{display:flex;background:#fff;border-radius:999px;padding:5px;box-shadow:0 4px 18px rgba(21,90,131,.14);margin:4px 0 18px;position:sticky;top:10px;z-index:5}
@@ -43,6 +43,8 @@ details.tarjeta.prioritaria .resumen h3{color:#9a5a00}
 .etiqueta.prioridad{background:var(--n);color:#123;margin-right:6px}
 .btn-prioridad{width:100%;margin-top:14px;background:#fff;color:#9a5a00;border:2px solid var(--n);padding:12px}
 .btn-prioridad.activa{background:var(--n);color:#123}
+.fecha-pub{text-align:right;color:#9a5a00;font-weight:800;font-size:.86rem;margin-top:8px}
+.btn-horario{width:100%;margin-top:10px;background:#fff;color:var(--o);border:2px solid var(--a);padding:12px}
 .texto{white-space:pre-wrap;background:var(--f);border-radius:14px;padding:13px;line-height:1.5;margin-top:12px}
 .idea{line-height:1.55}.nota{color:#456;font-size:.94rem;line-height:1.5}
 .media{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 10px;scroll-snap-type:x mandatory;max-width:100%}
@@ -124,6 +126,7 @@ function tarjeta(p){
  if(esPrioridad)r.appendChild(el("span","etiqueta prioridad","⭐ Prioridad de hoy"));
  r.appendChild(el("span","etiqueta"+(p.tipo==="video"?" video":""),TIPOS[p.tipo]||p.tipo));
  r.appendChild(el("h3",null,p.titulo));
+ if(p.estado!=="publicada"&&p.publicar_en)r.appendChild(el("div","fecha-pub","🗓 "+new Date(p.publicar_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})));
  s.appendChild(r);s.appendChild(el("span","flecha","⌄"));d.appendChild(s);
  const c=el("div","cuerpo");
  const md=media(p);if(md)c.appendChild(md);
@@ -152,7 +155,7 @@ function tarjeta(p){
    if(p.personaje_recomendado)selector.value=p.personaje_recomendado;
    c.appendChild(selector);
  }
- const ESTADOS={pendiente:p.tipo==="historia"?"Imagen de historia esperando aprobación":p.tipo==="video"?"Idea de video esperando aprobación":"Esperando tu aprobación",aprobada_imagen:"Imagen aprobada: se está animando",animada_pendiente:"Historia animada: verifica si está correcta",idea_aprobada:"Idea aprobada: se está creando el video",video_pendiente:"Video listo: revísalo aquí",aprobada:"Aprobada: pendiente de publicar",aprobada_final:"Aprobación final: pendiente de publicar",rechazada:"No aprobada"};
+ const ESTADOS={pendiente:p.tipo==="historia"?"Imagen de historia esperando aprobación":p.tipo==="video"?"Idea de video esperando aprobación":"Esperando tu aprobación",aprobada_imagen:"Imagen aprobada: se está animando",animada_pendiente:"Historia animada: verifica si está correcta",idea_aprobada:"Idea aprobada: se está creando el video",video_pendiente:"Video listo: revísalo aquí",aprobada:"Aprobada: pendiente de publicar",aprobada_final:"Aprobación final: pendiente de publicar",programada:"✅ Aprobada y programada: se publica a su hora, no antes",rechazada:"No aprobada"};
  if(ESTADOS[p.estado])c.appendChild(el("p","estado",ESTADOS[p.estado]));
  const acciones=el("div","acciones");
  const bA=el("button","btn-aprobar",p.estado==="pendiente"&&p.tipo==="historia"?"Aprobar imagen":p.estado==="pendiente"&&p.tipo==="video"?"Aprobar idea":(p.estado==="animada_pendiente"||p.estado==="video_pendiente")?"Aprobar y publicar":"Aprobar"),bR=el("button","btn-rechazar","No aprobar");
@@ -162,7 +165,7 @@ function tarjeta(p){
    try{const filas=await rpc("propuestas_decidir",{codigo_acceso:CLAVE,propuesta_id:p.id,decision:decision,personaje:selector?selector.value:null});
      if(!filas.length)throw new Error("sin cambio");
      const e=filas[0].estado;
-     resultado.textContent=decision!=="aprobada"?"❌ No aprobada.":e==="aprobada_imagen"?"✅ Imagen aprobada. Se anima y la animada reemplaza esta imagen aquí mismo.":e==="idea_aprobada"?"✅ Idea aprobada. Se crea el video y aparecerá aquí mismo para revisarlo.":e==="aprobada_final"?"✅ Aprobación final. Se publica en redes.":"✅ Aprobada. Queda pendiente de publicar.";
+     resultado.textContent=decision!=="aprobada"?"❌ No aprobada.":e==="aprobada_imagen"?"✅ Imagen aprobada. Se anima y la animada reemplaza esta imagen aquí mismo.":e==="idea_aprobada"?"✅ Idea aprobada. Se crea el video y aparecerá aquí mismo para revisarlo.":e==="programada"?"✅ Aprobada y programada para "+new Date(p.publicar_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+". No se publica hasta esa hora.":e==="aprobada_final"?"✅ Aprobación final. Se publica en redes.":"✅ Aprobada. Queda pendiente de publicar.";
      acciones.remove();if(selector)selector.disabled=true;
    }catch(e){resultado.textContent="No se pudo guardar. Inténtalo otra vez.";bA.disabled=false;bR.disabled=false;}
  }
@@ -185,7 +188,20 @@ function tarjeta(p){
  });
  const bP=el("button","btn-prioridad"+(esPrioridad?" activa":""),esPrioridad?"⭐ Prioridad de hoy · tocar para quitar":"⭐ Marcar prioridad de hoy");
  bP.addEventListener("click",async()=>{bP.disabled=true;try{const filas=await rpc("propuestas_marcar_prioridad",{codigo_acceso:CLAVE,propuesta_id:p.id});if(!filas.length)throw new Error("sin cambio");location.reload();}catch(e){bP.disabled=false;alert("No se pudo cambiar la prioridad. Inténtalo otra vez.");}});
- c.appendChild(bP);c.appendChild(acciones);c.appendChild(resultado);c.appendChild(el("label",null,"Correcciones"));c.appendChild(ta);c.appendChild(bC);c.appendChild(resC);c.appendChild(bE);d.appendChild(c);return d;
+ c.appendChild(bP);
+ c.appendChild(el("label",null,"Fecha y hora de publicación"));
+ const dt=document.createElement("input");dt.type="datetime-local";
+ if(p.publicar_en){const f=new Date(p.publicar_en);const loc=new Date(f.toLocaleString("en-US",{timeZone:"America/Santo_Domingo"}));dt.value=loc.getFullYear()+"-"+String(loc.getMonth()+1).padStart(2,"0")+"-"+String(loc.getDate()).padStart(2,"0")+"T"+String(loc.getHours()).padStart(2,"0")+":"+String(loc.getMinutes()).padStart(2,"0");}
+ c.appendChild(dt);
+ const bH=el("button","btn-horario","Guardar horario");const resH=el("p","decision","");
+ bH.addEventListener("click",async()=>{if(!dt.value){resH.textContent="Elige fecha y hora.";return;}bH.disabled=true;
+  try{const filas=await rpc("propuestas_programar",{codigo_acceso:CLAVE,propuesta_id:p.id,fecha:new Date(dt.value+"-04:00").toISOString()});
+   if(!filas.length)throw new Error("sin cambio");
+   resH.textContent="✅ Horario guardado: "+new Date(filas[0].publicar_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+(filas[0].estado==="programada"?". Queda programada, no se publica antes.":".");
+   setTimeout(()=>location.reload(),900);
+  }catch(e){resH.textContent="No se pudo guardar el horario.";bH.disabled=false;}});
+ c.appendChild(bH);c.appendChild(resH);
+ c.appendChild(acciones);c.appendChild(resultado);c.appendChild(el("label",null,"Correcciones"));c.appendChild(ta);c.appendChild(bC);c.appendChild(resC);c.appendChild(bE);d.appendChild(c);return d;
 }
 function seleccionadas(contenedor){return [...document.querySelectorAll("#"+contenedor+" .sel:checked")];}
 function actualizarBarras(){
@@ -271,7 +287,7 @@ async function entrar(claveGuardada){
  const scrollY=window.scrollY;
  pend.replaceChildren();pub.replaceChildren();
  const hoy2=new Date().toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"});
- const pendientes=filas.filter(p=>p.estado!=="publicada").sort((a,b)=>((b.prioridad&&b.prioridad_fecha===hoy2)?1:0)-((a.prioridad&&a.prioridad_fecha===hoy2)?1:0));
+ const pendientes=filas.filter(p=>p.estado!=="publicada").sort((a,b)=>(((b.prioridad&&b.prioridad_fecha===hoy2)?1:0)-((a.prioridad&&a.prioridad_fecha===hoy2)?1:0))||String(a.publicar_en||"9999").localeCompare(String(b.publicar_en||"9999")));
  const publicadas=filas.filter(p=>p.estado==="publicada"&&p.tipo!=="historia");
  if(!pendientes.length)pend.appendChild(el("p","vacio","No hay sugerencias pendientes."));
  pendientes.forEach(p=>pend.appendChild(tarjeta(p)));
