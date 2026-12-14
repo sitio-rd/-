@@ -204,7 +204,8 @@ function tarjeta(p){
  if(esPrioridad)r.appendChild(el("span","etiqueta prioridad","⭐ Prioridad de hoy"));
  r.appendChild(el("span","etiqueta"+(p.tipo==="video"?" video":""),TIPOS[p.tipo]||p.tipo));
  r.appendChild(el("h3",null,p.titulo));
- if(p.estado!=="publicada"&&p.publicar_en)r.appendChild(el("div","fecha-pub","🗓 "+new Date(p.publicar_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})));
+ const fechaPub=p.estado==="publicada"?(p.publicada_en||p.publicar_en||p.decidido_en):p.publicar_en;
+ if(fechaPub)r.appendChild(el("div","fecha-pub","🗓 "+(p.estado==="publicada"?"Publicado ":"")+new Date(fechaPub).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})));
  s.appendChild(r);s.appendChild(el("span","flecha","⌄"));d.appendChild(s);
  const c=el("div","cuerpo");
  const md=media(p);if(md)c.appendChild(md);
