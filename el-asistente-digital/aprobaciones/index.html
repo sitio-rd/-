@@ -258,7 +258,7 @@ async function cargarEstadisticas(){
   ["Clics muertos",Math.round(clics("DeadClickCount"))],["Clics de frustración",Math.round(clics("RageClickCount"))]]
  .forEach(([et,val])=>{const d=el("div","stat");d.appendChild(el("b",null,String(val)));d.appendChild(el("span",null,et));grid.appendChild(d);});
  const frag=document.createDocumentFragment();
- frag.appendChild(el("p","stats-nota","Últimos 3 días · actualizado "+new Date(snap.creado_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo"})+" · Se actualiza cada 8 horas. Clarity permite 10 consultas al día; usamos 2 por corrida (6 al día)."));
+ frag.appendChild(el("p","stats-nota","Últimos 3 días · actualizado "+new Date(snap.creado_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo"})+" · Se actualiza cada 2 horas de 6:00 a. m. a 10:00 p. m. (9 veces al día). Clarity permite 10 consultas al día; usamos 1 por corrida (9 al día), y el resumen se calcula desde el detalle por página."));
  frag.appendChild(grid);
  const PAGINAS=[["ofertas","Ofertas"],["ats","ATS"],["mi-plan","Mi plan"],["curriculo","Currículum"],["cuenta-courier","Cuenta courier"],["enlaces","Enlaces"],["aprobaciones","Aprobaciones"],["citas","Citas"]];
  const porPagina={};
