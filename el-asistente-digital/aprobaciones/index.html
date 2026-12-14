@@ -83,13 +83,13 @@ function el(t,cl,tx){const e=document.createElement(t);if(cl)e.className=cl;if(t
 function media(p){
  let items=(Array.isArray(p.imagenes)?p.imagenes:[]).map(x=>typeof x==="string"?{ver:x,descargar:x,tipo:"imagen",nombre:"archivo"}:x);
  // Video solo idea (sin archivo real en Drive): sin reproductor ni vista previa.
- if(p.tipo==="video")items=items.filter(it=>it&&it.tipo==="video"&&it.descargar&&it.drive);
+ if(p.tipo==="video")items=items.filter(it=>it&&it.tipo==="video"&&(it.reproducir||it.descargar)&&it.drive);
  else items=items.filter(it=>it&&(it.ver||it.descargar));
  if(!items.length)return null;
  const g=el("div","media");
  items.forEach(it=>{
    const fig=document.createElement("figure");
-   if(it.tipo==="video"){const v=document.createElement("video");v.src=it.descargar;v.controls=true;v.playsInline=true;v.preload="metadata";fig.appendChild(v);}
+   if(it.tipo==="video"){const v=document.createElement("video");v.src=it.reproducir||it.descargar;if(it.ver)v.poster=it.ver;v.controls=true;v.playsInline=true;v.preload="metadata";fig.appendChild(v);}
    else{const i=document.createElement("img");i.src=it.ver;i.alt=it.nombre||p.titulo;i.loading="lazy";fig.appendChild(i);}
    const a=el("a","descargar","⬇ Descargar");a.href=it.descargar;a.target="_blank";a.rel="noopener";
    fig.appendChild(document.createElement("br"));fig.appendChild(a);g.appendChild(fig);
