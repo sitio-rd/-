@@ -34,6 +34,9 @@ details.tarjeta summary{list-style:none;cursor:pointer;padding:17px 18px;display
 details.tarjeta summary::-webkit-details-marker{display:none}
 .resumen{flex:1;min-width:0}.resumen h3{margin:6px 0 0;color:var(--o);font-size:1.08rem;line-height:1.3}
 .flecha{color:var(--m);font-size:1.3rem;transition:transform .25s;flex:none}
+.derecha{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;align-self:flex-start}
+.version{background:var(--o);color:#fff;font-weight:800;font-size:.82rem;padding:3px 11px;border-radius:999px;letter-spacing:.03em;box-shadow:0 2px 8px rgba(21,90,131,.3)}
+details.tarjeta.prioritaria .version{background:var(--n);color:#123}
 details[open] .flecha{transform:rotate(180deg)}
 .cuerpo{padding:0 18px 18px}
 .etiqueta{display:inline-block;background:var(--a);color:var(--o);font-weight:800;font-size:.74rem;padding:4px 11px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
@@ -208,7 +211,11 @@ function tarjeta(p){
  r.appendChild(el("h3",null,p.titulo));
  const fechaPub=p.estado==="publicada"?(p.publicada_en||p.publicar_en||p.decidido_en):p.publicar_en;
  if(fechaPub)r.appendChild(el("div","fecha-pub","🗓 "+new Date(fechaPub).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})));
- s.appendChild(r);s.appendChild(el("span","flecha","⌄"));d.appendChild(s);
+ s.appendChild(r);
+ const derecha=el("div","derecha");
+ if(p.estado!=="publicada")derecha.appendChild(el("span","version","V"+(Number(p.version)||1)));
+ derecha.appendChild(el("span","flecha","⌄"));
+ s.appendChild(derecha);d.appendChild(s);
  const c=el("div","cuerpo");
  const md=media(p);if(md)c.appendChild(md);
  const bE=el("button","btn-eliminar","🗑 Eliminar tarjeta y sus archivos");
@@ -267,7 +274,7 @@ function tarjeta(p){
    bC.disabled=true;
    try{const filas=await rpc("propuestas_comentar",{codigo_acceso:CLAVE,propuesta_id:p.id,texto_comentario:ta.value});
      if(!filas.length)throw new Error("sin cambio");
-     resC.textContent="✅ Corrección enviada. Se regenera y se reemplaza aquí mismo.";
+     resC.textContent="✅ Corrección enviada. Se regenera, se reemplaza aquí mismo y sube a V"+((Number(p.version)||1)+1)+".";
    }catch(e){resC.textContent="No se pudo enviar. Inténtalo otra vez.";}
    bC.disabled=false;
  });
