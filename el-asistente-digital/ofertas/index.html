@@ -134,6 +134,9 @@
   button.copiar-contacto{flex:0 0 auto;padding:5px 12px;border:1.5px solid var(--azul-medio);border-radius:999px;background:#fff;color:var(--azul-oscuro);font-size:.85rem;font-weight:800;cursor:pointer;font-family:inherit}
   button.copiar-contacto:active{background:#eaf6fa}
   button.copiar-contacto.copiado{background:#1faa55;border-color:#1faa55;color:#fff}
+  button.copiar-enlace{flex:1;padding:15px 10px;border:1.5px solid var(--azul-medio);border-radius:14px;background:#fff;color:var(--azul-oscuro);font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+  button.copiar-enlace.copiado{background:#1faa55;border-color:#1faa55;color:#fff}
+  .oferta.destacada{outline:3px solid var(--naranja);outline-offset:2px}
   /* Botón flotante de WhatsApp, igual que en la página ATS: siempre visible */
   a.whatsapp-flotante{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:999;width:60px;height:60px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.28);text-decoration:none}
   a.whatsapp-flotante:active{background:#1eb85a}
@@ -771,6 +774,17 @@ function copiarTexto(texto, boton) {
   }
 }
 
+function enlaceDirecto(tipo, codigo) {
+  return window.location.origin + window.location.pathname + "?" + tipo + "=" + encodeURIComponent(codigo);
+}
+function botonCopiarEnlace(tipo, codigo) {
+  const boton = crearElemento("button", "copiar-enlace", "Copiar enlace");
+  boton.type = "button";
+  boton.setAttribute("aria-label", "Copiar enlace directo");
+  boton.addEventListener("click", function () { copiarTexto(enlaceDirecto(tipo, codigo), boton); });
+  return boton;
+}
+
 /* Una fila por dato de contacto visible: etiqueta, valor y botón de copiar.
    El WhatsApp se toca y abre el chat de ese número; el correo abre el
    programa de correo y el teléfono marca. Si hay correo y WhatsApp se
@@ -808,6 +822,10 @@ function datoTarjeta(etiqueta, valor, ancho) {
 function tarjetaOferta(oferta, esAntigua) {
   const dias = diasDesdePublicacion(oferta.fecha_publicacion);
   const tarjeta = crearElemento("article", "oferta" + (esAntigua ? " antigua" : ""));
+  if (oferta.codigo) {
+    tarjeta.id = "oferta-" + oferta.codigo;
+    tarjeta.dataset.codigo = oferta.codigo;
+  }
 
   const cabeza = crearElemento("div", "oferta-head");
   cabeza.appendChild(crearElemento("h3", "", oferta.puesto || "Oferta de empleo"));
@@ -918,6 +936,7 @@ function tarjetaOferta(oferta, esAntigua) {
   botonCv.target = "_blank";
   botonCv.rel = "noopener";
   acciones.appendChild(botonCv);
+  if (oferta.codigo) acciones.appendChild(botonCopiarEnlace("oferta", oferta.codigo));
   detalle.appendChild(acciones);
   return tarjeta;
 }
@@ -1011,6 +1030,7 @@ function esFeriaVisible(feria, hoy) {
 
 function tarjetaFeria(feria) {
   const tarjeta = crearElemento("article", "oferta feria");
+  if (feria.codigo) { tarjeta.id = "feria-" + feria.codigo; tarjeta.dataset.codigo = feria.codigo; }
   const partes = analizarFecha(feria.fecha);
 
   /* Banner de la feria: la imagen de la publicación (o la generada
@@ -1086,6 +1106,7 @@ function tarjetaFeria(feria) {
   botonCv.target = "_blank";
   botonCv.rel = "noopener";
   acciones.appendChild(botonCv);
+  if (feria.codigo) acciones.appendChild(botonCopiarEnlace("feria", feria.codigo));
   tarjeta.appendChild(acciones);
   return tarjeta;
 }
@@ -1119,10 +1140,17 @@ function iniciarPagina() {
   let ofertas = [];
   let cargando = true;
   let huboError = false;
+  let ofertaDirecta = "";
+  let ofertaDirectaAbierta = false;
+  let feriaDirecta = "";
 
-  /* Permite compartir enlaces como ofertas/?puesto=Cajero o ?q=ventas */
+  /* Permite compartir enlaces como ofertas/?puesto=Cajero, ?q=ventas
+     o el enlace directo a una oferta: ?oferta=OF-20261215-001 */
   try {
     const parametros = new URLSearchParams(window.location.search);
+    ofertaDirecta = (parametros.get("oferta") || "").trim();
+    feriaDirecta = (parametros.get("feria") || "").trim();
+    if (ofertaDirecta) entradaTexto.value = ofertaDirecta;
     const puestoParam = parametros.get("puesto");
     if (puestoParam && PUESTOS.indexOf(puestoParam) !== -1) selectorPuesto.value = puestoParam;
     const textoParam = parametros.get("q");
@@ -1217,6 +1245,18 @@ function iniciarPagina() {
     resultados.appendChild(seccionOfertas(
       "Aún se buscan (16 a 31 días): es probable que ya hayan encontrado empleado",
       clasificacion.aunSeBuscan, true));
+    /* Enlace directo ?oferta=CODIGO: abre esa tarjeta y baja hasta ella. */
+    if (ofertaDirecta && !ofertaDirectaAbierta) {
+      const tarjeta = document.getElementById("oferta-" + ofertaDirecta);
+      if (tarjeta) {
+        ofertaDirectaAbierta = true;
+        tarjeta.classList.add("destacada");
+        const boton = tarjeta.querySelector(".desplegar");
+        const detalle = tarjeta.querySelector(".detalle-oferta");
+        if (boton && detalle && detalle.hidden) boton.click();
+        tarjeta.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
   }
 
   async function cargarOfertas() {
@@ -1409,6 +1449,10 @@ function iniciarPagina() {
       ? "1 feria próxima en Santo Domingo."
       : visibles.length + " ferias próximas en Santo Domingo.";
     visibles.forEach(function (feria) { listaFerias.appendChild(tarjetaFeria(feria)); });
+    if (feriaDirecta) {
+      const tarjeta = document.getElementById("feria-" + feriaDirecta);
+      if (tarjeta) { tarjeta.classList.add("destacada"); tarjeta.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    }
   }
 
   function mostrarPestana(nombre) {
@@ -1425,7 +1469,7 @@ function iniciarPagina() {
     pestanaOfertas.addEventListener("click", function () { mostrarPestana("ofertas"); });
     pestanaFerias.addEventListener("click", function () { mostrarPestana("ferias"); });
     try {
-      if (window.location.hash === "#ferias") mostrarPestana("ferias");
+      if (window.location.hash === "#ferias" || feriaDirecta) mostrarPestana("ferias");
     } catch (errorHash) { /* sin hash se sigue en ofertas */ }
   }
 
