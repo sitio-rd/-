@@ -454,6 +454,19 @@ Object.keys(PUESTOS).forEach(nombre => {
   op.textContent = nombre;
   selectPuesto.appendChild(op);
 });
+/* Puesto preseleccionado desde el enlace: ?puesto=Cajero
+   Acepta el nombre exacto, sin acentos/mayúsculas, y formas
+   femeninas comunes como cajera. */
+function puestoDesdeEnlace(){
+  const pedido = new URLSearchParams(location.search).get("puesto");
+  if (!pedido) return null;
+  const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const alias = {"cajera":"Cajero","camarera":"Camarero / Mesero","mesera":"Camarero / Mesero","vendedora":"Vendedor / Representante de ventas","promotora":"Promotor de ventas","estilista":"Estilista / Peluquero / Barbero"};
+  if (alias[norm(pedido)] && PUESTOS[alias[norm(pedido)]]) return alias[norm(pedido)];
+  return Object.keys(PUESTOS).find(nombre => norm(nombre) === norm(pedido)) || null;
+}
+const puestoEnlace = puestoDesdeEnlace();
+if (puestoEnlace) selectPuesto.value = puestoEnlace;
 selectPuesto.addEventListener("change", () => {
   selectPuesto.classList.remove("campo-falta");
   limpiarAviso();
@@ -1193,7 +1206,8 @@ async function restaurarEstado(){
     actualizarBotonNueva();
     return;
   }
-  if (e.puesto && PUESTOS[e.puesto]) selectPuesto.value = e.puesto;
+  if (puestoEnlace) selectPuesto.value = puestoEnlace;
+  else if (e.puesto && PUESTOS[e.puesto]) selectPuesto.value = e.puesto;
   if (e.textoPegado) $("texto").value = e.textoPegado;
   textoArchivo = e.textoArchivo || "";
   nombreArchivoActual = e.nombreArchivo || null;
