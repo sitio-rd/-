@@ -397,11 +397,11 @@ async function cargarEstadisticas(){
   if(!porPagina[slug])porPagina[slug]={slug:slug,nombre:slug==="otras"?"Otras páginas":slug,url:url,sesiones:0,usuarios:0,tiempo:0,scrollSuma:0,scrollPeso:0,muertos:0,frustracion:0};
   return porPagina[slug];
  }
- metrica(datos.por_pagina,"Traffic").forEach(r=>{if(!r.URL)return;const p=paginaDe(r.URL);p.sesiones+=num(r.totalSessionCount);p.usuarios+=num(r.distinctUserCount);});
- metrica(datos.por_pagina,"EngagementTime").forEach(r=>{if(r.URL)paginaDe(r.URL).tiempo+=num(r.activeTime);});
- metrica(datos.por_pagina,"ScrollDepth").forEach(r=>{if(!r.URL||r.averageScrollDepth==null)return;const p=paginaDe(r.URL);const peso=Math.max(p.sesiones,1);p.scrollSuma+=num(r.averageScrollDepth)*peso;p.scrollPeso+=peso;});
- metrica(datos.por_pagina,"DeadClickCount").forEach(r=>{if(r.URL)paginaDe(r.URL).muertos+=num(r.subTotal);});
- metrica(datos.por_pagina,"RageClickCount").forEach(r=>{if(r.URL)paginaDe(r.URL).frustracion+=num(r.subTotal);});
+ metrica(datos.por_pagina,"Traffic").forEach(r=>{const u=r.Url||r.URL||r.url;if(!u)return;const p=paginaDe(u);p.sesiones+=num(r.totalSessionCount);p.usuarios+=num(r.distinctUserCount);});
+ metrica(datos.por_pagina,"EngagementTime").forEach(r=>{const u=r.Url||r.URL||r.url;if(u)paginaDe(u).tiempo+=num(r.activeTime);});
+ metrica(datos.por_pagina,"ScrollDepth").forEach(r=>{const u=r.Url||r.URL||r.url;if(!u||r.averageScrollDepth==null)return;const p=paginaDe(u);const peso=Math.max(p.sesiones,1);p.scrollSuma+=num(r.averageScrollDepth)*peso;p.scrollPeso+=peso;});
+ metrica(datos.por_pagina,"DeadClickCount").forEach(r=>{const u=r.Url||r.URL||r.url;if(u)paginaDe(u).muertos+=num(r.subTotal);});
+ metrica(datos.por_pagina,"RageClickCount").forEach(r=>{const u=r.Url||r.URL||r.url;if(u)paginaDe(u).frustracion+=num(r.subTotal);});
  const paginas=Object.values(porPagina).sort((a,b)=>b.sesiones-a.sesiones||a.nombre.localeCompare(b.nombre,"es"));
  frag.appendChild(el("h3",null,"Por página"));
  frag.appendChild(el("p","stats-nota","Toca una página para ver su detalle. Ordenadas de mayor a menor sesiones."));
