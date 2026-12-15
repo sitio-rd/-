@@ -44,6 +44,17 @@ details[open] .flecha{transform:rotate(180deg)}
 details.tarjeta.prioritaria{border:3px solid var(--n);background:linear-gradient(180deg,#FFF3E2,#fff 45%);box-shadow:0 8px 26px rgba(255,166,61,.45)}
 details.tarjeta.prioritaria .resumen h3{color:#9a5a00}
 details.tarjeta.opaca{opacity:.55;filter:saturate(.8);transition:opacity .35s ease,filter .35s ease}
+details.tarjeta summary{position:relative}
+details.tarjeta.produciendo summary{padding-bottom:46px}
+.produciendo-etiqueta{position:absolute;left:18px;bottom:12px;display:inline-flex;align-items:center;gap:8px;background:var(--n);color:#123;font-weight:800;font-size:.86rem;padding:5px 13px 5px 10px;border-radius:999px;box-shadow:0 3px 10px rgba(255,166,61,.55);animation:produciendoPulso 1.2s ease-in-out infinite}
+.produciendo-etiqueta::before{content:"";width:13px;height:13px;flex:none;border-radius:50%;border:3px solid rgba(18,51,72,.25);border-top-color:#123;animation:produciendoGira .8s linear infinite}
+.produciendo-etiqueta .puntos{display:inline-flex;gap:3px;margin-left:-4px}
+.produciendo-etiqueta .puntos i{width:5px;height:5px;border-radius:50%;background:#123;animation:produciendoPunto 1.2s ease-in-out infinite}
+.produciendo-etiqueta .puntos i:nth-child(2){animation-delay:.18s}
+.produciendo-etiqueta .puntos i:nth-child(3){animation-delay:.36s}
+@keyframes produciendoGira{to{transform:rotate(360deg)}}
+@keyframes produciendoPulso{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes produciendoPunto{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 .etiqueta.prioridad{background:var(--n);color:#123;margin-right:6px}
 .btn-prioridad{width:100%;margin-top:14px;background:#fff;color:#9a5a00;border:2px solid var(--n);padding:12px}
 .btn-prioridad.activa{background:var(--n);color:#123}
@@ -199,6 +210,24 @@ function media(p){
 // próxima versión (historia animada o video listo, estados *_pendiente)
 // vuelve a verse normal hasta que Jason la apruebe de nuevo.
 const ESTADOS_OPACOS=["aprobada_imagen","idea_aprobada","aprobada","aprobada_final","programada"];
+// Etiqueta animada abajo a la izquierda mientras se produce y aún no se
+// entrega la próxima versión: historia animándose = «Animando»,
+// video generándose = «Generando» (Jason, 2026-12-14).
+function etiquetaProduccion(estado,tipo){
+ if(estado==="aprobada_imagen"&&tipo==="historia")return "Animando";
+ if(estado==="idea_aprobada"&&tipo==="video")return "Generando";
+ return null;
+}
+function ponerEtiquetaProduccion(d,estado,tipo){
+ const s=d.querySelector("summary");if(!s)return;
+ const vieja=s.querySelector(".produciendo-etiqueta");if(vieja)vieja.remove();
+ const texto=etiquetaProduccion(estado,tipo);
+ d.classList.toggle("produciendo",!!texto);
+ if(!texto)return;
+ const et=el("span","produciendo-etiqueta",texto);
+ const puntos=el("span","puntos");puntos.appendChild(el("i"));puntos.appendChild(el("i"));puntos.appendChild(el("i"));
+ et.appendChild(puntos);s.appendChild(et);
+}
 function tarjeta(p){
  const hoy=new Date().toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"});
  const esPrioridad=!!p.prioridad&&p.prioridad_fecha===hoy&&p.estado!=="publicada";
@@ -220,6 +249,7 @@ function tarjeta(p){
  if(p.estado!=="publicada")derecha.appendChild(el("span","version","V"+(Number(p.version)||1)));
  derecha.appendChild(el("span","flecha","⌄"));
  s.appendChild(derecha);d.appendChild(s);
+ ponerEtiquetaProduccion(d,p.estado,p.tipo);
  const c=el("div","cuerpo");
  const md=media(p);if(md)c.appendChild(md);
  const bE=el("button","btn-eliminar","🗑 Eliminar tarjeta y sus archivos");
@@ -262,6 +292,7 @@ function tarjeta(p){
      const e=filas[0].estado;
      resultado.textContent=decision!=="aprobada"?"❌ No aprobada.":e==="aprobada_imagen"?"✅ Imagen aprobada. Se anima y la animada reemplaza esta imagen aquí mismo.":e==="idea_aprobada"?"✅ Idea aprobada. Se crea el video y aparecerá aquí mismo para revisarlo.":e==="programada"?"✅ Aprobada y programada para "+new Date(p.publicar_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+". No se publica hasta esa hora.":e==="aprobada_final"?"✅ Aprobación final. Se publica en redes.":"✅ Aprobada. Queda pendiente de publicar.";
      if(ESTADOS_OPACOS.includes(e))d.classList.add("opaca");else d.classList.remove("opaca");
+     ponerEtiquetaProduccion(d,e,p.tipo);
      acciones.remove();if(selector)selector.disabled=true;
    }catch(e){resultado.textContent="No se pudo guardar. Inténtalo otra vez.";bA.disabled=false;bR.disabled=false;}
  }
