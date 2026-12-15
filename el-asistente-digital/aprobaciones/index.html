@@ -407,7 +407,7 @@ async function entrar(claveGuardada){
  const scrollY=window.scrollY;
  pend.replaceChildren();pub.replaceChildren();
  const hoy2=new Date().toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"});
- const pendientes=filas.filter(p=>p.estado!=="publicada").sort((a,b)=>(((b.prioridad&&b.prioridad_fecha===hoy2)?1:0)-((a.prioridad&&a.prioridad_fecha===hoy2)?1:0))||String(a.publicar_en||"9999").localeCompare(String(b.publicar_en||"9999")));
+ const pendientes=filas.filter(p=>p.estado!=="publicada"&&p.estado!=="eliminada").sort((a,b)=>(((b.prioridad&&b.prioridad_fecha===hoy2)?1:0)-((a.prioridad&&a.prioridad_fecha===hoy2)?1:0))||String(a.publicar_en||"9999").localeCompare(String(b.publicar_en||"9999")));
  const publicadas=filas.filter(p=>p.estado==="publicada"&&p.tipo!=="historia");
  if(!pendientes.length)pend.appendChild(el("p","vacio","No hay sugerencias pendientes."));
  pendientes.forEach(p=>pend.appendChild(tarjeta(p)));
