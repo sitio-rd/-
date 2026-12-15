@@ -195,10 +195,14 @@ function media(p){
  });
  return g;
 }
+// Opaca solo mientras está aprobada/en producción. Al entregarse la
+// próxima versión (historia animada o video listo, estados *_pendiente)
+// vuelve a verse normal hasta que Jason la apruebe de nuevo.
+const ESTADOS_OPACOS=["aprobada_imagen","idea_aprobada","aprobada","aprobada_final","programada"];
 function tarjeta(p){
  const hoy=new Date().toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"});
  const esPrioridad=!!p.prioridad&&p.prioridad_fecha===hoy&&p.estado!=="publicada";
- const yaAprobada=["aprobada_imagen","idea_aprobada","aprobada","aprobada_final","programada"].includes(p.estado);
+ const yaAprobada=ESTADOS_OPACOS.includes(p.estado);
  const d=el("details","tarjeta"+(esPrioridad?" prioritaria":"")+(yaAprobada?" opaca":""));d.dataset.id=p.id;
  const s=document.createElement("summary");
  const chk=document.createElement("input");chk.type="checkbox";chk.className="sel";chk.dataset.id=p.id;chk.title="Seleccionar para eliminar";
@@ -257,7 +261,7 @@ function tarjeta(p){
      if(!filas.length)throw new Error("sin cambio");
      const e=filas[0].estado;
      resultado.textContent=decision!=="aprobada"?"❌ No aprobada.":e==="aprobada_imagen"?"✅ Imagen aprobada. Se anima y la animada reemplaza esta imagen aquí mismo.":e==="idea_aprobada"?"✅ Idea aprobada. Se crea el video y aparecerá aquí mismo para revisarlo.":e==="programada"?"✅ Aprobada y programada para "+new Date(p.publicar_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+". No se publica hasta esa hora.":e==="aprobada_final"?"✅ Aprobación final. Se publica en redes.":"✅ Aprobada. Queda pendiente de publicar.";
-     if(["aprobada_imagen","idea_aprobada","aprobada","aprobada_final","programada"].includes(e))d.classList.add("opaca");
+     if(ESTADOS_OPACOS.includes(e))d.classList.add("opaca");else d.classList.remove("opaca");
      acciones.remove();if(selector)selector.disabled=true;
    }catch(e){resultado.textContent="No se pudo guardar. Inténtalo otra vez.";bA.disabled=false;bR.disabled=false;}
  }
