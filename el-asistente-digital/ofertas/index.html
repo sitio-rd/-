@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "zt3yuf7t3b");</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ofertas de empleo en Santo Domingo | El Asistente Digital</title>
@@ -285,7 +284,7 @@
   <div id="panel-ofertas">
   <section class="card" id="buscador">
     <div class="sec-head"><span class="sec-num">1</span><h2>Busca tu empleo</h2></div>
-    <p class="hint">Escribe una palabra, por ejemplo servicio al cliente, o elige uno de los 44 puestos más buscados. Las ofertas aparecen de inmediato.</p>
+    <p class="hint">Escribe una palabra, por ejemplo servicio al cliente, o elige uno de los 50 puestos más buscados. Las ofertas aparecen de inmediato.</p>
     <label for="texto-busqueda">Buscar por palabra</label>
     <input type="search" id="texto-busqueda" placeholder="Ejemplo: cajero, almacén, ventas" autocomplete="off">
     <label for="puesto">O elige un puesto</label>
@@ -337,6 +336,12 @@
           <option>Facturador</option>
           <option>Digitador</option>
           <option>Lavador de vehículos / Car wash</option>
+          <option>Técnico en Imágenes Médicas</option>
+          <option>Técnico de Rayos X</option>
+          <option>Técnico de Tomografía</option>
+          <option>Técnico de Resonancia Magnética</option>
+          <option>Técnico de Mamografía</option>
+          <option>Técnico de Sonografía</option>
         </select>
       </div>
       <button class="limpiar" id="limpiar" type="button">Limpiar</button>
@@ -466,7 +471,13 @@ const PUESTOS = [
   "Masajista / Esteticista",
   "Facturador",
   "Digitador",
-  "Lavador de vehículos / Car wash"
+  "Lavador de vehículos / Car wash",
+  "Técnico en Imágenes Médicas",
+  "Técnico de Rayos X",
+  "Técnico de Tomografía",
+  "Técnico de Resonancia Magnética",
+  "Técnico de Mamografía",
+  "Técnico de Sonografía"
 ];
 
 /* Formas comunes de nombrar cada puesto en una publicación, para que el
@@ -515,7 +526,13 @@ const ALIAS_PUESTOS = {
   "Masajista / Esteticista": ["masajista", "esteticista", "estetica", "masajes"],
   "Facturador": ["facturador", "facturadora", "facturacion"],
   "Digitador": ["digitador", "digitadora", "digitacion", "entrada de datos"],
-  "Lavador de vehículos / Car wash": ["lavador de vehiculos", "lavador de carros", "car wash", "lavado de vehiculos", "detailing"]
+  "Lavador de vehículos / Car wash": ["lavador de vehiculos", "lavador de carros", "car wash", "lavado de vehiculos", "detailing"],
+  "Técnico en Imágenes Médicas": ["tecnico en imagenes", "tecnica en imagenes", "imagenes medicas", "tecnico en imagenes medicas", "licenciado en imagenes"],
+  "Técnico de Rayos X": ["rayos x", "tecnico de rayos x", "radiografia", "radiologia"],
+  "Técnico de Tomografía": ["tomografia", "tecnico de tomografia", "tomografo"],
+  "Técnico de Resonancia Magnética": ["resonancia magnetica", "resonancia", "tecnico de resonancia"],
+  "Técnico de Mamografía": ["mamografia", "tecnico de mamografia", "mamografo"],
+  "Técnico de Sonografía": ["sonografia", "tecnico de sonografia", "sonografista", "ecografia", "ultrasonido"]
 };
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
