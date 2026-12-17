@@ -137,6 +137,10 @@
   button.copiar-enlace{flex:1;padding:15px 10px;border:1.5px solid var(--azul-medio);border-radius:14px;background:#fff;color:var(--azul-oscuro);font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
   button.copiar-enlace.copiado{background:#1faa55;border-color:#1faa55;color:#fff}
   .oferta.destacada{outline:3px solid var(--naranja);outline-offset:2px}
+  /* Al abrir un enlace directo, la tarjeta queda bajo la franja naranja
+     fija (.barra-plan), sin que tape el título. El desplazamiento real
+     lo calcula desplazarATarjeta() según el alto de la franja. */
+  .oferta{scroll-margin-top:190px}
   /* Botón flotante de WhatsApp, igual que en la página ATS: siempre visible */
   a.whatsapp-flotante{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:999;width:60px;height:60px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.28);text-decoration:none}
   a.whatsapp-flotante:active{background:#1eb85a}
@@ -649,8 +653,17 @@ function copiarTexto(texto, boton) {
    mismo corto de ofertas: el corto de ferias apunta a ofertas/#ferias
    y ese #ferias reemplazaría el código de la feria. */
 function enlaceDirecto(tipo, codigo) {
-  const fragmento = tipo === "feria" ? "feria-" + codigo : codigo;
-  return "https://is.gd/ofertaselasistentedigital#" + encodeURIComponent(fragmento);
+  const seccion = tipo === "feria" ? "ferias" : "ofertas";
+  return "https://is.gd/elasistentedigital#" + seccion + "/" + encodeURIComponent(codigo);
+}
+/* Baja hasta la tarjeta dejando libre el alto de la franja naranja fija
+   (.barra-plan, sticky arriba) más un margen, para que el título de la
+   tarjeta se vea entero y no quede tapado por la franja. */
+function desplazarATarjeta(tarjeta) {
+  const barra = document.querySelector(".barra-plan");
+  const altoBarra = barra ? barra.getBoundingClientRect().height : 0;
+  const destino = tarjeta.getBoundingClientRect().top + window.pageYOffset - altoBarra - 14;
+  window.scrollTo({ top: Math.max(0, destino), behavior: "smooth" });
 }
 function botonCopiarEnlace(tipo, codigo) {
   const boton = crearElemento("button", "copiar-enlace", "Copiar enlace");
@@ -1134,7 +1147,7 @@ function iniciarPagina() {
         const boton = tarjeta.querySelector(".desplegar");
         const detalle = tarjeta.querySelector(".detalle-oferta");
         if (boton && detalle && detalle.hidden) boton.click();
-        tarjeta.scrollIntoView({ behavior: "smooth", block: "start" });
+        desplazarATarjeta(tarjeta);
       }
     }
   }
@@ -1331,7 +1344,7 @@ function iniciarPagina() {
     visibles.forEach(function (feria) { listaFerias.appendChild(tarjetaFeria(feria)); });
     if (feriaDirecta) {
       const tarjeta = document.getElementById("feria-" + feriaDirecta);
-      if (tarjeta) { tarjeta.classList.add("destacada"); tarjeta.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      if (tarjeta) { tarjeta.classList.add("destacada"); desplazarATarjeta(tarjeta); }
     }
   }
 
