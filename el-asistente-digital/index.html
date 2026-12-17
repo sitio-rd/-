@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "zt3yuf7t3b");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>El Asistente Digital | Empleo, currículum y courier</title>
+<meta name="description" content="Ofertas de empleo, evaluación ATS gratis, modelos de currículum, formulario de currículum, cuenta courier y plan de búsqueda en una sola página.">
+<link rel="icon" href="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png">
+<style>
+:root{--oscuro:#155A83;--medio:#2B7FAB;--cian:#3FBCD2;--aqua:#96D4DD;--fondo:#EBF7F8;--naranja:#FFA63D;--texto:#17384a;--suave:#4c6b7a;--borde:#cfe6ec;--wa:#1faa55}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);overflow:hidden}
+.app{display:flex;height:100dvh}
+/* Menú lateral */
+aside{width:272px;flex:none;background:linear-gradient(180deg,#0d3d5c,var(--oscuro) 55%,var(--medio));color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .32s cubic-bezier(.22,.9,.28,1)}
+.marca{padding:20px 18px 14px;display:flex;gap:12px;align-items:center}
+.marca img{width:52px;height:52px;border-radius:50%;background:#fff;object-fit:cover;flex:none}
+.marca b{font-size:1.02rem;line-height:1.15;display:block}
+.marca span{font-size:.78rem;color:#cfeef5}
+nav{overflow-y:auto;padding:6px 12px 16px;flex:1}
+.grupo{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#9fd8e6;margin:16px 8px 6px;font-weight:700}
+nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:transparent;border:0;color:#eaf7fa;font:inherit;font-size:.95rem;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .2s,transform .15s}
+nav button:hover{background:rgba(255,255,255,.12)}
+nav button.activo{background:#fff;color:var(--oscuro);font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+nav button .ico{width:24px;text-align:center;flex:none}
+nav button small{display:block;font-size:.72rem;font-weight:400;opacity:.75}
+.pie{padding:14px}
+.pie a{display:block;text-align:center;background:var(--wa);color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:12px}
+/* Contenido */
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.barra{display:none;align-items:center;gap:12px;background:#fff;border-bottom:1px solid var(--borde);padding:10px 14px}
+.barra img{width:34px;height:34px;border-radius:50%}
+.barra b{font-size:.98rem}
+#abrir{margin-left:auto;background:var(--oscuro);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
+#velo{display:none;position:fixed;inset:0;background:rgba(10,45,66,.5);z-index:35}
+.ventana{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.oculto{display:none!important}
+/* Inicio */
+.inicio{max-width:980px;margin:0 auto;padding:34px 20px 48px;animation:entra .45s ease both}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{background:linear-gradient(135deg,var(--oscuro),var(--medio) 60%,var(--cian));color:#fff;border-radius:24px;padding:34px 28px;box-shadow:0 14px 34px rgba(21,90,131,.28)}
+.hero h1{margin:0 0 10px;font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.12}
+.hero p{margin:0 0 20px;color:#dff3f7;max-width:620px}
+.hero .acciones{display:flex;gap:10px;flex-wrap:wrap}
+.hero button,.hero a{font:inherit;font-weight:700;border:0;cursor:pointer;border-radius:999px;padding:12px 20px;text-decoration:none}
+.b-naranja{background:var(--naranja);color:#17303d}
+.b-blanco{background:#fff;color:var(--oscuro)}
+h2{margin:30px 0 14px;font-size:1.25rem}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:18px;padding:20px;text-align:left;font:inherit;cursor:pointer;color:var(--texto);transition:transform .18s,box-shadow .18s}
+.tarjeta:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(21,90,131,.16)}
+.tarjeta .ico{font-size:1.7rem}
+.tarjeta b{display:block;margin:10px 0 5px;font-size:1.02rem}
+.tarjeta p{margin:0;color:var(--suave);font-size:.9rem}
+.tarjeta .precio{color:var(--oscuro);font-weight:800;margin-top:10px;display:block}
+.nota{color:var(--suave);font-size:.88rem;margin-top:26px;text-align:center}
+@media(max-width:860px){
+  aside{position:fixed;inset:0 auto 0 0;transform:translateX(-105%);box-shadow:0 0 40px rgba(0,0,0,.35)}
+  body.menu-abierto aside{transform:none}
+  body.menu-abierto #velo{display:block}
+  .barra{display:flex}
+  .inicio{padding:20px 14px 40px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="menu">
+    <div class="marca">
+      <img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital">
+      <div><b>El Asistente Digital</b><span>Empleo · Currículum · Courier</span></div>
+    </div>
+    <nav id="nav">
+      <div class="grupo">Principal</div>
+      <button data-seccion="inicio"><span class="ico">🏠</span><span>Inicio<small>Todos los servicios</small></span></button>
+      <button data-seccion="ofertas"><span class="ico">💼</span><span>Ofertas de empleo<small>Vacantes y ferias</small></span></button>
+      <button data-seccion="ferias"><span class="ico">🎪</span><span>Ferias de empleo<small>Próximas jornadas</small></span></button>
+      <div class="grupo">Currículum</div>
+      <button data-seccion="ats"><span class="ico">🎯</span><span>Evaluar mi currículum<small>ATS gratis</small></span></button>
+      <button data-seccion="modelos"><span class="ico">📄</span><span>Modelos de CV<small>Diseños y colores</small></span></button>
+      <button data-seccion="curriculo"><span class="ico">✍️</span><span>Formulario de currículum<small>Datos para hacerlo</small></span></button>
+      <div class="grupo">Más servicios</div>
+      <button data-seccion="miplan"><span class="ico">⭐</span><span>Mi plan<small>Plan búsqueda RD$700</small></span></button>
+      <button data-seccion="courier"><span class="ico">📦</span><span>Cuenta courier<small>Compras por internet</small></span></button>
+      <button data-seccion="enlaces"><span class="ico">🔗</span><span>Enlaces y redes<small>Todo en un lugar</small></span></button>
+      <div class="grupo">Información</div>
+      <button data-seccion="terminos"><span class="ico">📋</span><span>Términos</span></button>
+      <button data-seccion="privacidad"><span class="ico">🔒</span><span>Privacidad</span></button>
+    </nav>
+    <div class="pie"><a href="https://wa.me/18294256997?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20El%20Asistente%20Digital" target="_blank" rel="noopener">💬 WhatsApp 829-425-6997</a></div>
+  </aside>
+  <div id="velo"></div>
+  <main>
+    <div class="barra">
+      <img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="">
+      <b id="tituloBarra">El Asistente Digital</b>
+      <button id="abrir">☰ Menú</button>
+    </div>
+    <section class="ventana" id="ventanaInicio">
+      <div class="inicio">
+        <div class="hero">
+          <h1>Consigue empleo con ayuda profesional</h1>
+          <p>Ofertas diarias, evaluación gratis de tu currículum, modelos profesionales, plan de búsqueda y cuenta courier. Todo desde una sola página, elige en el menú.</p>
+          <div class="acciones">
+            <button class="b-naranja" data-ir="ofertas">Ver ofertas de hoy</button>
+            <button class="b-blanco" data-ir="ats">Evaluar mi CV gratis</button>
+          </div>
+        </div>
+        <h2>Servicios</h2>
+        <div class="rejilla">
+          <button class="tarjeta" data-ir="ofertas"><span class="ico">💼</span><b>Ofertas de empleo</b><p>Vacantes nuevas cada día en Santo Domingo, con ferias de empleo.</p><span class="precio">Información desde RD$50</span></button>
+          <button class="tarjeta" data-ir="ats"><span class="ico">🎯</span><b>Evaluación ATS</b><p>Sube tu currículum y descubre tu porcentaje y qué mejorar.</p><span class="precio">Gratis</span></button>
+          <button class="tarjeta" data-ir="modelos"><span class="ico">📄</span><b>Modelos de CV</b><p>Diseños profesionales en sencillo y profesional, con 6 paletas de colores cada uno.</p><span class="precio">Sencillo RD$350 · Profesional RD$500</span></button>
+          <button class="tarjeta" data-ir="curriculo"><span class="ico">✍️</span><b>Formulario de currículum</b><p>Completa tus datos después de elegir tu modelo y pagar.</p><span class="precio">Incluido con tu CV</span></button>
+          <button class="tarjeta" data-ir="miplan"><span class="ico">⭐</span><b>Plan búsqueda de ofertas</b><p>5 ofertas diarias de tu puesto durante 7 días, con contactos.</p><span class="precio">RD$700 / 7 días</span></button>
+          <button class="tarjeta" data-ir="courier"><span class="ico">📦</span><b>Cuenta courier</b><p>Tu dirección para comprar en Amazon, SHEIN y más.</p><span class="precio">RD$300</span></button>
+        </div>
+        <p class="nota">También por WhatsApp: correos a empresas RD$10 c/u · Certificado de bachiller RD$100 · Certificaciones INFOTEP RD$100</p>
+      </div>
+    </section>
+    <section class="ventana oculto" id="ventanaMarco">
+      <iframe id="marco" title="Sección" allow="clipboard-write"></iframe>
+    </section>
+  </main>
+</div>
+<script>
+const SECCIONES={
+  inicio:{titulo:"El Asistente Digital"},
+  ofertas:{titulo:"Ofertas de empleo",url:"ofertas/"},
+  ferias:{titulo:"Ferias de empleo",url:"ofertas/#ferias"},
+  ats:{titulo:"Evaluar mi currículum",url:"ats/"},
+  modelos:{titulo:"Modelos de CV",url:"modelos-cv/"},
+  curriculo:{titulo:"Formulario de currículum",url:"curriculo/"},
+  miplan:{titulo:"Mi plan",url:"mi-plan/"},
+  courier:{titulo:"Cuenta courier",url:"cuenta-courier/"},
+  enlaces:{titulo:"Enlaces y redes",url:"enlaces/"},
+  terminos:{titulo:"Términos",url:"terminos/"},
+  privacidad:{titulo:"Privacidad",url:"privacidad/"}
+};
+const marco=document.getElementById("marco");
+const vInicio=document.getElementById("ventanaInicio");
+const vMarco=document.getElementById("ventanaMarco");
+let actual="";
+function ir(nombre,empujar=true){
+  if(!SECCIONES[nombre])nombre="inicio";
+  const s=SECCIONES[nombre];
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("activo",b.dataset.seccion===nombre));
+  document.getElementById("tituloBarra").textContent=s.titulo;
+  document.title=s.titulo+" | El Asistente Digital";
+  if(nombre==="inicio"){vMarco.classList.add("oculto");vInicio.classList.remove("oculto");}
+  else{
+    vInicio.classList.add("oculto");vMarco.classList.remove("oculto");
+    const destino=new URL(s.url,location.href).href;
+    if(actual!==nombre||marco.src!==destino)marco.src=destino;
+  }
+  actual=nombre;
+  document.body.classList.remove("menu-abierto");
+  if(empujar&&location.hash!=="#"+nombre)history.pushState(null,"","#"+nombre);
+}
+document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>ir(b.dataset.seccion)));
+document.querySelectorAll("[data-ir]").forEach(b=>b.addEventListener("click",()=>ir(b.dataset.ir)));
+document.getElementById("abrir").addEventListener("click",()=>document.body.classList.add("menu-abierto"));
+document.getElementById("velo").addEventListener("click",()=>document.body.classList.remove("menu-abierto"));
+addEventListener("hashchange",()=>ir(location.hash.replace("#","")||"inicio",false));
+ir(location.hash.replace("#","")||"inicio",false);
+</script>
+</body>
+</html>
