@@ -3,6 +3,14 @@
 <head>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "zt3yuf7t3b");</script>
 <meta charset="UTF-8">
+<script>
+/* Jason 2026-12-17: el corto https://is.gd/elasistentedigital apunta aqui y debe abrir la principal unificada.
+   Solo redirige cuando se abre directo; dentro de la ventana interna de la principal se ve enlaces.
+   Con #enlaces va a la seccion enlaces de la principal. */
+if (window.top === window.self) {
+  location.replace('../' + (location.hash === '#enlaces' ? '#enlaces' : ''));
+}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Enlaces | El Asistente Digital</title>
 <meta name="description" content="Todos los servicios y redes de El Asistente Digital: evaluación ATS gratis, ofertas de empleo, currículums, cuenta courier y más.">
