@@ -1209,6 +1209,238 @@ function mostrarAviso(msg){
 }
 function limpiarAviso(){ $("aviso").className = "aviso"; $("aviso").textContent = ""; }
 
+
+/* ===== Lector PDF robusto =====
+   Algunos navegadores (Safari en iPhone) devuelven texto vacío con
+   pdf.js aunque el PDF sí trae texto, como los generados desde
+   HTML/Chrome. Por eso: 1) pdf.js normal, 2) pdf.js sin worker,
+   3) extractor directo de los flujos del PDF usando sus mapas
+   ToUnicode. Solo si los tres fallan se avisa que parece escaneo. */
+function contarPalabras(texto){
+  return normalizar(texto || "").trim().split(" ").filter(Boolean).length;
+}
+async function inflarPDF(bytes){
+  if (typeof DecompressionStream === "undefined") return null;
+  for (const formato of ["deflate", "deflate-raw"]) {
+    try {
+      const flujo = new Blob([bytes]).stream()
+        .pipeThrough(new DecompressionStream(formato));
+      return new Uint8Array(await new Response(flujo).arrayBuffer());
+    } catch (e) { /* probar el otro formato */ }
+  }
+  return null;
+}
+function bytesALatin1(bytes){
+  let salida = "";
+  for (let i = 0; i < bytes.length; i += 8192) {
+    salida += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  }
+  return salida;
+}
+function analizarCMap(texto){
+  const mapa = new Map();
+  let m;
+  const reChar = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g;
+  const bloquesChar = texto.match(/beginbfchar([\s\S]*?)endbfchar/g) || [];
+  for (const bloque of bloquesChar) {
+    while ((m = reChar.exec(bloque))) {
+      mapa.set(m[1].toUpperCase(), m[2].toUpperCase());
+    }
+  }
+  const bloquesRange = texto.match(/beginbfrange([\s\S]*?)endbfrange/g) || [];
+  for (const bloque of bloquesRange) {
+    const lineas = bloque.split("\n");
+    for (const linea of lineas) {
+      const partes = linea.match(/<([0-9A-Fa-f]+)>/g);
+      if (!partes || partes.length < 3) continue;
+      const limpio = partes.map(x => x.slice(1, -1).toUpperCase());
+      const desde = parseInt(limpio[0], 16), hasta = parseInt(limpio[1], 16);
+      if (linea.includes("[")) {
+        for (let i = 0; i + desde <= hasta && 2 + i < limpio.length; i++) {
+          mapa.set((desde + i).toString(16).toUpperCase()
+            .padStart(limpio[0].length, "0"), limpio[2 + i]);
+        }
+      } else {
+        const base = parseInt(limpio[2], 16);
+        for (let i = 0; i + desde <= hasta && i < 4096; i++) {
+          mapa.set((desde + i).toString(16).toUpperCase()
+            .padStart(limpio[0].length, "0"),
+            (base + i).toString(16).toUpperCase()
+              .padStart(limpio[2].length, "0"));
+        }
+      }
+    }
+  }
+  return mapa;
+}
+function decodificarCodigos(bytes, mapa){
+  if (!mapa || !mapa.size) return bytesALatin1(bytes);
+  let largo = 2;
+  for (const clave of mapa.keys()) { largo = clave.length / 2; break; }
+  let salida = "";
+  for (let i = 0; i + largo <= bytes.length; i += largo) {
+    let hex = "";
+    for (let j = 0; j < largo; j++) {
+      hex += bytes[i + j].toString(16).toUpperCase().padStart(2, "0");
+    }
+    const destino = mapa.get(hex);
+    if (destino) {
+      for (let k = 0; k + 4 <= destino.length; k += 4) {
+        salida += String.fromCharCode(parseInt(destino.slice(k, k + 4), 16));
+      }
+    } else if (largo === 1 && bytes[i] >= 32) {
+      salida += String.fromCharCode(bytes[i]);
+    }
+  }
+  return salida;
+}
+function desescaparLiteral(texto){
+  const bytes = [];
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (c === "\\" && i + 1 < texto.length) {
+      const n = texto[++i];
+      if (n === "n") bytes.push(10);
+      else if (n === "r") bytes.push(13);
+      else if (n === "t") bytes.push(9);
+      else if (n >= "0" && n <= "7") {
+        let oct = n;
+        while (oct.length < 3 && texto[i + 1] >= "0" && texto[i + 1] <= "7") {
+          oct += texto[++i];
+        }
+        bytes.push(parseInt(oct, 8) & 255);
+      } else bytes.push(n.charCodeAt(0) & 255);
+    } else bytes.push(c.charCodeAt(0) & 255);
+  }
+  return new Uint8Array(bytes);
+}
+async function extraerTextoPDFCrudo(datos){
+  const bytes = new Uint8Array(datos);
+  const crudo = bytesALatin1(bytes);
+  /* Objetos con flujo: id, diccionario y contenido inflado */
+  const flujos = [];
+  const objetos = {};
+  let m;
+  const reCabecera = /(\d+)\s+\d+\s+obj\b/g;
+  while ((m = reCabecera.exec(crudo))) {
+    const desde = reCabecera.lastIndex;
+    const finObj = crudo.indexOf("endobj", desde);
+    const posStream = crudo.indexOf("stream", desde);
+    if (finObj < 0) break;
+    objetos[m[1]] = crudo.slice(desde, finObj);
+    if (posStream < 0 || posStream > finObj) continue;
+    const dict = crudo.slice(desde, posStream);
+    let inicio = posStream + 6;
+    if (crudo[inicio] === "\r") inicio++;
+    if (crudo[inicio] === "\n") inicio++;
+    const largo = dict.match(/\/Length\s+(\d+)(?!\d)/);
+    let corte;
+    if (largo) {
+      corte = Math.min(inicio + parseInt(largo[1], 10), bytes.length);
+    } else {
+      corte = crudo.indexOf("endstream", inicio);
+      if (corte < 0) continue;
+      while (corte > inicio && (crudo[corte - 1] === "\n" || crudo[corte - 1] === "\r")) corte--;
+    }
+    let contenido = bytes.subarray(inicio, corte);
+    if (/FlateDecode/.test(dict)) {
+      const inflado = await inflarPDF(contenido);
+      if (inflado) contenido = inflado;
+    }
+    flujos.push({id: m[1], dict: dict, bytes: contenido,
+                 texto: bytesALatin1(contenido)});
+  }
+  /* Mapas ToUnicode por objeto y fuente -> mapa */
+  const cmaps = {};
+  for (const f of flujos) {
+    if (f.texto.includes("begincmap")) cmaps[f.id] = analizarCMap(f.texto);
+  }
+  const fuenteMapa = {};
+  for (const idObj of Object.keys(objetos)) {
+    const tu = objetos[idObj].match(/\/ToUnicode\s+(\d+)\s+\d+\s+R/);
+    if (tu && cmaps[tu[1]]) fuenteMapa[idObj] = cmaps[tu[1]];
+  }
+  const nombreMapa = {};
+  const reNombre = /\/(F\w+)\s+(\d+)\s+\d+\s+R/g;
+  while ((m = reNombre.exec(crudo))) {
+    if (fuenteMapa[m[2]]) nombreMapa[m[1]] = fuenteMapa[m[2]];
+  }
+  const todosMapas = Object.values(cmaps);
+  /* Flujos de contenido con texto */
+  let salida = "";
+  for (const f of flujos) {
+    if (!/\bBT\b/.test(f.texto) || !/(Tj|TJ|')/.test(f.texto)) continue;
+    let mapaActual = todosMapas.length === 1 ? todosMapas[0] : null;
+    const reToken = /\/(F\w+)\s+[\d.]+\s+Tf|<([0-9A-Fa-f\s]+)>\s*Tj|\[((?:[^\]]|\](?!\s*TJ))*)\]\s*TJ|\(((?:\\.|[^\\()])*)\)\s*(?:Tj|')/g;
+    let t;
+    while ((t = reToken.exec(f.texto))) {
+      if (t[1]) { mapaActual = nombreMapa[t[1]] || mapaActual; continue; }
+      if (t[2] !== undefined) {
+        const hex = t[2].replace(/\s+/g, "");
+        const bs = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < bs.length; i++) bs[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+        { const pieza = decodificarCodigos(bs, mapaActual); salida += pieza + (pieza.length > 1 ? " " : ""); }
+      } else if (t[3] !== undefined) {
+        const reParte = /<([0-9A-Fa-f\s]+)>|\(((?:\\.|[^\\()])*)\)/g;
+        let parte;
+        while ((parte = reParte.exec(t[3]))) {
+          if (parte[1] !== undefined) {
+            const hex = parte[1].replace(/\s+/g, "");
+            const bs = new Uint8Array(hex.length / 2);
+            for (let i = 0; i < bs.length; i++) bs[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+            salida += decodificarCodigos(bs, mapaActual);
+          } else {
+            salida += decodificarCodigos(desescaparLiteral(parte[2]), mapaActual);
+          }
+        }
+        salida += " ";
+      } else if (t[4] !== undefined) {
+        { const pieza = decodificarCodigos(desescaparLiteral(t[4]), mapaActual); salida += pieza + (pieza.length > 1 ? " " : ""); }
+      }
+    }
+    salida += "\n";
+  }
+  return salida;
+}
+async function textoConPdfJs(datos, sinWorker){
+  const opciones = {data: datos.slice(0)};
+  if (sinWorker) opciones.disableWorker = true;
+  const pdf = await pdfjsLib.getDocument(opciones).promise;
+  let texto = "";
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const pagina = await pdf.getPage(i);
+    const contenido = await pagina.getTextContent();
+    texto += contenido.items.map(it => it.str || "").join(" ") + "\n";
+  }
+  return {pdf, texto};
+}
+async function leerPDF(datos){
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  let mejor = null;
+  try {
+    mejor = await textoConPdfJs(datos, false);
+    if (contarPalabras(mejor.texto) >= 15) return mejor;
+  } catch (e) { /* seguir con los respaldos */ }
+  try {
+    const sinWorker = await textoConPdfJs(datos, true);
+    if (!mejor || contarPalabras(sinWorker.texto) > contarPalabras(mejor.texto)) {
+      mejor = sinWorker;
+    }
+    if (contarPalabras(mejor.texto) >= 15) return mejor;
+  } catch (e) { /* seguir con el extractor directo */ }
+  try {
+    const crudo = await extraerTextoPDFCrudo(datos);
+    if (contarPalabras(crudo) > contarPalabras(mejor && mejor.texto)) {
+      return {pdf: mejor && mejor.pdf, texto: crudo};
+    }
+  } catch (e) { /* sin texto por ninguna vía */ }
+  if (mejor) return mejor;
+  throw new Error("sin-texto-pdf");
+}
+window.__leerPDF = leerPDF;
+window.__extraerTextoPDFCrudo = extraerTextoPDFCrudo;
+
 inputArchivo.addEventListener("change", async () => {
   const file = inputArchivo.files[0];
   if (!file) return;
@@ -1229,20 +1461,12 @@ inputArchivo.addEventListener("change", async () => {
     let pdfPrevia = null, htmlDocx = null;
     if (nombre.endsWith(".txt")) {
       textoArchivo = await file.text();
-    } else if (nombre.endsWith(".pdf")) {
+    } else if (nombre.endsWith(".pdf") || file.type === "application/pdf") {
       if (!window.pdfjsLib) throw new Error("sin-libreria");
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
       const datos = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({data: datos}).promise;
-      pdfPrevia = pdf;
-      let texto = "";
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const pagina = await pdf.getPage(i);
-        const contenido = await pagina.getTextContent();
-        texto += contenido.items.map(it => it.str).join(" ") + "\n";
-      }
-      textoArchivo = texto;
+      const leido = await leerPDF(datos);
+      pdfPrevia = leido.pdf;
+      textoArchivo = leido.texto;
     } else if (nombre.endsWith(".docx")) {
       if (!window.mammoth) throw new Error("sin-libreria");
       const datos = await file.arrayBuffer();
@@ -1272,6 +1496,10 @@ inputArchivo.addEventListener("change", async () => {
       tipoArchivoActual = "pdf";
       previaArchivo = {tipo: "pdf", pdf: pdfPrevia};
       mostrarPreviaPDF(pdfPrevia);
+    } else if (nombre.endsWith(".pdf") || file.type === "application/pdf") {
+      tipoArchivoActual = "pdf";
+      previaArchivo = {tipo: "txt", texto: textoArchivo};
+      mostrarPreviaTexto(textoArchivo, "Así se ve el texto de tu currículum.");
     } else if (htmlDocx) {
       tipoArchivoActual = "docx";
       htmlDocxActual = htmlDocx;
