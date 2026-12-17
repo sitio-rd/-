@@ -134,16 +134,19 @@
   /* Carrusel automático de modelos profesionales (Jason 2026-12-16):
      infinito circular, lento y fluido; toque abre vista previa grande. */
   .modelos-carrusel{overflow:hidden;margin:16px -18px 0;padding:4px 0 14px;min-height:330px;
+    touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
     mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+  .modelos-carrusel.arrastrando{cursor:grabbing}
+  .modelos-carrusel.arrastrando .modelo-pro:active{transform:none}
   .modelos-pista{display:flex;gap:16px;width:max-content;padding:2px 8px;will-change:transform}
   .modelos-cargando{display:flex;align-items:center;justify-content:center;min-height:300px;color:var(--suave);font-weight:700;text-align:center;padding:20px}
-  .modelo-pro{flex:0 0 218px;background:#fff;border:1.5px solid var(--borde);border-radius:16px;
+  .modelo-pro{flex:0 0 218px;min-width:0;background:#fff;border:1.5px solid var(--borde);border-radius:16px;
     overflow:hidden;box-shadow:0 8px 22px rgba(21,90,131,.12);color:var(--texto);
     padding:0;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .modelo-pro:active{transform:scale(.985)}
   .modelo-pro img{display:block;width:100%;aspect-ratio:17/22;object-fit:cover;object-position:top;
-    background:#fff;transition:filter 1.6s cubic-bezier(.22,1,.36,1);pointer-events:none}
+    background:#fff;transition:filter 1.6s cubic-bezier(.22,1,.36,1);pointer-events:none;-webkit-user-drag:none}
   .modelo-pro .modelo-info{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px}
   .modelo-pro b{color:var(--azul-oscuro);font-size:.98rem;line-height:1.2}
   .modelo-pro .paleta-actual{flex:0 0 auto;background:#fff4e3;color:#9a5600;border-radius:999px;
@@ -395,8 +398,8 @@
 
   <section class="card" id="modelos">
     <div class="sec-head"><span class="sec-num">★</span><h2>Modelos profesionales</h2></div>
-    <p class="hint">Mira nuestros modelos profesionales. Pasan solos y cambian de color para que veas sus paletas, incluyendo blanco y negro. Toca uno para verlo grande.</p>
-    <div class="modelos-carrusel" id="modelos-carrusel" aria-label="Carrusel automático de modelos profesionales de currículum">
+    <p class="hint">Mira nuestros modelos profesionales. Pasan solos y cambian de color para que veas sus paletas, incluyendo blanco y negro. Arrastra a la izquierda o derecha para moverlos tú, y toca uno para verlo grande.</p>
+    <div class="modelos-carrusel" id="modelos-carrusel" aria-label="Carrusel de modelos profesionales de currículum: se mueve solo, arrastra a la izquierda o derecha para moverlo tú y toca un modelo para verlo grande">
       <div class="modelos-pista" id="modelos-pista"><div class="modelos-cargando">Cargando modelos…</div></div>
     </div>
     <a class="modelos-accion" href="https://is.gd/modeloscvelasistentedigital" target="_blank" rel="noopener">Ver todos los modelos y elegir el tuyo</a>
@@ -440,6 +443,8 @@
   var fondo=document.getElementById("grande");
   var DISENOS=[],tarjetas=[],firmaModelos="",paleta=0;
   var desplazamiento=0,anchoMitad=0,ultimoTiempo=null,pausado=false,reanudarEn=0;
+  var arrastrando=false,arrastreId=null,inicioX=0,inicioDesplazamiento=0,movido=0;
+  var ultimoX=0,ultimoMovimiento=0,velocidadArrastre=0,inercia=0,suprimirClickHasta=0;
   var reducido=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var VELOCIDAD=26; /* px por segundo: lento y fluido */
   function filtro(p){
@@ -455,7 +460,7 @@
     b.setAttribute("aria-label","Ver grande el modelo "+d.nombre);
     var img=document.createElement("img");
     img.src=d.imagen;img.alt="Modelo profesional "+d.nombre;
-    img.loading=duplicada?"lazy":"eager";img.decoding="async";
+    img.loading=duplicada?"lazy":"eager";img.decoding="async";img.draggable=false;
     img.style.filter=filtro(paletaDe(d));
     var info=document.createElement("span");info.className="modelo-info";
     var nombre=document.createElement("b");nombre.textContent=d.nombre;
@@ -463,14 +468,24 @@
     actual.textContent=paletaDe(d).nombre;
     info.appendChild(nombre);info.appendChild(actual);
     b.appendChild(img);b.appendChild(info);
-    b.addEventListener("click",function(){abrirPrevia(d);});
+    b.addEventListener("click",function(){
+      if(performance.now()<suprimirClickHasta)return; /* fue arrastre, no toque */
+      abrirPrevia(d);
+    });
     return b;
   }
   function medir(){
     if(tarjetas.length<2){anchoMitad=0;return;}
     var mitad=tarjetas.length/2;
     anchoMitad=tarjetas[mitad].offsetLeft-tarjetas[0].offsetLeft;
-    if(anchoMitad>0)desplazamiento=desplazamiento%anchoMitad;
+    if(anchoMitad>0)desplazamiento=normalizar(desplazamiento);
+  }
+  function normalizar(v){
+    if(!(anchoMitad>0))return v;
+    return ((v%anchoMitad)+anchoMitad)%anchoMitad;
+  }
+  function pintarPosicion(){
+    pista.style.transform="translate3d("+(-desplazamiento)+"px,0,0)";
   }
   function construir(){
     pista.innerHTML="";
@@ -550,27 +565,70 @@
   document.addEventListener("keydown",function(e){
     if(e.key==="Escape"&&fondo.classList.contains("abierta"))cerrarPrevia();
   });
-  ["pointerdown","touchstart"].forEach(function(ev){
-    carrusel.addEventListener(ev,function(){pausado=true;},{passive:true});
+  /* Arrastre manual (Jason 2026-12-17): la persona puede intervenir el
+     flujo automático y mover el carrusel a izquierda o derecha; al
+     soltar, tras una breve pausa, vuelve solo a su flujo automático.
+     Un toque sin arrastre sigue abriendo la vista previa. */
+  carrusel.addEventListener("pointerdown",function(e){
+    if(fondo.classList.contains("abierta"))return;
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    arrastrando=true;arrastreId=e.pointerId;pausado=true;inercia=0;
+    inicioX=ultimoX=e.clientX;inicioDesplazamiento=desplazamiento;movido=0;
+    velocidadArrastre=0;ultimoMovimiento=performance.now();
+    /* Sin captura todavia: un toque sin arrastre debe llegar al boton
+       y abrir la vista previa. La captura entra al arrastrar. */
   });
-  ["pointerup","pointercancel","touchend"].forEach(function(ev){
-    carrusel.addEventListener(ev,function(){
-      if(!fondo.classList.contains("abierta")){
-        reanudarEn=performance.now()+1800;pausado=false;
-      }
-    },{passive:true});
+  carrusel.addEventListener("pointermove",function(e){
+    if(!arrastrando||e.pointerId!==arrastreId)return;
+    var dx=e.clientX-inicioX;
+    movido=Math.max(movido,Math.abs(dx));
+    if(movido>4){
+      carrusel.classList.add("arrastrando");
+      try{carrusel.setPointerCapture(e.pointerId);}catch(err){}
+    }
+    var ahora=performance.now(),dt=ahora-ultimoMovimiento;
+    if(dt>0){
+      var v=-(e.clientX-ultimoX)*1000/dt; /* px/s del desplazamiento */
+      velocidadArrastre=velocidadArrastre*0.7+v*0.3;
+    }
+    ultimoX=e.clientX;ultimoMovimiento=ahora;
+    desplazamiento=normalizar(inicioDesplazamiento-dx);
+    pintarPosicion();
   });
-  carrusel.addEventListener("mouseenter",function(){pausado=true;});
-  carrusel.addEventListener("mouseleave",function(){
-    if(!fondo.classList.contains("abierta"))pausado=false;
+  function terminarArrastre(e){
+    if(!arrastrando||e.pointerId!==arrastreId)return;
+    arrastrando=false;arrastreId=null;
+    carrusel.classList.remove("arrastrando");
+    if(movido>8)suprimirClickHasta=performance.now()+400;
+    if(fondo.classList.contains("abierta"))return;
+    pausado=false;
+    /* Empujón suave si soltó con velocidad; luego pausa breve y auto. */
+    inercia=(performance.now()-ultimoMovimiento>120)?0:Math.max(-900,Math.min(900,velocidadArrastre));
+    if(Math.abs(inercia)<60){inercia=0;reanudarEn=performance.now()+1200;}
+  }
+  carrusel.addEventListener("pointerup",terminarArrastre);
+  carrusel.addEventListener("pointercancel",terminarArrastre);
+  carrusel.addEventListener("dragstart",function(e){e.preventDefault();});
+  carrusel.addEventListener("focusin",function(){pausado=true;});
+  carrusel.addEventListener("focusout",function(){
+    if(!arrastrando&&!fondo.classList.contains("abierta")){
+      reanudarEn=performance.now()+800;pausado=false;
+    }
   });
   window.addEventListener("resize",medir);
   function avanzar(tiempo){
     if(ultimoTiempo==null)ultimoTiempo=tiempo;
     var dt=Math.min(50,tiempo-ultimoTiempo);ultimoTiempo=tiempo;
-    if(!reducido&&!pausado&&!document.hidden&&tiempo>=reanudarEn&&anchoMitad>0){
-      desplazamiento=(desplazamiento+VELOCIDAD*dt/1000)%anchoMitad;
-      pista.style.transform="translate3d("+(-desplazamiento)+"px,0,0)";
+    if(!arrastrando&&!document.hidden&&anchoMitad>0){
+      if(inercia!==0){
+        desplazamiento=normalizar(desplazamiento+inercia*dt/1000);
+        inercia*=Math.exp(-dt/280);
+        if(Math.abs(inercia)<30){inercia=0;reanudarEn=tiempo+900;}
+        pintarPosicion();
+      }else if(!reducido&&!pausado&&tiempo>=reanudarEn){
+        desplazamiento=normalizar(desplazamiento+VELOCIDAD*dt/1000);
+        pintarPosicion();
+      }
     }
     requestAnimationFrame(avanzar);
   }
