@@ -131,30 +131,47 @@
   .servicio p{margin:8px 0 0;font-size:.98rem;color:var(--suave)}
   .servicio.destacado p{color:#eaf7fa}
   .servicio a.whatsapp{margin-top:14px;padding:14px;font-size:1.02rem}
-  /* Carrusel automático de modelos profesionales (orden de Jason 2026-12-16):
-     solo profesionales, avanza solo y cambia de paleta con transición fluida. */
-  .modelos-carrusel{overflow:hidden;margin:16px -18px 0;padding:4px 0 14px;
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
-    mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-  .modelos-pista{display:flex;gap:16px;width:max-content;padding:2px 8px;
-    animation:modelos-avanza 72s linear infinite;will-change:transform}
-  .modelos-carrusel:hover .modelos-pista,.modelos-carrusel:focus-within .modelos-pista,
-  .modelos-carrusel.tocado .modelos-pista{animation-play-state:paused}
-  @keyframes modelos-avanza{to{transform:translateX(calc(-50% - 8px))}}
+  /* Carrusel automático de modelos profesionales (Jason 2026-12-16):
+     infinito circular, lento y fluido; toque abre vista previa grande. */
+  .modelos-carrusel{overflow:hidden;margin:16px -18px 0;padding:4px 0 14px;min-height:330px;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+  .modelos-pista{display:flex;gap:16px;width:max-content;padding:2px 8px;will-change:transform}
+  .modelos-cargando{display:flex;align-items:center;justify-content:center;min-height:300px;color:var(--suave);font-weight:700;text-align:center;padding:20px}
   .modelo-pro{flex:0 0 218px;background:#fff;border:1.5px solid var(--borde);border-radius:16px;
-    overflow:hidden;box-shadow:0 8px 22px rgba(21,90,131,.12);text-decoration:none;color:var(--texto)}
+    overflow:hidden;box-shadow:0 8px 22px rgba(21,90,131,.12);color:var(--texto);
+    padding:0;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .modelo-pro:active{transform:scale(.985)}
   .modelo-pro img{display:block;width:100%;aspect-ratio:17/22;object-fit:cover;object-position:top;
-    background:#fff;transition:filter 1.45s cubic-bezier(.22,1,.36,1)}
+    background:#fff;transition:filter 1.6s cubic-bezier(.22,1,.36,1);pointer-events:none}
   .modelo-pro .modelo-info{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px}
   .modelo-pro b{color:var(--azul-oscuro);font-size:.98rem;line-height:1.2}
   .modelo-pro .paleta-actual{flex:0 0 auto;background:#fff4e3;color:#9a5600;border-radius:999px;
-    padding:4px 8px;font-size:.72rem;font-weight:800;transition:opacity .35s ease}
+    padding:4px 8px;font-size:.72rem;font-weight:800}
   .modelos-accion{display:block;text-align:center;text-decoration:none;margin-top:4px;padding:15px;
     border-radius:14px;background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 65%,var(--cian));
     color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(21,90,131,.25)}
   .modelos-accion:active{transform:scale(.985)}
-  @media (max-width:480px){.modelo-pro{flex-basis:196px}}
-  @media (prefers-reduced-motion:reduce){.modelos-pista{animation:none}.modelo-pro img{transition:none}}
+  /* Vista previa grande: mismo diseño exacto que la página de modelos */
+  .paletas{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .paleta{border:2px solid var(--borde);background:#fff;color:var(--texto);border-radius:999px;padding:7px 11px;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+  .paleta.activa{border-color:var(--naranja);background:#fff4e3;color:#9a5600}
+  .pedido{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:13px;background:linear-gradient(135deg,#128c4a,#25d366);color:#fff;text-decoration:none;font-weight:800;border-radius:12px;padding:13px 10px;box-shadow:0 4px 14px rgba(31,170,85,.32)}
+  .pedido svg{width:22px;height:22px;fill:#fff;flex:0 0 auto}
+  .grande{position:fixed;inset:0;z-index:1100;background:rgba(8,32,46,.94);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
+  .grande.abierta{opacity:1;visibility:visible}
+  .grande .barra{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff;height:auto;background:transparent;border:0;border-radius:0;margin:0;overflow:visible}
+  .grande .barra .titulo{flex:1;font-weight:800;line-height:1.25}
+  .grande .cerrar{border:0;background:rgba(255,255,255,.16);color:#fff;width:42px;height:42px;border-radius:50%;font-size:1.25rem;cursor:pointer;flex:0 0 auto}
+  .grande .lienzo{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 12px 12px;text-align:center}
+  .grande .lienzo img{width:100%;max-width:760px;height:auto;background:#fff;border-radius:8px;cursor:zoom-in;transition:filter .45s ease,transform .35s cubic-bezier(.22,1,.36,1),width .35s ease}
+  .grande .lienzo img.zoom{width:200%;max-width:none;cursor:zoom-out}
+  .grande.abierta .lienzo img{animation:zoomIn .35s cubic-bezier(.22,1,.36,1) both}
+  @keyframes zoomIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+  .grande .paletas{justify-content:center;padding:0 12px 10px;margin:0}
+  .grande .pedido{margin:0 14px 16px}
+  @media (max-width:480px){.modelo-pro{flex-basis:196px}.modelos-carrusel{min-height:305px}}
+  @media (prefers-reduced-motion:reduce){.modelo-pro img,.grande .lienzo img{transition:none}}
   footer{text-align:center;padding:6px 18px 112px;color:var(--suave);font-size:.95rem}
   footer a{color:var(--azul-oscuro);font-weight:800;text-decoration:none}
   /* Botón flotante de WhatsApp (orden de Jason): siempre visible */
@@ -378,13 +395,19 @@
 
   <section class="card" id="modelos">
     <div class="sec-head"><span class="sec-num">★</span><h2>Modelos profesionales</h2></div>
-    <p class="hint">Mira nuestros modelos profesionales. Pasan solos y cambian de color para que veas sus paletas, incluyendo blanco y negro.</p>
+    <p class="hint">Mira nuestros modelos profesionales. Pasan solos y cambian de color para que veas sus paletas, incluyendo blanco y negro. Toca uno para verlo grande.</p>
     <div class="modelos-carrusel" id="modelos-carrusel" aria-label="Carrusel automático de modelos profesionales de currículum">
-      <div class="modelos-pista" id="modelos-pista"></div>
+      <div class="modelos-pista" id="modelos-pista"><div class="modelos-cargando">Cargando modelos…</div></div>
     </div>
     <a class="modelos-accion" href="https://is.gd/modeloscvelasistentedigital" target="_blank" rel="noopener">Ver todos los modelos y elegir el tuyo</a>
   </section>
 
+<div class="grande" id="grande" role="dialog" aria-modal="true" aria-label="Vista grande del modelo">
+  <div class="barra"><div class="titulo" id="grande-titulo"></div><button class="cerrar" id="grande-cerrar" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="lienzo" id="grande-lienzo"><img id="grande-img" alt="Modelo de currículum en grande"></div>
+  <div class="paletas" id="grande-paletas"></div>
+  <a class="pedido" id="grande-pedido" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51h-.57c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span id="grande-pedido-txt"></span></a>
+</div>
 </main>
 <footer>
   El Asistente Digital · WhatsApp <a href="https://wa.me/18294256997" target="_blank" rel="noopener">+1 829-425-6997</a>
@@ -412,65 +435,150 @@
   "use strict";
   var SUPABASE_URL="https://iogkqxlnejcrztwhntec.supabase.co";
   var SUPABASE_KEY="sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT";
-  var DISENOS=[];
-  var firmaModelos="";
-  var tarjetas=[];
-  var paleta=0;
-  var pista=document.getElementById("modelos-pista");
   var carrusel=document.getElementById("modelos-carrusel");
-  function filtro(p){return p.grayscale?"grayscale(1)":"hue-rotate("+p.hue_rotate_deg+"deg) saturate("+p.saturate+")";}
-  function tarjeta(d,copia){
-    var a=document.createElement("a");
-    a.className="modelo-pro";
-    a.href="https://is.gd/modeloscvelasistentedigital";
-    a.target="_blank";a.rel="noopener";
-    if(copia){a.setAttribute("aria-hidden","true");a.tabIndex=-1;}
-    a.setAttribute("aria-label","Ver el modelo profesional "+d.nombre+" y todos los modelos");
-    a.innerHTML='<img loading="lazy" decoding="async" alt="Modelo profesional '+d.nombre+'">'
-      +'<span class="modelo-info"><b>'+d.nombre+'</b><span class="paleta-actual"></span></span>';
-    var img=a.querySelector("img");
-    img.src=d.imagen;
-    img.style.filter=filtro(d.paletas[0]);
-    a.querySelector(".paleta-actual").textContent=d.paletas[0].nombre;
-    return a;
+  var pista=document.getElementById("modelos-pista");
+  var fondo=document.getElementById("grande");
+  var DISENOS=[],tarjetas=[],firmaModelos="",paleta=0;
+  var desplazamiento=0,anchoMitad=0,ultimoTiempo=null,pausado=false,reanudarEn=0;
+  var reducido=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var VELOCIDAD=26; /* px por segundo: lento y fluido */
+  function filtro(p){
+    if(!p)return "none";
+    if(p.grayscale)return "grayscale(1)";
+    return "hue-rotate("+(p.hue_rotate_deg||0)+"deg) saturate("+(p.saturate==null?1:p.saturate)+")";
+  }
+  function paletaDe(d){return d.paletas[paleta%d.paletas.length];}
+  function tarjeta(d,duplicada){
+    var b=document.createElement("button");
+    b.type="button";b.className="modelo-pro";
+    if(duplicada)b.setAttribute("aria-hidden","true"),b.tabIndex=-1;
+    b.setAttribute("aria-label","Ver grande el modelo "+d.nombre);
+    var img=document.createElement("img");
+    img.src=d.imagen;img.alt="Modelo profesional "+d.nombre;
+    img.loading=duplicada?"lazy":"eager";img.decoding="async";
+    img.style.filter=filtro(paletaDe(d));
+    var info=document.createElement("span");info.className="modelo-info";
+    var nombre=document.createElement("b");nombre.textContent=d.nombre;
+    var actual=document.createElement("span");actual.className="paleta-actual";
+    actual.textContent=paletaDe(d).nombre;
+    info.appendChild(nombre);info.appendChild(actual);
+    b.appendChild(img);b.appendChild(info);
+    b.addEventListener("click",function(){abrirPrevia(d);});
+    return b;
+  }
+  function medir(){
+    if(tarjetas.length<2){anchoMitad=0;return;}
+    var mitad=tarjetas.length/2;
+    anchoMitad=tarjetas[mitad].offsetLeft-tarjetas[0].offsetLeft;
+    if(anchoMitad>0)desplazamiento=desplazamiento%anchoMitad;
   }
   function construir(){
-    if(!pista)return;
     pista.innerHTML="";
     DISENOS.forEach(function(d){pista.appendChild(tarjeta(d,false));});
     DISENOS.forEach(function(d){pista.appendChild(tarjeta(d,true));});
     tarjetas=Array.prototype.slice.call(pista.children);
-    var hint=document.querySelector("#modelos-carrusel .hint, .modelos .hint");
+    requestAnimationFrame(medir);
+    tarjetas.forEach(function(t){
+      var img=t.querySelector("img");
+      if(img&&!img.complete)img.addEventListener("load",medir,{once:true});
+    });
   }
   function cargarModelos(){
-    return fetch(SUPABASE_URL+"/rest/v1/modelos_cv?select=slug,nombre,tipo,estilo,imagen,paletas,orden&activo=eq.true&tipo=eq.profesional&order=orden.asc",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}})
-     .then(function(r){return r.json();})
+    return fetch(SUPABASE_URL+"/rest/v1/modelos_cv?select=slug,nombre,tipo,estilo,imagen,paletas,orden&activo=eq.true&tipo=eq.profesional&order=orden.asc",
+      {headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}})
+     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
      .then(function(filas){
+       if(!Array.isArray(filas)||!filas.length)return;
        var firma=JSON.stringify(filas);
        if(firma===firmaModelos)return;
        firmaModelos=firma;
-       DISENOS=filas.map(function(f){return {slug:f.slug,nombre:f.nombre,paletas:f.paletas,imagen:f.imagen};});
-       construir();
-     }).catch(function(){});
+       DISENOS=filas.map(function(f){return{slug:f.slug,nombre:f.nombre,paletas:f.paletas||[],imagen:f.imagen};})
+                    .filter(function(d){return d.imagen&&d.paletas.length;});
+       if(DISENOS.length)construir();
+     }).catch(function(){/* conserva lo ya pintado: nunca queda vacío */});
   }
-  var reducido=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function cambiarColor(){
-    paleta=(paleta+1)%6; if(!DISENOS.length)return;
+  function pintarPaleta(){
     tarjetas.forEach(function(t,i){
-      var d=DISENOS[i%DISENOS.length],p=d.paletas[paleta];
+      var d=DISENOS[i%DISENOS.length];if(!d)return;
+      var p=paletaDe(d);
       t.querySelector("img").style.filter=filtro(p);
       t.querySelector(".paleta-actual").textContent=p.nombre;
     });
+    if(fondo.classList.contains("abierta")&&fondo._diseno)pintarGrande();
   }
-  if(!reducido&&carrusel){
-    setInterval(function(){if(!document.hidden)cambiarColor();},2400);
-    ["pointerdown","touchstart"].forEach(function(ev){
-      carrusel.addEventListener(ev,function(){carrusel.classList.add("tocado");},{passive:true});
+  function pintarGrande(){
+    var d=fondo._diseno;if(!d)return;
+    var p=paletaDe(d);
+    document.getElementById("grande-titulo").textContent=
+      d.nombre+" · Profesional RD$500 · Paleta "+p.id+" "+p.nombre;
+    var img=document.getElementById("grande-img");
+    img.src=d.imagen;img.style.filter=filtro(p);
+    img.alt="Modelo "+d.nombre+" profesional paleta "+p.nombre;
+    document.getElementById("grande-pedido").href=
+      "https://wa.me/18294256997?text="+encodeURIComponent(
+        "Hola, quiero mi currículum profesional (RD$500) con el modelo "+d.nombre+", paleta "+p.id+" "+p.nombre+".");
+    document.getElementById("grande-pedido-txt").textContent="Pedir este modelo por WhatsApp";
+    var html="";
+    d.paletas.forEach(function(pp,i){
+      html+='<button type="button" class="paleta'+(i===paleta%d.paletas.length?" activa":"")+
+        '" data-gpaleta="'+i+'">'+pp.id+'. '+pp.nombre+'</button>';
     });
-    ["pointerup","pointercancel","touchend"].forEach(function(ev){
-      carrusel.addEventListener(ev,function(){setTimeout(function(){carrusel.classList.remove("tocado");},1800);},{passive:true});
+    document.getElementById("grande-paletas").innerHTML=html;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-gpaleta]"),function(b){
+      b.addEventListener("click",function(){
+        paleta=+b.getAttribute("data-gpaleta");pintarPaleta();
+      });
     });
   }
+  function abrirPrevia(d){
+    pausado=true;fondo._diseno=d;
+    document.getElementById("grande-img").classList.remove("zoom");
+    fondo.classList.add("abierta");
+    document.body.style.overflow="hidden";
+    pintarGrande();
+    document.getElementById("grande-cerrar").focus();
+  }
+  function cerrarPrevia(){
+    fondo.classList.remove("abierta");fondo._diseno=null;
+    document.body.style.overflow="";
+    reanudarEn=performance.now()+600;pausado=false;
+  }
+  document.getElementById("grande-cerrar").addEventListener("click",cerrarPrevia);
+  document.getElementById("grande-img").addEventListener("click",function(){
+    this.classList.toggle("zoom");
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&fondo.classList.contains("abierta"))cerrarPrevia();
+  });
+  ["pointerdown","touchstart"].forEach(function(ev){
+    carrusel.addEventListener(ev,function(){pausado=true;},{passive:true});
+  });
+  ["pointerup","pointercancel","touchend"].forEach(function(ev){
+    carrusel.addEventListener(ev,function(){
+      if(!fondo.classList.contains("abierta")){
+        reanudarEn=performance.now()+1800;pausado=false;
+      }
+    },{passive:true});
+  });
+  carrusel.addEventListener("mouseenter",function(){pausado=true;});
+  carrusel.addEventListener("mouseleave",function(){
+    if(!fondo.classList.contains("abierta"))pausado=false;
+  });
+  window.addEventListener("resize",medir);
+  function avanzar(tiempo){
+    if(ultimoTiempo==null)ultimoTiempo=tiempo;
+    var dt=Math.min(50,tiempo-ultimoTiempo);ultimoTiempo=tiempo;
+    if(!reducido&&!pausado&&!document.hidden&&tiempo>=reanudarEn&&anchoMitad>0){
+      desplazamiento=(desplazamiento+VELOCIDAD*dt/1000)%anchoMitad;
+      pista.style.transform="translate3d("+(-desplazamiento)+"px,0,0)";
+    }
+    requestAnimationFrame(avanzar);
+  }
+  requestAnimationFrame(avanzar);
+  if(!reducido)setInterval(function(){
+    if(document.hidden||!DISENOS.length)return;
+    paleta=(paleta+1)%6;pintarPaleta();
+  },3600);
   cargarModelos();
   setInterval(cargarModelos,5000);
 })();
