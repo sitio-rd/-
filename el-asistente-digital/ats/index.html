@@ -264,10 +264,10 @@
 
   <section class="card" id="paso-puesto">
     <div class="sec-head"><span class="sec-num">1</span><h2>Elige el puesto</h2></div>
-    <p class="hint">Toca el menú y selecciona uno de los 30 puestos más buscados.</p>
+    <p class="hint" id="hint-puestos">Toca el menú y selecciona uno de los puestos más buscados.</p>
     <label for="puesto">Puesto al que quieres aplicar</label>
     <select id="puesto">
-      <option value="" selected>Elige tu puesto</option>
+      <option value="" selected>Cargando puestos...</option>
     </select>
   </section>
 
@@ -392,68 +392,57 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
 "use strict";
-/* Palabras clave por puesto. La primera forma es la que se muestra;
-   las demás son sinónimos que cuentan igual. */
-const PUESTOS = {
-"Vendedor / Representante de ventas": ["ventas|venta","captación de clientes|prospección de clientes","visitas presenciales|ventas puerta a puerta|puerta a puerta","zonas asignadas|ruta de ventas","asesoría comercial|asesor comercial","atención al cliente|servicio al cliente","técnicas de venta","cierre de ventas","manejo de objeciones|negociación","cumplimiento de metas|metas de ventas|objetivos comerciales","facturación electrónica|facturación","cartera de clientes","cotizaciones|cotizar","microsoft office|office","excel","licencia de conducir","vehículo propio"],
-"Cajero": ["caja|cajero|cajera","manejo de efectivo|efectivo","cobros y pagos|cobros|cobro","conciliación de caja|cuadre de caja|cuadre|arqueo","punto de venta|pos","sistemas erp|erp","tarjetas de crédito y débito|tarjetas de crédito|tarjetas","transferencias|cheques","facturación|facturas","comprobantes fiscales|ncf","terminales verifone|verifone","detección de billetes falsos|billetes falsos","manejo de valores|valores","atención al cliente|servicio al cliente","excel","digitación"],
-"Atención al cliente / Servicio al cliente": ["atención al cliente|servicio al cliente","atención por chat|chat","atención telefónica|llamadas|atención por voz","correo electrónico","whatsapp","expresión oral y escrita|comunicación efectiva","mecanografía|digitación","windows","crm|plataformas crm","resolución de problemas|solución de problemas","reclamos|quejas","empatía|paciencia","seguimiento a clientes|seguimiento","satisfacción del cliente","turnos rotativos|fines de semana","trabajo en equipo"],
-"Auxiliar de almacén": ["almacén|bodega","preparación de pedidos|armado de pedidos","picking","packing|empaque|embalaje","exactitud en órdenes|órdenes de clientes","centro de distribución|centros de distribución","manejo de mercadería|mercancía","inventario|inventarios","recepción de mercancía|recepción","despacho|despachar","etiquetado|etiquetas","conteo cíclico|conteo de inventario","código de barras|escáner|scanner","excel","turnos rotativos","trabajo en equipo","orden y limpieza"],
-"Agente de call center (bilingüe español-inglés)": ["inglés|english","bilingüe","inglés b2|nivel b2|inglés avanzado","atención al cliente|customer service","llamadas|atención por voz","chat|correo electrónico","redes sociales|mensajes","expresión oral y escrita en inglés","comprensión auditiva","mecanografía|digitación","windows","aplicaciones simultáneas|varias aplicaciones","turnos rotativos","centro de contacto|call center","resolución de problemas","crm"],
-"Asistente administrativo": ["soporte administrativo|apoyo administrativo|asistente administrativo","atención a clientes|atención al cliente","gestión de información|registros","registros contables básicos|contabilidad básica","facturación","seguimiento de cobros|cobros","cotizaciones comerciales|cotizaciones","caja chica","reportes de cobros|reportes","conciliaciones","llamadas telefónicas|atención telefónica","crm|actualización de crm","seguimiento de leads|leads","inventario de oficina|suministros","organización de documentos|archivo|archivar","excel|herramientas ofimáticas|microsoft office"],
-"Recepcionista": ["recepción|recepcionista","servicio al cliente|atención al cliente|atención al público","atención al paciente|pacientes","manejo de ars|ars|seguros de salud","verificación de cobertura|cobertura","autorizaciones médicas|autorizaciones","agenda de citas|citas|agenda","seguimiento a pacientes|seguimiento","promoción de servicios","ventas","computadora|herramientas de oficina","microsoft office|office","atención telefónica|central telefónica","correo electrónico","buena presentación","organización"],
-"Mensajero / Delivery": ["mensajería|mensajero","entrega y recogida de documentos|entregas|reparto","correspondencia","materiales y pagos|pagos","licencia de conducir","motor propio|motocicleta|motor","conocimiento de zonas|zonas de la ciudad|rutas","teléfono inteligente|smartphone","aplicaciones de ubicación|gps|google maps|waze","organización de rutas|rutas","tiempos de entrega|puntualidad","discreción|confidencialidad","delivery|entrega a domicilio","pedidos","trabajo bajo presión","responsabilidad"],
-"Chofer": ["chofer|conductor","licencia de conducir|licencia categoría 3|licencia categoría","traslado de personal","transporte de materiales|transporte de mercancías|mercancías","cuidado del vehículo|vehículo asignado","normas de tránsito|seguridad vial","conocimiento de rutas|rutas","inspecciones del vehículo|inspección del vehículo","reporte de mantenimiento|mantenimiento del vehículo","manejo defensivo|conducción segura","disponibilidad de horario","responsabilidad|puntualidad","prudencia|honestidad","orientación al servicio","entregas","gps|waze"],
-"Seguridad / Vigilante": ["seguridad física|seguridad|vigilancia","vigilante|agente de seguridad","control de acceso de personas|control de acceso","control de acceso de vehículos|vehículos","rondas de seguridad|rondas|patrullaje","inspecciones","radios de comunicación|radio","cámaras de vigilancia|cámaras de seguridad|cctv","alarmas","manejo de conflictos|incidentes","prevención de incidentes|prevención de pérdidas","respuesta ante emergencias|emergencias","orientación al servicio","atención al detalle","comunicación asertiva|comunicación","primeros auxilios"],
-"Limpieza / Conserje": ["limpieza|limpiar","conserje|conserjería","limpieza de áreas comunes|áreas comunes","orden y limpieza","manejo de desechos|desechos|basura","productos de limpieza|desinfección","checklist de limpieza|lista de verificación","reporte de daños|reportes de incidencias|anomalías","whatsapp","certificado de buena conducta|buena conducta","referencias laborales|referencias","trabajo de pie|cargar bolsas|escaleras","turnos rotativos|fines de semana","puntualidad|responsabilidad","atención al detalle","trabajo en equipo"],
-"Cocinero / Ayudante de cocina": ["cocina|cocinero","ayudante de cocina","manejo de alimentos|manipulación de alimentos","preparación de ingredientes|preparación de alimentos","producción de alimentos","montaje de platos|presentación de platos","recetas|seguir recetas","limpieza de utensilios|utensilios","higiene del área de trabajo|organización e higiene","proactividad","agilidad|alta demanda","trabajo en equipo","responsabilidad","menú|platos","fechas de vencimiento","control de calidad"],
-"Camarero / Mesero": ["mesero|camarero|camarera","atención de mesas|servicio de mesa|atención directa a clientes","toma de órdenes|toma de pedidos|órdenes","manejo del menú|menú|carta","recomendaciones al cliente|venta sugestiva","coordinación con cocina y barra|cocina y barra","tiempos de servicio","entrega de cuentas|cuentas","cobros|cobro","montaje de mesas|organización de mesas","limpieza del salón|orden del salón","restaurante|bar","buena presencia|buena presentación","comunicación|trato amable","trabajo bajo presión","horario nocturno"],
-"Bartender": ["bartender|barman","preparación de bebidas|servicio de bebidas","coctelería|cocteles|tragos","coctelería clásica|coctelería internacional","atención al cliente|orientación al servicio","limpieza del bar|organización del bar","abastecimiento del bar|abastecimiento","inventario de bebidas|inventarios|insumos","normas de higiene|higiene y seguridad","horarios rotativos|horario nocturno","presentación personal|buena presentación","trabajo bajo presión","trabajo en equipo","puntualidad|responsabilidad","conocimiento de licores|licores"],
-"Housekeeping / Camarista de hotel": ["housekeeping|camarista|camarera de habitaciones","limpieza de habitaciones|preparación de habitaciones|habitaciones","limpieza de baños|baños","áreas comunes|lobby","lavandería|lavado y secado","sábanas y toallas|ropa de cama|textiles","cambio de ropa de cama","reposición de artículos de higiene|artículos de higiene|amenidades","atención a huéspedes|huéspedes","comunicación de solicitudes|quejas","hotel|hotelería|airbnb","puntualidad|honestidad","proactividad","atención a los detalles|atención al detalle","orientación al servicio"],
-"Operario de producción (zona franca)": ["producción|operario|operador de producción","zona franca","línea de producción|operación de línea","clasificación de materiales|materiales","pesaje de producción|pesaje","orden y limpieza","normas de seguridad|seguridad industrial","conocimiento de plásticos|plásticos","metodología 5s|5s","trabajo en equipo","turnos rotativos","procesos de producción","control de calidad|calidad","empaque","ensamblaje|ensamble","compromiso|proactividad"],
-"Empacador": ["empaque|empacador|empacar","selección de productos|clasificación de productos","frutas y vegetales|productos agrícolas","verificación de calidad|control de calidad","pesaje de productos|pesaje","etiquetado|etiquetas","organización de mercancía|mercancía","preparación para distribución|distribución","limpieza del área de trabajo|organización del área","normas de higiene|manipulación de alimentos","trabajo en equipo","responsabilidad|puntualidad","agilidad|rapidez","atención al detalle","embalaje","inventario"],
-"Encargado de inventario / Despachador": ["inventario|inventarios","control de inventario|administración de inventarios","organización de la mercancía|organización física","entradas y salidas|supervisión de entradas y salidas","exactitud de existencias|existencias","reducción de pérdidas|pérdidas","inventarios físicos|conteo cíclico","análisis de diferencias|diferencias de inventario","codificación de mercancía|código de barras","sistemas de inventario|software administrativo|erp","excel","supervisión de personal|personal operativo","planificación y organización|organización","atención al detalle","liderazgo|trabajo en equipo","despacho|almacén"],
-"Promotor de ventas": ["promoción|promotor|promotora|promotoría","ventas","colocación de productos|punto de venta","promoción directa al cliente|promoción directa","asesoría al cliente|asesoría","línea blanca|electrodomésticos","cartera de clientes","inventarios|inventario","metas de ventas|cumplimiento de metas","exhibición|material pop","atención al cliente","comunicación","negociación","proactividad|creatividad","capacidad de análisis","disponibilidad de horario"],
-"Community manager / Manejo de redes sociales": ["redes sociales|social media","community manager","gestión de presencia digital|presencia digital","posicionamiento de marca|marca","creación de contenido|contenido","programación de contenido|calendario de contenido","instagram","facebook","tiktok","respuesta a mensajes|mensajes y comentarios|interacciones","canva","photoshop|herramientas de diseño|diseño gráfico","meta business suite","google analytics|analítica","métricas digitales|métricas","marketing digital|facebook ads|publicidad digital","redacción|ortografía","tendencias digitales|tendencias"],
-"Auxiliar de contabilidad": ["contabilidad","auxiliar contable|auxiliar de contabilidad","registros contables|asientos contables","registro de facturas|facturas de compras y gastos","conciliación bancaria|conciliaciones bancarias","cuentas por pagar","pago a proveedores|proveedores","cuentas por cobrar","retenciones","análisis de cuentas","obligaciones fiscales|itbis|dgii|impuestos","excel","sistema contable|erp|dynamics 365|business central","nómina","facturación","confidencialidad|atención al detalle"],
-"Auxiliar de enfermería": ["enfermería|auxiliar de enfermería","cuidado de pacientes|atención de pacientes|pacientes","signos vitales|presión arterial","cuidados de enfermería","apoyo al equipo médico|equipo médico","soporte vital básico|primeros auxilios","administración de medicamentos|medicamentos","curaciones|curas","higiene del paciente|aseo del paciente","hospital|clínica","registro clínico|historial clínico","manejo de computadoras|sistemas informáticos","trabajo en equipo","empatía|paciencia|trato humano","turnos rotativos","inglés"],
-"Dependiente de farmacia": ["farmacia","medicamentos","técnico en farmacia|estudiante de farmacia","atención al cliente|servicio al cliente","dispensación|despacho de medicamentos","recetas médicas|recetas","procesos de ars|ars|seguros médicos|autorizaciones","inventario de medicamentos","fechas de vencimiento","caja|cobro","dermocosmética|cuidado personal","medicamentos genéricos|genéricos","atención al detalle","trabajo en equipo","disponibilidad de horario","orden y limpieza"],
-"Electricista": ["electricidad|electricista","instalaciones eléctricas|instalación eléctrica","mantenimiento eléctrico","interpretación de planos|planos eléctricos","cableado","trabajo en alturas|alturas","postes de energía|redes de distribución eléctrica","herramientas eléctricas","equipos de medición|multímetro","tableros eléctricos|paneles eléctricos","seguridad eléctrica","reparación de averías|averías","plantas eléctricas|generadores","iluminación|lámparas","licencia de conducir","trabajo en equipo"],
-"Técnico en refrigeración y aire acondicionado": ["refrigeración","aire acondicionado|aires acondicionados","instalación de aires|instalación de split|split","mantenimiento preventivo|mantenimiento de sistemas","diagnóstico de fallas|reparación","gas refrigerante|refrigerantes|r410a|r22|r32","contactores|relés|termostatos|sensores","compresores","circuitos eléctricos|electricidad básica","sistemas vrf|vrf","planos de climatización|planos eléctricos","trabajo en altura","protocolos de seguridad","visitas técnicas|servicio a domicilio","atención al cliente","neveras|cuartos fríos"],
-"Mecánico automotriz": ["mecánica automotriz","mecánico","diagnóstico de vehículos|diagnóstico de fallas|diagnóstico","reparación de vehículos","motor|motores","frenos","suspensión","transmisión","cambio de aceite|mantenimiento preventivo","equipos de diagnóstico|escáner automotriz","diagramas eléctricos|electricidad automotriz","voltajes y continuidad|voltajes","programación de módulos|módulos electrónicos","datos técnicos","licencia de conducir|licencia categoría 02","herramientas"],
-"Estilista / Peluquero / Barbero": ["estilista|peluquero|barbero","corte de cabello|cortes|cortes de hombre","fades|degradado","arreglo de barba|barba","coloración|tintes|mechas","peinado|blower|planchado","tratamientos capilares|keratina","consulta al cliente|atención al cliente","actitud de servicio|servicio al cliente","higiene|esterilización de herramientas","productos capilares","agenda de citas|citas","venta de productos","puntualidad","tendencias|estilos"],
-"Manicurista / Técnica de uñas": ["manicurista|técnica de uñas","manicura|manicure","pedicura|pedicure","uñas acrílicas|acrílico","aplicación de uñas","relleno de uñas|relleno","esmalte en gel|gel|semipermanente","diseño de uñas|decoración de uñas|nail art","bioseguridad|protocolos de higiene|esterilización","atención al cliente|servicio al cliente","atención al detalle|precisión","creatividad|sentido estético","presentación personal","agenda de citas|citas","organización|puntualidad","productos de uñas"],
-"Maestro / Tutor de inglés": ["inglés|english","enseñanza|docencia|maestro|profesor","tutor|tutorías","impartir clases|clases de inglés","enseñanza de inglés como segunda lengua|esl","lenguas modernas","planificación de clases|planes de clase","gramática|vocabulario|conversación","fluidez|nivel avanzado|bilingüe|dominio del inglés","evaluación de estudiantes|evaluaciones","material didáctico","clases virtuales|zoom|google meet","facilitación|capacitaciones","informes técnicos","paciencia|comunicación","toefl|tefl|tesol|certificación"],
-"Soporte técnico / Desarrollador de software": ["soporte técnico|soporte","help desk|mesa de ayuda","windows|windows 10|windows 11","microsoft 365|office 365","hardware|ensamblaje de computadoras","periféricos","redes y conectividad|redes","impresoras","diagnóstico de hardware|diagnóstico de software|diagnóstico","resolución de incidencias|incidencias técnicas","gestión de tickets|tickets","monitoreo remoto|administración remota|rmm","programación|desarrollo de software","javascript|python|java|php|html|css","bases de datos|sql|mysql","visitas técnicas|soporte de campo"]
-};
-
-/* Correos de empresas en Santo Domingo por puesto, conteo real del
-   dataset de El Asistente Digital (2026-12-11, 694 correos únicos). */
-const CORREOS_POR_PUESTO = {
-"Vendedor / Representante de ventas":452,"Cajero":448,
-"Atención al cliente / Servicio al cliente":646,"Auxiliar de almacén":353,
-"Agente de call center (bilingüe español-inglés)":56,"Asistente administrativo":625,
-"Recepcionista":496,"Mensajero / Delivery":463,"Chofer":439,
-"Seguridad / Vigilante":522,"Limpieza / Conserje":598,
-"Cocinero / Ayudante de cocina":167,"Camarero / Mesero":110,"Bartender":89,
-"Housekeeping / Camarista de hotel":61,"Operario de producción (zona franca)":75,
-"Empacador":214,"Encargado de inventario / Despachador":324,
-"Promotor de ventas":273,"Community manager / Manejo de redes sociales":379,
-"Auxiliar de contabilidad":567,"Auxiliar de enfermería":60,
-"Dependiente de farmacia":52,"Electricista":183,
-"Técnico en refrigeración y aire acondicionado":169,"Mecánico automotriz":122,
-"Estilista / Peluquero / Barbero":56,"Manicurista / Técnica de uñas":54,
-"Maestro / Tutor de inglés":55,"Soporte técnico / Desarrollador de software":218
-};
+/* Lista unica de puestos en Supabase (public.puestos, orden de Jason
+   2026-12-16): nombre, alias, palabras clave ATS y correos por puesto
+   viven en la tabla, no en este codigo. Agregar/quitar/modificar un
+   puesto se hace en Supabase y esta pagina se actualiza sola. */
+let PUESTOS = {};
+let CORREOS_POR_PUESTO = {};
+let ALIAS_PUESTOS_ATS = {};
+const URL_PUESTOS = "https://iogkqxlnejcrztwhntec.supabase.co";
+const KEY_PUESTOS = "sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT";
+let firmaPuestos = "";
 
 const $ = id => document.getElementById(id);
 const selectPuesto = $("puesto");
-Object.keys(PUESTOS).forEach(nombre => {
-  const op = document.createElement("option");
-  op.value = nombre;
-  op.textContent = nombre;
-  selectPuesto.appendChild(op);
-});
+
+function poblarPuestos(filas){
+  const elegido = selectPuesto.value;
+  PUESTOS = {}; CORREOS_POR_PUESTO = {}; ALIAS_PUESTOS_ATS = {};
+  selectPuesto.innerHTML = '<option value="">Elige tu puesto</option>';
+  filas.forEach(f => {
+    PUESTOS[f.nombre] = Array.isArray(f.palabras_clave_ats) ? f.palabras_clave_ats : [];
+    CORREOS_POR_PUESTO[f.nombre] = f.correos_empresas || 0;
+    (Array.isArray(f.alias) ? f.alias : []).forEach(a => { ALIAS_PUESTOS_ATS[a] = f.nombre; });
+    const op = document.createElement("option");
+    op.value = f.nombre;
+    op.textContent = f.nombre;
+    selectPuesto.appendChild(op);
+  });
+  const hint = $("hint-puestos");
+  if (hint) hint.textContent = "Toca el menú y selecciona uno de los " + filas.length + " puestos más buscados.";
+  if (elegido && PUESTOS[elegido]) selectPuesto.value = elegido;
+}
+
+async function cargarPuestos(){
+  try {
+    const resp = await fetch(URL_PUESTOS + "/rest/v1/puestos?select=nombre,alias,palabras_clave_ats,correos_empresas&activo=eq.true&order=orden.asc",
+      {headers: {"apikey": KEY_PUESTOS, "Authorization": "Bearer " + KEY_PUESTOS}});
+    if (!resp.ok) throw new Error("puestos " + resp.status);
+    const filas = await resp.json();
+    const firma = JSON.stringify(filas);
+    if (firma !== firmaPuestos) {
+      firmaPuestos = firma;
+      poblarPuestos(filas);
+    }
+    return true;
+  } catch (err) {
+    if (!Object.keys(PUESTOS).length) {
+      selectPuesto.innerHTML = '<option value="">No se pudieron cargar los puestos</option>';
+    }
+    return false;
+  }
+}
 /* Puesto preseleccionado desde el enlace: ?puesto=Cajero
    Acepta el nombre exacto, sin acentos/mayúsculas, y formas
    femeninas comunes como cajera. */
@@ -463,10 +452,11 @@ function puestoDesdeEnlace(){
   const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   const alias = {"cajera":"Cajero","camarera":"Camarero / Mesero","mesera":"Camarero / Mesero","vendedora":"Vendedor / Representante de ventas","promotora":"Promotor de ventas","estilista":"Estilista / Peluquero / Barbero"};
   if (alias[norm(pedido)] && PUESTOS[alias[norm(pedido)]]) return alias[norm(pedido)];
+  const porAlias = Object.keys(ALIAS_PUESTOS_ATS).find(a => norm(a) === norm(pedido));
+  if (porAlias && PUESTOS[ALIAS_PUESTOS_ATS[porAlias]]) return ALIAS_PUESTOS_ATS[porAlias];
   return Object.keys(PUESTOS).find(nombre => norm(nombre) === norm(pedido)) || null;
 }
-const puestoEnlace = puestoDesdeEnlace();
-if (puestoEnlace) selectPuesto.value = puestoEnlace;
+let puestoEnlace = null;
 selectPuesto.addEventListener("change", () => {
   selectPuesto.classList.remove("campo-falta");
   limpiarAviso();
@@ -1269,7 +1259,14 @@ async function restaurarEstado(){
   }
   actualizarBotonNueva();
 }
-restaurarEstado();
+cargarPuestos().then(() => {
+  puestoEnlace = puestoDesdeEnlace();
+  if (puestoEnlace) selectPuesto.value = puestoEnlace;
+  restaurarEstado();
+  /* Vigilante cada 5 segundos: si un puesto cambia en Supabase,
+     el menu y la configuracion ATS se actualizan sin recargar. */
+  setInterval(cargarPuestos, 5000);
+});
 </script>
 <script>
 "use strict";

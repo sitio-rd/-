@@ -287,7 +287,7 @@
   <div id="panel-ofertas">
   <section class="card" id="buscador">
     <div class="sec-head"><span class="sec-num">1</span><h2>Busca tu empleo</h2></div>
-    <p class="hint">Escribe una palabra, por ejemplo servicio al cliente, o elige uno de los 50 puestos más buscados. Las ofertas aparecen de inmediato.</p>
+    <p class="hint">Escribe una palabra, por ejemplo servicio al cliente, o elige uno de los <span id="cantidad-puestos">puestos</span> más buscados. Las ofertas aparecen de inmediato.</p>
     <label for="texto-busqueda">Buscar por palabra</label>
     <input type="search" id="texto-busqueda" placeholder="Ejemplo: cajero, almacén, ventas" autocomplete="off">
     <label for="puesto">O elige un puesto</label>
@@ -295,56 +295,6 @@
       <div class="campo">
         <select id="puesto">
           <option value="" selected>Todos los puestos</option>
-          <option>Vendedor / Representante de ventas</option>
-          <option>Cajero</option>
-          <option>Atención al cliente / Servicio al cliente</option>
-          <option>Auxiliar de almacén</option>
-          <option>Agente de call center (bilingüe español-inglés)</option>
-          <option>Asistente administrativo</option>
-          <option>Recepcionista</option>
-          <option>Mensajero / Delivery</option>
-          <option>Chofer</option>
-          <option>Seguridad / Vigilante</option>
-          <option>Limpieza / Conserje</option>
-          <option>Cocinero / Ayudante de cocina</option>
-          <option>Camarero / Mesero</option>
-          <option>Bartender</option>
-          <option>Housekeeping / Camarista de hotel</option>
-          <option>Operario de producción (zona franca)</option>
-          <option>Empacador</option>
-          <option>Encargado de inventario / Despachador</option>
-          <option>Promotor de ventas</option>
-          <option>Community manager / Manejo de redes sociales</option>
-          <option>Auxiliar de contabilidad</option>
-          <option>Auxiliar de enfermería</option>
-          <option>Dependiente de farmacia</option>
-          <option>Electricista</option>
-          <option>Técnico en refrigeración y aire acondicionado</option>
-          <option>Mecánico automotriz</option>
-          <option>Estilista / Peluquero / Barbero</option>
-          <option>Manicurista / Técnica de uñas</option>
-          <option>Maestro / Tutor de inglés</option>
-          <option>Soporte técnico / Desarrollador de software</option>
-          <option>Empleada doméstica / Niñera / Cuidadora</option>
-          <option>Gestor de cobros / Cobrador</option>
-          <option>Mercaderista / Gondolero / Reponedor</option>
-          <option>Técnico de telecomunicaciones / Fibra óptica / CCTV</option>
-          <option>Maestro / Profesor</option>
-          <option>Enfermera licenciada</option>
-          <option>Bioanalista</option>
-          <option>Panadero / Repostero</option>
-          <option>Diseñador gráfico / Editor de video</option>
-          <option>Ebanista / Carpintero</option>
-          <option>Masajista / Esteticista</option>
-          <option>Facturador</option>
-          <option>Digitador</option>
-          <option>Lavador de vehículos / Car wash</option>
-          <option>Técnico en Imágenes Médicas</option>
-          <option>Técnico de Rayos X</option>
-          <option>Técnico de Tomografía</option>
-          <option>Técnico de Resonancia Magnética</option>
-          <option>Técnico de Mamografía</option>
-          <option>Técnico de Sonografía</option>
         </select>
       </div>
       <button class="limpiar" id="limpiar" type="button">Limpiar</button>
@@ -430,113 +380,32 @@ let CONTACTOS_GRATIS = {};
    código: Jason/Muse la encienden o apagan en Supabase sin republicar. */
 let CONFIG_PROMO = { activa: false, diasMinimos: 2 };
 
-const PUESTOS = [
-  "Vendedor / Representante de ventas",
-  "Cajero",
-  "Atención al cliente / Servicio al cliente",
-  "Auxiliar de almacén",
-  "Agente de call center (bilingüe español-inglés)",
-  "Asistente administrativo",
-  "Recepcionista",
-  "Mensajero / Delivery",
-  "Chofer",
-  "Seguridad / Vigilante",
-  "Limpieza / Conserje",
-  "Cocinero / Ayudante de cocina",
-  "Camarero / Mesero",
-  "Bartender",
-  "Housekeeping / Camarista de hotel",
-  "Operario de producción (zona franca)",
-  "Empacador",
-  "Encargado de inventario / Despachador",
-  "Promotor de ventas",
-  "Community manager / Manejo de redes sociales",
-  "Auxiliar de contabilidad",
-  "Auxiliar de enfermería",
-  "Dependiente de farmacia",
-  "Electricista",
-  "Técnico en refrigeración y aire acondicionado",
-  "Mecánico automotriz",
-  "Estilista / Peluquero / Barbero",
-  "Manicurista / Técnica de uñas",
-  "Maestro / Tutor de inglés",
-  "Soporte técnico / Desarrollador de software",
-  "Empleada doméstica / Niñera / Cuidadora",
-  "Gestor de cobros / Cobrador",
-  "Mercaderista / Gondolero / Reponedor",
-  "Técnico de telecomunicaciones / Fibra óptica / CCTV",
-  "Maestro / Profesor",
-  "Enfermera licenciada",
-  "Bioanalista",
-  "Panadero / Repostero",
-  "Diseñador gráfico / Editor de video",
-  "Ebanista / Carpintero",
-  "Masajista / Esteticista",
-  "Facturador",
-  "Digitador",
-  "Lavador de vehículos / Car wash",
-  "Técnico en Imágenes Médicas",
-  "Técnico de Rayos X",
-  "Técnico de Tomografía",
-  "Técnico de Resonancia Magnética",
-  "Técnico de Mamografía",
-  "Técnico de Sonografía"
-];
+/* Lista unica de puestos en Supabase (public.puestos, orden de Jason
+   2026-12-16): nombre y alias viven en la tabla, no en este codigo. */
+let PUESTOS = [];
+let ALIAS_PUESTOS = {};
+let firmaPuestos = "";
 
-/* Formas comunes de nombrar cada puesto en una publicación, para que el
-   filtro por puesto encuentre la oferta aunque no use el nombre exacto. */
-const ALIAS_PUESTOS = {
-  "Vendedor / Representante de ventas": ["vendedor", "vendedora", "representante de ventas", "asesor de ventas", "asesora de ventas", "ejecutivo de ventas", "ejecutiva de ventas", "ventas al detalle"],
-  "Cajero": ["cajero", "cajera"],
-  "Atención al cliente / Servicio al cliente": ["atencion al cliente", "servicio al cliente", "representante de servicio al cliente", "agente de servicio al cliente", "atencion al publico"],
-  "Auxiliar de almacén": ["auxiliar de almacen", "ayudante de almacen", "almacenista", "auxiliar de bodega", "personal de almacen"],
-  "Agente de call center (bilingüe español-inglés)": ["agente de call center", "call center", "contact center", "agente bilingue", "representante bilingue", "agente telefonico"],
-  "Asistente administrativo": ["asistente administrativo", "asistente administrativa", "auxiliar administrativo", "auxiliar administrativa", "asistente de oficina", "secretaria", "secretario"],
-  "Recepcionista": ["recepcionista", "recepcion", "front desk"],
-  "Mensajero / Delivery": ["mensajero", "mensajera", "delivery", "repartidor", "repartidora"],
-  "Chofer": ["chofer", "conductor", "conductora", "chofer repartidor"],
-  "Seguridad / Vigilante": ["seguridad", "vigilante", "guardia de seguridad", "oficial de seguridad", "agente de seguridad"],
-  "Limpieza / Conserje": ["limpieza", "conserje", "personal de limpieza", "aseador", "aseadora"],
-  "Cocinero / Ayudante de cocina": ["cocinero", "cocinera", "ayudante de cocina", "auxiliar de cocina", "chef"],
-  "Camarero / Mesero": ["camarero", "camarera", "mesero", "mesera"],
-  "Bartender": ["bartender", "barman", "barwoman"],
-  "Housekeeping / Camarista de hotel": ["housekeeping", "camarista", "ama de llaves", "personal de habitaciones"],
-  "Operario de producción (zona franca)": ["operario de produccion", "operaria de produccion", "operador de produccion", "operadora de produccion", "operario de zona franca", "operaria de zona franca", "manufactura"],
-  "Empacador": ["empacador", "empacadora", "empaque", "embalador", "embaladora"],
-  "Encargado de inventario / Despachador": ["encargado de inventario", "encargada de inventario", "auxiliar de inventario", "despachador", "despachadora", "control de inventario"],
-  "Promotor de ventas": ["promotor de ventas", "promotora de ventas", "promotor", "promotora", "impulsador", "impulsadora"],
-  "Community manager / Manejo de redes sociales": ["community manager", "manejo de redes sociales", "redes sociales", "social media", "gestor de redes", "gestora de redes"],
-  "Auxiliar de contabilidad": ["auxiliar de contabilidad", "asistente de contabilidad", "auxiliar contable", "asistente contable"],
-  "Auxiliar de enfermería": ["auxiliar de enfermeria", "enfermero auxiliar", "enfermera auxiliar", "tecnico de enfermeria"],
-  "Dependiente de farmacia": ["dependiente de farmacia", "auxiliar de farmacia", "vendedor de farmacia", "vendedora de farmacia"],
-  "Electricista": ["electricista", "tecnico electricista"],
-  "Técnico en refrigeración y aire acondicionado": ["tecnico en refrigeracion", "refrigeracion y aire acondicionado", "tecnico de aire acondicionado", "tecnico en aire acondicionado", "climatizacion"],
-  "Mecánico automotriz": ["mecanico automotriz", "mecanica automotriz", "mecanico", "mecanica", "tecnico automotriz"],
-  "Estilista / Peluquero / Barbero": ["estilista", "peluquero", "peluquera", "barbero", "barbera", "salon de belleza"],
-  "Manicurista / Técnica de uñas": ["manicurista", "tecnica de unas", "tecnico de unas", "manicurista pedicurista", "nail tech"],
-  "Maestro / Tutor de inglés": ["maestro de ingles", "maestra de ingles", "tutor de ingles", "tutora de ingles", "profesor de ingles", "profesora de ingles", "english teacher"],
-  "Soporte técnico / Desarrollador de software": ["soporte tecnico", "desarrollador de software", "desarrolladora de software", "desarrollador", "desarrolladora", "programador", "programadora", "tecnico de sistemas", "help desk"],
-  "Empleada doméstica / Niñera / Cuidadora": ["empleada domestica", "domestica", "ninera", "cuidadora", "cuidador", "trabajadora del hogar", "nana"],
-  "Gestor de cobros / Cobrador": ["gestor de cobros", "gestora de cobros", "cobrador", "cobradora", "cobros"],
-  "Mercaderista / Gondolero / Reponedor": ["mercaderista", "gondolero", "gondolera", "reponedor", "reponedora", "repositor"],
-  "Técnico de telecomunicaciones / Fibra óptica / CCTV": ["telecomunicaciones", "fibra optica", "cctv", "tecnico de redes", "instalador de fibra"],
-  "Maestro / Profesor": ["maestro", "maestra", "profesor", "profesora", "docente"],
-  "Enfermera licenciada": ["enfermera licenciada", "enfermero licenciado", "licenciada en enfermeria", "enfermera", "enfermero"],
-  "Bioanalista": ["bioanalista", "bioanalisis", "laboratorio clinico"],
-  "Panadero / Repostero": ["panadero", "panadera", "repostero", "repostera", "pastelero", "pastelera"],
-  "Diseñador gráfico / Editor de video": ["disenador grafico", "disenadora grafica", "diseno grafico", "editor de video", "editora de video", "edicion de video"],
-  "Ebanista / Carpintero": ["ebanista", "carpintero", "carpintera", "ebanisteria", "carpinteria"],
-  "Masajista / Esteticista": ["masajista", "esteticista", "estetica", "masajes"],
-  "Facturador": ["facturador", "facturadora", "facturacion"],
-  "Digitador": ["digitador", "digitadora", "digitacion", "entrada de datos"],
-  "Lavador de vehículos / Car wash": ["lavador de vehiculos", "lavador de carros", "car wash", "lavado de vehiculos", "detailing"],
-  "Técnico en Imágenes Médicas": ["tecnico en imagenes", "tecnica en imagenes", "imagenes medicas", "tecnico en imagenes medicas", "licenciado en imagenes"],
-  "Técnico de Rayos X": ["rayos x", "tecnico de rayos x", "radiografia", "radiologia"],
-  "Técnico de Tomografía": ["tomografia", "tecnico de tomografia", "tomografo"],
-  "Técnico de Resonancia Magnética": ["resonancia magnetica", "resonancia", "tecnico de resonancia"],
-  "Técnico de Mamografía": ["mamografia", "tecnico de mamografia", "mamografo"],
-  "Técnico de Sonografía": ["sonografia", "tecnico de sonografia", "sonografista", "ecografia", "ultrasonido"]
-};
+async function cargarPuestos() {
+  try {
+    const respuesta = await fetch(SUPABASE_URL + "/rest/v1/puestos?select=nombre,alias&activo=eq.true&order=orden.asc", {
+      headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+    });
+    if (!respuesta.ok) throw new Error("puestos " + respuesta.status);
+    const filas = await respuesta.json();
+    const firma = JSON.stringify(filas);
+    if (firma === firmaPuestos) return false;
+    firmaPuestos = firma;
+    PUESTOS = filas.map(function (f) { return f.nombre; });
+    ALIAS_PUESTOS = {};
+    filas.forEach(function (f) {
+      ALIAS_PUESTOS[f.nombre] = Array.isArray(f.alias) ? f.alias : [];
+    });
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
   "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -1143,6 +1012,7 @@ function iniciarPagina() {
   let ofertaDirecta = "";
   let ofertaDirectaAbierta = false;
   let feriaDirecta = "";
+  let puestoParamGuardado = null;
 
   /* Permite compartir enlaces como ofertas/?puesto=Cajero, ?q=ventas
      o el enlace directo a una oferta: ?oferta=OF-20261215-001 */
@@ -1151,8 +1021,7 @@ function iniciarPagina() {
     ofertaDirecta = (parametros.get("oferta") || "").trim();
     feriaDirecta = (parametros.get("feria") || "").trim();
     if (ofertaDirecta) entradaTexto.value = ofertaDirecta;
-    const puestoParam = parametros.get("puesto");
-    if (puestoParam && PUESTOS.indexOf(puestoParam) !== -1) selectorPuesto.value = puestoParam;
+    puestoParamGuardado = parametros.get("puesto");
     const textoParam = parametros.get("q");
     if (textoParam) entradaTexto.value = textoParam;
     const diasParam = parametros.get("dias");
@@ -1473,7 +1342,34 @@ function iniciarPagina() {
     } catch (errorHash) { /* sin hash se sigue en ofertas */ }
   }
 
-  cargarOfertas();
+  function poblarSelectorPuestos() {
+    const elegido = selectorPuesto.value;
+    selectorPuesto.innerHTML = '<option value="">Todos los puestos</option>';
+    PUESTOS.forEach(function (nombre) {
+      const op = document.createElement("option");
+      op.value = nombre;
+      op.textContent = nombre;
+      selectorPuesto.appendChild(op);
+    });
+    const cantidad = document.getElementById("cantidad-puestos");
+    if (cantidad) cantidad.textContent = PUESTOS.length + " puestos";
+    if (elegido && PUESTOS.indexOf(elegido) !== -1) selectorPuesto.value = elegido;
+    else if (puestoParamGuardado && PUESTOS.indexOf(puestoParamGuardado) !== -1) {
+      selectorPuesto.value = puestoParamGuardado;
+    }
+  }
+
+  cargarPuestos().then(function () {
+    poblarSelectorPuestos();
+    cargarOfertas();
+    /* Vigilante cada 5 segundos: cambios de puestos en Supabase se
+       reflejan en el selector y el filtro sin recargar la pagina. */
+    window.setInterval(function () {
+      cargarPuestos().then(function (cambio) {
+        if (cambio) { poblarSelectorPuestos(); pintar(); }
+      });
+    }, 5000);
+  });
 }
 
 if (typeof document !== "undefined") {

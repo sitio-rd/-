@@ -321,7 +321,8 @@
 
     <section class="card sec" data-sec="puesto"><button type="button" class="sec-toggle" aria-expanded="false"><span class="sec-num">2</span><span class="sec-heading"><span class="sec-title">Puesto que buscas</span><span class="importancia opcional">Opcional</span></span><span class="sec-check" title="Sección completa">✓</span><span class="sec-chevron">⌄</span></button><div class="sec-body"><div class="sec-inner">
       <label for="puesto">¿Qué puesto o área de trabajo estás buscando?</label>
-      <input type="text" id="puesto" placeholder="Ej: auxiliar de almacén, ventas, atención al cliente">
+      <input type="text" id="puesto" list="lista-puestos" placeholder="Ej: auxiliar de almacén, ventas, atención al cliente">
+      <datalist id="lista-puestos"></datalist>
       <label>¿Puedes empezar de inmediato?</label>
       <div class="radios">
         <label><input type="radio" name="inmediato" value="Sí">Sí</label>
@@ -1324,6 +1325,27 @@ function actualizarResumenes(){
   marcarSeccion('referencias-laborales', referenciasLaboralesCompletas(d));
 }
 document.addEventListener('input', actualizarResumenes);
+
+// Lista unica de puestos en Supabase (public.puestos, orden de Jason
+// 2026-12-16): las sugerencias del campo puesto salen de la tabla y se
+// revisan cada 5 segundos. El campo sigue aceptando texto libre.
+let firmaPuestosCurriculo = '';
+async function cargarPuestosCurriculo(){
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/puestos?select=nombre&activo=eq.true&order=orden.asc',
+      { headers: headersSB() });
+    if (!res.ok) return;
+    const filas = await res.json();
+    const firma = JSON.stringify(filas);
+    if (firma === firmaPuestosCurriculo) return;
+    firmaPuestosCurriculo = firma;
+    const lista = document.getElementById('lista-puestos');
+    if (lista) lista.innerHTML = filas.map(f =>
+      '<option value="' + String(f.nombre).replace(/"/g, '&quot;') + '"></option>').join('');
+  } catch (_) { /* sin conexion quedan las sugerencias anteriores */ }
+}
+cargarPuestosCurriculo();
+setInterval(cargarPuestosCurriculo, 5000);
 
 // ---------- Inicio ----------
 if (!restaurarLocal()) rellenar({});

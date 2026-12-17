@@ -330,6 +330,28 @@ const SUPABASE_KEY = "sb_publishable_Hw52KFCMEv0yRe2hslVDDA_ZXbLcVkT";
 const CLAVE_CODIGO = "miPlanCodigo";
 let codigoActual = "";
 let ofertasActuales = [];
+/* Lista unica de puestos en Supabase (public.puestos): el puesto del
+   plan se muestra con el nombre oficial de la tabla si coincide. */
+let PUESTOS_PLAN = [];
+async function cargarPuestosPlan() {
+  try {
+    const respuesta = await fetch(SUPABASE_URL + "/rest/v1/puestos?select=nombre,alias&activo=eq.true&order=orden.asc", {
+      headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+    });
+    if (respuesta.ok) PUESTOS_PLAN = await respuesta.json();
+  } catch (e) { /* se sigue con el nombre que traiga el plan */ }
+}
+function nombreOficialPuesto(nombre) {
+  const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const buscado = norm(nombre);
+  for (const f of PUESTOS_PLAN) {
+    if (norm(f.nombre) === buscado) return f.nombre;
+    if ((f.alias || []).some((a) => norm(a) === buscado)) return f.nombre;
+  }
+  return nombre || "";
+}
+cargarPuestosPlan();
+setInterval(cargarPuestosPlan, 5000);
 const desplegadas = new Set();
 
 const $ = (id) => document.getElementById(id);
@@ -525,7 +547,7 @@ async function cargarPlan(codigo, desdeGuardado) {
     const diaActual = Math.min(7, Math.floor(usadoMs / 86400000) + 1);
     $("barra-dias").style.width = Math.round(usadoMs * 100 / totalMs) + "%";
     $("texto-dias").textContent = "Día " + diaActual + " de 7 · te queda " + tiempoRestante(datos.vence);
-    $("resumen-puesto").textContent = datos.puesto || "";
+    $("resumen-puesto").textContent = nombreOficialPuesto(datos.puesto);
     $("resumen-restante").textContent = tiempoRestante(datos.vence);
     $("resumen-vence").textContent = fechaHora(datos.vence);
     pintarOfertas();
