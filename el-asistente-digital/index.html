@@ -85,9 +85,6 @@ h2{margin:30px 0 14px;font-size:1.25rem}
       <button data-seccion="miplan"><span class="ico">⭐</span><span>Mi plan<small>Plan búsqueda RD$700</small></span></button>
       <button data-seccion="courier"><span class="ico">📦</span><span>Cuenta courier<small>Compras por internet</small></span></button>
       <button data-seccion="enlaces"><span class="ico">🔗</span><span>Enlaces y redes<small>Todo en un lugar</small></span></button>
-      <div class="grupo">Información</div>
-      <button data-seccion="terminos"><span class="ico">📋</span><span>Términos</span></button>
-      <button data-seccion="privacidad"><span class="ico">🔒</span><span>Privacidad</span></button>
     </nav>
     <div class="pie"><a href="https://wa.me/18294256997?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20El%20Asistente%20Digital" target="_blank" rel="noopener">💬 WhatsApp 829-425-6997</a></div>
   </aside>
@@ -128,16 +125,14 @@ h2{margin:30px 0 14px;font-size:1.25rem}
 <script>
 const SECCIONES={
   inicio:{titulo:"El Asistente Digital"},
-  ofertas:{titulo:"Ofertas de empleo",url:"ofertas/"},
-  ferias:{titulo:"Ferias de empleo",url:"ofertas/#ferias"},
+  ofertas:{titulo:"Ofertas de empleo",url:"ofertas/?vista=ofertas"},
+  ferias:{titulo:"Ferias de empleo",url:"ofertas/?vista=ferias#ferias"},
   ats:{titulo:"Evaluar mi currículum",url:"ats/"},
   modelos:{titulo:"Modelos de CV",url:"modelos-cv/"},
   curriculo:{titulo:"Formulario de currículum",url:"curriculo/"},
   miplan:{titulo:"Mi plan",url:"mi-plan/"},
   courier:{titulo:"Cuenta courier",url:"cuenta-courier/"},
-  enlaces:{titulo:"Enlaces y redes",url:"enlaces/"},
-  terminos:{titulo:"Términos",url:"terminos/"},
-  privacidad:{titulo:"Privacidad",url:"privacidad/"}
+  enlaces:{titulo:"Enlaces y redes",url:"enlaces/"}
 };
 const marco=document.getElementById("marco");
 const vInicio=document.getElementById("ventanaInicio");
