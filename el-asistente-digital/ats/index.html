@@ -416,7 +416,26 @@
   var firmaModelos="";
   var tarjetas=[];
   var paleta=0;
+  var pista=document.getElementById("modelos-pista");
+  var carrusel=document.getElementById("modelos-carrusel");
+  function filtro(p){return p.grayscale?"grayscale(1)":"hue-rotate("+p.hue_rotate_deg+"deg) saturate("+p.saturate+")";}
+  function tarjeta(d,copia){
+    var a=document.createElement("a");
+    a.className="modelo-pro";
+    a.href="https://is.gd/modeloscvelasistentedigital";
+    a.target="_blank";a.rel="noopener";
+    if(copia){a.setAttribute("aria-hidden","true");a.tabIndex=-1;}
+    a.setAttribute("aria-label","Ver el modelo profesional "+d.nombre+" y todos los modelos");
+    a.innerHTML='<img loading="lazy" decoding="async" alt="Modelo profesional '+d.nombre+'">'
+      +'<span class="modelo-info"><b>'+d.nombre+'</b><span class="paleta-actual"></span></span>';
+    var img=a.querySelector("img");
+    img.src=d.imagen;
+    img.style.filter=filtro(d.paletas[0]);
+    a.querySelector(".paleta-actual").textContent=d.paletas[0].nombre;
+    return a;
+  }
   function construir(){
+    if(!pista)return;
     pista.innerHTML="";
     DISENOS.forEach(function(d){pista.appendChild(tarjeta(d,false));});
     DISENOS.forEach(function(d){pista.appendChild(tarjeta(d,true));});
@@ -443,7 +462,7 @@
       t.querySelector(".paleta-actual").textContent=p.nombre;
     });
   }
-  if(!reducido){
+  if(!reducido&&carrusel){
     setInterval(function(){if(!document.hidden)cambiarColor();},2400);
     ["pointerdown","touchstart"].forEach(function(ev){
       carrusel.addEventListener(ev,function(){carrusel.classList.add("tocado");},{passive:true});
