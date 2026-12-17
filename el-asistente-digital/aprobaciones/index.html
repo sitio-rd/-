@@ -385,15 +385,18 @@ async function cargarEstadisticas(){
  const frag=document.createDocumentFragment();
  frag.appendChild(el("p","stats-nota","Últimos 3 días · actualizado "+new Date(snap.creado_en).toLocaleString("es-DO",{timeZone:"America/Santo_Domingo"})+" · Se actualiza cada 2 horas de 6:00 a. m. a 10:00 p. m. (9 veces al día). Clarity permite 10 consultas al día; usamos 1 por corrida (9 al día), y el resumen se calcula desde el detalle por página."));
  frag.appendChild(grid);
- const PAGINAS=[["ofertas","Ofertas"],["ats","ATS"],["mi-plan","Mi plan"],["curriculo","Currículum"],["cuenta-courier","Cuenta courier"],["enlaces","Enlaces"],["aprobaciones","Aprobaciones"],["citas","Citas"]];
+ const PRINCIPAL="https://is.gd/elasistentedigital";
+ const PAGINAS=[["principal","Página principal / Inicio",PRINCIPAL],["ofertas","Ofertas",PRINCIPAL+"#ofertas"],["ferias","Ferias",PRINCIPAL+"#ferias"],["ats","ATS",PRINCIPAL+"#ats"],["modelos-cv","Modelos CV",PRINCIPAL+"#modelos"],["modelos-cartas","Modelos de cartas",PRINCIPAL+"#modelos-cartas"],["cartas","Formulario de cartas",PRINCIPAL+"#cartas"],["curriculo","Currículum",PRINCIPAL+"#curriculo"],["mi-plan","Mi plan",PRINCIPAL+"#miplan"],["cuenta-courier","Cuenta courier",PRINCIPAL+"#courier"],["enlaces","Enlaces (ahora página principal)",PRINCIPAL],["terminos","Términos",PRINCIPAL+"#terminos"],["privacidad","Privacidad",PRINCIPAL+"#privacidad"],["aprobaciones","Aprobaciones","https://sitio-rd.github.io/-/el-asistente-digital/aprobaciones/"],["citas","Citas","https://sitio-rd.github.io/-/el-asistente-digital/citas/"]];
  const porPagina={};
- PAGINAS.forEach(([slug,nombre])=>porPagina[slug]={slug:slug,nombre:nombre,url:"https://sitio-rd.github.io/-/el-asistente-digital/"+slug+"/",sesiones:0,usuarios:0,tiempo:0,scrollSuma:0,scrollPeso:0,muertos:0,frustracion:0});
+ PAGINAS.forEach(([slug,nombre,url])=>porPagina[slug]={slug:slug,nombre:nombre,url:url,sesiones:0,usuarios:0,tiempo:0,scrollSuma:0,scrollPeso:0,muertos:0,frustracion:0});
  function paginaDe(url){
-  let ruta=String(url||"");
-  try{ruta=new URL(ruta).pathname;}catch(e){}
+  let ruta=String(url||""),busqueda="";
+  try{const u=new URL(ruta);ruta=u.pathname;busqueda=u.search;}catch(e){}
   const partes=ruta.split("/").filter(Boolean);
   const i=partes.indexOf("el-asistente-digital");
-  const slug=i>=0&&partes[i+1]?partes[i+1]:"otras";
+  let slug=i>=0&&partes[i+1]?partes[i+1]:(i>=0?"principal":"otras");
+  if(slug==="ofertas"&&/[?&]vista=ferias\b/.test(busqueda))slug="ferias";
+  if(slug==="modelos-cv"&&/[?&]tab=cartas\b/.test(busqueda))slug="modelos-cartas";
   if(!porPagina[slug])porPagina[slug]={slug:slug,nombre:slug==="otras"?"Otras páginas":slug,url:url,sesiones:0,usuarios:0,tiempo:0,scrollSuma:0,scrollPeso:0,muertos:0,frustracion:0};
   return porPagina[slug];
  }
