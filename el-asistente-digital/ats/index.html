@@ -131,10 +131,30 @@
   .servicio p{margin:8px 0 0;font-size:.98rem;color:var(--suave)}
   .servicio.destacado p{color:#eaf7fa}
   .servicio a.whatsapp{margin-top:14px;padding:14px;font-size:1.02rem}
-  /* Modelos */
-  .modelos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
-  .modelos-vacio{border:2px dashed var(--aqua);border-radius:13px;padding:26px 16px;text-align:center;color:var(--suave);background:#fcfeff;font-size:.98rem}
-  .modelos-vacio b{color:var(--azul-oscuro);display:block;font-size:1.05rem;margin-bottom:5px}
+  /* Carrusel automático de modelos profesionales (orden de Jason 2026-12-16):
+     solo profesionales, avanza solo y cambia de paleta con transición fluida. */
+  .modelos-carrusel{overflow:hidden;margin:16px -18px 0;padding:4px 0 14px;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .modelos-pista{display:flex;gap:16px;width:max-content;padding:2px 8px;
+    animation:modelos-avanza 72s linear infinite;will-change:transform}
+  .modelos-carrusel:hover .modelos-pista,.modelos-carrusel:focus-within .modelos-pista,
+  .modelos-carrusel.tocado .modelos-pista{animation-play-state:paused}
+  @keyframes modelos-avanza{to{transform:translateX(calc(-50% - 8px))}}
+  .modelo-pro{flex:0 0 218px;background:#fff;border:1.5px solid var(--borde);border-radius:16px;
+    overflow:hidden;box-shadow:0 8px 22px rgba(21,90,131,.12);text-decoration:none;color:var(--texto)}
+  .modelo-pro img{display:block;width:100%;aspect-ratio:17/22;object-fit:cover;object-position:top;
+    background:#fff;transition:filter 1.45s cubic-bezier(.22,1,.36,1)}
+  .modelo-pro .modelo-info{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px}
+  .modelo-pro b{color:var(--azul-oscuro);font-size:.98rem;line-height:1.2}
+  .modelo-pro .paleta-actual{flex:0 0 auto;background:#fff4e3;color:#9a5600;border-radius:999px;
+    padding:4px 8px;font-size:.72rem;font-weight:800;transition:opacity .35s ease}
+  .modelos-accion{display:block;text-align:center;text-decoration:none;margin-top:4px;padding:15px;
+    border-radius:14px;background:linear-gradient(135deg,var(--azul-oscuro),var(--azul-medio) 65%,var(--cian));
+    color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(21,90,131,.25)}
+  .modelos-accion:active{transform:scale(.985)}
+  @media (max-width:480px){.modelo-pro{flex-basis:196px}}
+  @media (prefers-reduced-motion:reduce){.modelos-pista{animation:none}.modelo-pro img{transition:none}}
   footer{text-align:center;padding:6px 18px 112px;color:var(--suave);font-size:.95rem}
   footer a{color:var(--azul-oscuro);font-weight:800;text-decoration:none}
   /* Botón flotante de WhatsApp (orden de Jason): siempre visible */
@@ -357,14 +377,12 @@
   </section>
 
   <section class="card" id="modelos">
-    <div class="sec-head"><span class="sec-num">★</span><h2>Modelos de currículum</h2></div>
-    <p class="hint">Nuestros modelos están hechos para certificar un alto porcentaje ATS. Elige el estilo que más te guste y nosotros lo llenamos con tus datos.</p>
-    <!-- Espacio para las tarjetas de modelos que Jason enviará. Cada modelo irá como una tarjeta dentro de .modelos-grid. -->
-    <div class="modelos-grid" id="modelos-grid"></div>
-    <div class="modelos-vacio" id="modelos-vacio">
-      <b>Modelos en camino</b>
-      Aquí verás los modelos de currículum disponibles para elegir. Mientras tanto, escríbenos por WhatsApp y te mostramos las opciones.
+    <div class="sec-head"><span class="sec-num">★</span><h2>Modelos profesionales</h2></div>
+    <p class="hint">Mira nuestros 15 modelos profesionales. Pasan solos y cambian de color para que veas sus paletas, incluyendo blanco y negro.</p>
+    <div class="modelos-carrusel" id="modelos-carrusel" aria-label="Carrusel automático de modelos profesionales de currículum">
+      <div class="modelos-pista" id="modelos-pista"></div>
     </div>
+    <a class="modelos-accion" href="https://is.gd/modeloscvelasistentedigital" target="_blank" rel="noopener">Ver todos los modelos y elegir el tuyo</a>
   </section>
 
 </main>
@@ -388,6 +406,55 @@
   </div>
 </div>
 
+
+<script id="modelos-profesionales-js">
+(function(){
+  "use strict";
+  var BASE="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/modelos-cv/";
+  var DISENOS=[{"slug": "cajera", "nombre": "Cajera", "paletas": [{"id": 1, "nombre": "Azul negocio", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Esmeralda", "hue_rotate_deg": -40, "saturate": 1.0}, {"id": 3, "nombre": "Violeta", "hue_rotate_deg": 65, "saturate": 0.95}, {"id": 4, "nombre": "Rosa frambuesa", "hue_rotate_deg": 140, "saturate": 0.9}, {"id": 5, "nombre": "Coral cálido", "hue_rotate_deg": -175, "saturate": 1.0}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "auxiliar-almacen", "nombre": "Auxiliar de almacén", "paletas": [{"id": 1, "nombre": "Azul marino", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Verde petróleo", "hue_rotate_deg": -35, "saturate": 0.95}, {"id": 3, "nombre": "Índigo", "hue_rotate_deg": 45, "saturate": 0.95}, {"id": 4, "nombre": "Granate", "hue_rotate_deg": 140, "saturate": 0.9}, {"id": 5, "nombre": "Terracota", "hue_rotate_deg": 165, "saturate": 0.95}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "ventas", "nombre": "Ventas", "paletas": [{"id": 1, "nombre": "Morado y naranja", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Azul eléctrico", "hue_rotate_deg": -60, "saturate": 1.0}, {"id": 3, "nombre": "Azul y rojo", "hue_rotate_deg": -30, "saturate": 0.95}, {"id": 4, "nombre": "Verde ventas", "hue_rotate_deg": -110, "saturate": 0.95}, {"id": 5, "nombre": "Naranja y teal", "hue_rotate_deg": 135, "saturate": 0.9}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "servicio-cliente", "nombre": "Servicio al cliente", "paletas": [{"id": 1, "nombre": "Rosa y teal", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Coral y azul", "hue_rotate_deg": 40, "saturate": 0.95}, {"id": 3, "nombre": "Naranja y azul", "hue_rotate_deg": 55, "saturate": 0.9}, {"id": 4, "nombre": "Azul y coral", "hue_rotate_deg": 125, "saturate": 0.9}, {"id": 5, "nombre": "Teal y rosa", "hue_rotate_deg": 185, "saturate": 0.9}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "chofer", "nombre": "Chofer", "paletas": [{"id": 1, "nombre": "Amarillo carretera", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Azul ruta", "hue_rotate_deg": 160, "saturate": 0.95}, {"id": 3, "nombre": "Rojo señal", "hue_rotate_deg": -50, "saturate": 0.95}, {"id": 4, "nombre": "Verde vía", "hue_rotate_deg": 120, "saturate": 0.9}, {"id": 5, "nombre": "Morado noche", "hue_rotate_deg": -125, "saturate": 0.95}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "chofer-blanco", "nombre": "Chofer blanco", "paletas": [{"id": 1, "nombre": "Ámbar claro", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Cian transporte", "hue_rotate_deg": 145, "saturate": 0.95}, {"id": 3, "nombre": "Rosa oscuro", "hue_rotate_deg": -70, "saturate": 0.9}, {"id": 4, "nombre": "Esmeralda ruta", "hue_rotate_deg": 105, "saturate": 0.9}, {"id": 5, "nombre": "Lavanda profunda", "hue_rotate_deg": -145, "saturate": 0.95}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "seguridad", "nombre": "Seguridad", "paletas": [{"id": 1, "nombre": "Rojo escudo", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Azul guardia", "hue_rotate_deg": -135, "saturate": 0.95}, {"id": 3, "nombre": "Verde vigilancia", "hue_rotate_deg": -170, "saturate": 0.9}, {"id": 4, "nombre": "Morado control", "hue_rotate_deg": -70, "saturate": 0.95}, {"id": 5, "nombre": "Naranja alerta", "hue_rotate_deg": 35, "saturate": 0.95}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "cocina", "nombre": "Cocina", "paletas": [{"id": 1, "nombre": "Borgoña menú", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Terracota horno", "hue_rotate_deg": 40, "saturate": 0.95}, {"id": 3, "nombre": "Verde hierbas", "hue_rotate_deg": -170, "saturate": 0.9}, {"id": 4, "nombre": "Azul cocina", "hue_rotate_deg": -130, "saturate": 0.9}, {"id": 5, "nombre": "Ciruela", "hue_rotate_deg": -60, "saturate": 0.95}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "limpieza", "nombre": "Limpieza", "paletas": [{"id": 1, "nombre": "Aqua limpio", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Azul cielo", "hue_rotate_deg": 30, "saturate": 0.95}, {"id": 3, "nombre": "Lavanda", "hue_rotate_deg": 85, "saturate": 0.9}, {"id": 4, "nombre": "Rosa suave", "hue_rotate_deg": 150, "saturate": 0.85}, {"id": 5, "nombre": "Menta fresca", "hue_rotate_deg": -40, "saturate": 0.95}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "recepcion", "nombre": "Recepción", "paletas": [{"id": 1, "nombre": "Dorado hotel", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Rosa recepción", "hue_rotate_deg": -50, "saturate": 0.9}, {"id": 3, "nombre": "Azul conserje", "hue_rotate_deg": 170, "saturate": 0.9}, {"id": 4, "nombre": "Verde lobby", "hue_rotate_deg": 120, "saturate": 0.9}, {"id": 5, "nombre": "Morado elegante", "hue_rotate_deg": -110, "saturate": 0.95}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "tecnico", "nombre": "Técnico", "paletas": [{"id": 1, "nombre": "Cian circuito", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Azul sistema", "hue_rotate_deg": 40, "saturate": 1.0}, {"id": 3, "nombre": "Violeta digital", "hue_rotate_deg": 90, "saturate": 0.95}, {"id": 4, "nombre": "Rosa neón suave", "hue_rotate_deg": 150, "saturate": 0.9}, {"id": 5, "nombre": "Verde terminal", "hue_rotate_deg": -40, "saturate": 0.95}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "call-center", "nombre": "Call center", "paletas": [{"id": 1, "nombre": "Violeta chat", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Azul llamada", "hue_rotate_deg": -80, "saturate": 0.95}, {"id": 3, "nombre": "Fucsia conversación", "hue_rotate_deg": 50, "saturate": 0.9}, {"id": 4, "nombre": "Teal auricular", "hue_rotate_deg": -95, "saturate": 0.9}, {"id": 5, "nombre": "Coral energía", "hue_rotate_deg": 150, "saturate": 0.9}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "estilo-jason", "nombre": "Estilo Jason", "paletas": [{"id": 1, "nombre": "Verde y dorado", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Esmeralda y cobre", "hue_rotate_deg": -40, "saturate": 0.95}, {"id": 3, "nombre": "Azul y lima suave", "hue_rotate_deg": 60, "saturate": 0.85}, {"id": 4, "nombre": "Ciruela y menta", "hue_rotate_deg": 120, "saturate": 0.85}, {"id": 5, "nombre": "Rojo y azul", "hue_rotate_deg": 190, "saturate": 0.9}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "columna-lateral", "nombre": "Columna lateral", "paletas": [{"id": 1, "nombre": "Verde azulado", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Verde bosque", "hue_rotate_deg": -35, "saturate": 0.95}, {"id": 3, "nombre": "Azul columna", "hue_rotate_deg": 40, "saturate": 0.95}, {"id": 4, "nombre": "Morado lateral", "hue_rotate_deg": 95, "saturate": 0.85}, {"id": 5, "nombre": "Granate lateral", "hue_rotate_deg": 175, "saturate": 0.9}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}, {"slug": "referencia-julio", "nombre": "Referencia Julio", "paletas": [{"id": 1, "nombre": "Teal y ámbar", "hue_rotate_deg": 0, "saturate": 1.0}, {"id": 2, "nombre": "Azul y coral", "hue_rotate_deg": 35, "saturate": 0.9}, {"id": 3, "nombre": "Violeta y menta", "hue_rotate_deg": 95, "saturate": 0.85}, {"id": 4, "nombre": "Rosa y teal", "hue_rotate_deg": 150, "saturate": 0.85}, {"id": 5, "nombre": "Verde y naranja", "hue_rotate_deg": -60, "saturate": 0.95}, {"id": 6, "nombre": "Blanco y negro", "hue_rotate_deg": 0, "saturate": 0, "grayscale": true}]}];
+  var pista=document.getElementById("modelos-pista");
+  var carrusel=document.getElementById("modelos-carrusel");
+  if(!pista||!carrusel)return;
+  function filtro(p){return p.grayscale?"grayscale(1)":"hue-rotate("+p.hue_rotate_deg+"deg) saturate("+p.saturate+")";}
+  function tarjeta(d,copia){
+    var a=document.createElement("a");
+    a.className="modelo-pro";
+    a.href="https://is.gd/modeloscvelasistentedigital";
+    a.target="_blank";a.rel="noopener";
+    if(copia){a.setAttribute("aria-hidden","true");a.tabIndex=-1;}
+    a.setAttribute("aria-label","Ver el modelo profesional "+d.nombre+" y todos los modelos");
+    a.innerHTML='<img loading="lazy" decoding="async" alt="Modelo profesional '+d.nombre+'">'
+      +'<span class="modelo-info"><b>'+d.nombre+'</b><span class="paleta-actual"></span></span>';
+    var img=a.querySelector("img");
+    img.src=BASE+d.slug+"-profesional.jpg";
+    img.style.filter=filtro(d.paletas[0]);
+    a.querySelector(".paleta-actual").textContent=d.paletas[0].nombre;
+    return a;
+  }
+  DISENOS.forEach(function(d){pista.appendChild(tarjeta(d,false));});
+  DISENOS.forEach(function(d){pista.appendChild(tarjeta(d,true));});
+  var tarjetas=Array.prototype.slice.call(pista.children);
+  var paleta=0;
+  var reducido=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function cambiarColor(){
+    paleta=(paleta+1)%6;
+    tarjetas.forEach(function(t,i){
+      var d=DISENOS[i%DISENOS.length],p=d.paletas[paleta];
+      t.querySelector("img").style.filter=filtro(p);
+      t.querySelector(".paleta-actual").textContent=p.nombre;
+    });
+  }
+  if(!reducido){
+    setInterval(function(){if(!document.hidden)cambiarColor();},2400);
+    ["pointerdown","touchstart"].forEach(function(ev){
+      carrusel.addEventListener(ev,function(){carrusel.classList.add("tocado");},{passive:true});
+    });
+    ["pointerup","pointercancel","touchend"].forEach(function(ev){
+      carrusel.addEventListener(ev,function(){setTimeout(function(){carrusel.classList.remove("tocado");},1800);},{passive:true});
+    });
+  }
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
