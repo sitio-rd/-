@@ -234,7 +234,7 @@ document.getElementById("velo").addEventListener("click",()=>document.body.class
   cont.addEventListener("click",function(e){
     var a=e.target.closest("a.btn");if(!a)return;
     var u=a.getAttribute("href")||"";
-    var mapa=[["/ofertas/","ofertas"],["/ats/","ats"],["/modelos-cv/","modelos"],["/curriculo/","curriculo"],["/mi-plan/","miplan"],["/cuenta-courier/","courier"]];
+    var mapa=[["#ofertas","ofertas"],["#ferias","ferias"],["#ats","ats"],["#modelos","modelos"],["#curriculo","curriculo"],["#miplan","miplan"],["#courier","courier"],["/ofertas/","ofertas"],["/ats/","ats"],["/modelos-cv/","modelos"],["/curriculo/","curriculo"],["/mi-plan/","miplan"],["/cuenta-courier/","courier"]];
     for(var i=0;i<mapa.length;i++){if(u.indexOf(mapa[i][0])>=0){e.preventDefault();ir(mapa[i][1]);return;}}
   });
 })();
