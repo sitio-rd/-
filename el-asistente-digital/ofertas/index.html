@@ -643,8 +643,14 @@ function copiarTexto(texto, boton) {
   }
 }
 
+/* Enlace corto siempre (Jason, 2026-12-16). is.gd pierde el parámetro
+   ?oferta=CODIGO al redirigir, pero el navegador conserva el #codigo
+   porque el destino del corto no trae fragmento. Las ferias usan el
+   mismo corto de ofertas: el corto de ferias apunta a ofertas/#ferias
+   y ese #ferias reemplazaría el código de la feria. */
 function enlaceDirecto(tipo, codigo) {
-  return window.location.origin + window.location.pathname + "?" + tipo + "=" + encodeURIComponent(codigo);
+  const fragmento = tipo === "feria" ? "feria-" + codigo : codigo;
+  return "https://is.gd/ofertaselasistentedigital#" + encodeURIComponent(fragmento);
 }
 function botonCopiarEnlace(tipo, codigo) {
   const boton = crearElemento("button", "copiar-enlace", "Copiar enlace");
@@ -1020,6 +1026,11 @@ function iniciarPagina() {
     const parametros = new URLSearchParams(window.location.search);
     ofertaDirecta = (parametros.get("oferta") || "").trim();
     feriaDirecta = (parametros.get("feria") || "").trim();
+    /* Enlace corto copiado: is.gd/ofertaselasistentedigital#CODIGO o
+       #feria-CODIGO. El #codigo sobrevive la redirección de is.gd. */
+    const fragmento = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim();
+    if (!ofertaDirecta && /^OF-\d{8}-\d+$/.test(fragmento)) ofertaDirecta = fragmento;
+    if (!feriaDirecta && fragmento.indexOf("feria-") === 0) feriaDirecta = fragmento.slice(6);
     if (ofertaDirecta) entradaTexto.value = ofertaDirecta;
     puestoParamGuardado = parametros.get("puesto");
     const textoParam = parametros.get("q");
