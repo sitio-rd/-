@@ -4,10 +4,10 @@
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "zt3yuf7t3b");</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Modelos de currículum | El Asistente Digital</title>
-<meta name="description" content="Elige tu modelo de currículum: 14 diseños en sencillo RD$350 y profesional RD$500, cada uno con 6 paletas de colores incluyendo blanco y negro. Ofertas de empleo: https://is.gd/ofertaselasistentedigital">
-<meta property="og:title" content="Modelos de currículum | El Asistente Digital">
-<meta property="og:description" content="14 diseños, sencillo RD$350 y profesional RD$500, 6 paletas de colores por diseño.">
+<title>Modelos de currículum y cartas | El Asistente Digital</title>
+<meta name="description" content="Modelos de currículum sencillo RD$350 y profesional RD$500, y 35 modelos de cartas por RD$200: renuncia, recomendación, presentación, solicitud de empleo, permiso, autorización e invitación.">
+<meta property="og:title" content="Modelos de currículum y cartas | El Asistente Digital">
+<meta property="og:description" content="Currículum sencillo RD$350 y profesional RD$500. Cartas RD$200: 35 modelos en 7 tipos.">
 <meta property="og:image" content="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/modelos-cv/cajera-profesional.jpg">
 <style>
 :root{--azul-oscuro:#155A83;--azul-medio:#2B7FAB;--cian:#3FBCD2;--aqua:#96D4DD;--fondo:#EBF7F8;--naranja:#FFA63D;--texto:#17384a;--suave:#4c6b7a;--borde:#cfe6ec;--whatsapp:#1faa55}
@@ -84,6 +84,91 @@ header p{animation-delay:.08s}.card{animation-delay:.14s}
      La foto se cambia en Supabase > Table Editor > configuracion_paginas,
      clave fondo_url, sin tocar GitHub. Si Supabase o la foto fallan,
      la pagina queda con su fondo solido de siempre. -->
+<style id="cartas-css">
+.pestanas{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:6px;box-shadow:0 8px 24px rgba(10,45,66,.28);margin:16px 0 4px}
+.pestanas button{border:0;border-radius:999px;padding:13px 6px;font:inherit;font-weight:800;font-size:1rem;background:transparent;color:var(--azul-oscuro);cursor:pointer}
+.pestanas button small{display:block;font-weight:700;font-size:.82rem;opacity:.92}
+.pestanas button.activo{background:linear-gradient(135deg,var(--azul-medio),var(--cian));color:#fff;box-shadow:0 4px 14px rgba(43,127,171,.35)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 2px}
+.chip{border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.88);color:var(--azul-oscuro);border-radius:999px;padding:9px 14px;font:inherit;font-weight:800;font-size:.92rem;cursor:pointer}
+.chip small{opacity:.75;font-weight:700}
+.chip.activo{background:var(--naranja);border-color:var(--naranja);color:#17303d}
+.carta-card{background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.6);border-radius:16px;padding:14px;box-shadow:0 8px 28px rgba(10,45,66,.22)}
+.carta-card h2{margin:2px 0 4px;font-size:1.18rem;color:var(--azul-oscuro)}
+.carta-card .etiqueta{display:inline-block;background:var(--fondo);color:var(--azul-oscuro);border:1px solid var(--borde);border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:800;margin-bottom:10px}
+.carta-card .etiqueta b{color:#e07f14}
+.carta-vista{display:block;width:100%;border:0;background:transparent;cursor:zoom-in;padding:0;text-align:left}
+.carta-vista .letter{box-shadow:0 10px 28px rgba(23,35,59,.20);border-radius:6px}
+.carta-acciones{display:grid;grid-template-columns:1fr 1.4fr;gap:9px;margin-top:13px}
+.btn-ver{border:2px solid var(--azul-medio);background:#fff;color:var(--azul-oscuro);font:inherit;font-weight:800;border-radius:12px;padding:12px 8px;cursor:pointer}
+.btn-pedir{display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#e07f14,var(--naranja));color:#17303d;text-decoration:none;font-weight:900;border-radius:12px;padding:12px 8px;box-shadow:0 4px 14px rgba(255,166,61,.4)}
+#grande-carta .lienzo .letter{width:100%;max-width:760px;margin:0 auto;aspect-ratio:auto;box-shadow:0 14px 40px rgba(0,0,0,.4);border-radius:6px;text-align:left}
+#grande-carta .lienzo .sheet{position:relative;min-height:min(980px,calc((100vw - 24px)*11/8.5))}
+#grande-carta .pedido{background:linear-gradient(135deg,#e07f14,var(--naranja));color:#17303d}
+/* ---------- La carta (escala con su contenedor: miniatura y vista grande) ---------- */
+.letter{container-type:inline-size;position:relative;background:#fff;color:var(--ink2,#22304a);aspect-ratio:8.5/11;overflow:hidden;border-radius:4px;font-family:var(--font,"Public Sans",sans-serif)}
+.letter .sheet{position:absolute;inset:0;padding:7.5cqw 9cqw 6cqw;display:flex;flex-direction:column}
+.l-head{display:flex;justify-content:space-between;align-items:flex-start;gap:4cqw;padding-bottom:2.4cqw;border-bottom:.55cqw solid var(--p)}
+.l-brand{display:flex;gap:3cqw;align-items:center;min-width:0}
+.l-mono{flex:none;width:9.5cqw;height:9.5cqw;border-radius:2.4cqw;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:3.7cqw;letter-spacing:.04em;font-family:"Archivo",sans-serif}
+.l-brand strong{display:block;font-size:3.25cqw;line-height:1.18;color:var(--p)}
+.l-brand small{display:block;font-size:2.2cqw;color:#64748f;margin-top:.7cqw;line-height:1.35}
+.l-type{flex:none;font-size:2.15cqw;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--a);text-align:right;padding-top:1.2cqw;max-width:34cqw;line-height:1.5}
+.l-place{font-size:2.4cqw;color:#52627d;margin:3.2cqw 0 2.6cqw;text-align:right}
+.l-to{font-size:2.5cqw;line-height:1.45;margin-bottom:2.8cqw}
+.l-to strong{color:var(--p)}
+.l-subject{font-size:2.55cqw;font-weight:700;color:var(--p);margin:0 0 2.8cqw;line-height:1.4}
+.l-subject span{color:var(--a);text-transform:uppercase;letter-spacing:.08em;font-size:2.2cqw}
+.l-greet{font-size:2.45cqw;margin:0 0 2cqw}
+.l-body p{font-size:2.28cqw;line-height:1.52;margin:0 0 2.2cqw;text-align:justify;hyphens:auto}
+.l-close{font-size:2.28cqw;margin:.6cqw 0 0}
+.l-sign{margin-top:auto;padding-top:3cqw}
+.l-sign .line{width:44cqw;border-top:.4cqw solid var(--p);margin-bottom:1.8cqw}
+.l-sign strong{display:block;font-size:2.9cqw;color:var(--p)}
+.l-sign small{display:block;font-size:2.25cqw;color:#52627d;line-height:1.5;margin-top:.6cqw}
+.l-foot{margin:2.6cqw -9cqw -6cqw;padding:2.4cqw 9cqw;background:var(--soft);color:var(--p);font-size:2.05cqw;display:flex;justify-content:space-between;gap:3cqw;font-weight:600}
+
+/* Variantes de diseño */
+.l2 .l-head{background:var(--p);margin:-7.5cqw -9cqw 0;padding:6cqw 9cqw 5cqw;border-bottom:.8cqw solid var(--a)}
+.l2 .l-brand strong{color:#fff}.l2 .l-brand small{color:rgba(255,255,255,.82)}
+.l2 .l-mono{background:rgba(255,255,255,.16);border:.35cqw solid rgba(255,255,255,.55)}
+.l2 .l-type{color:#fff;opacity:.92}
+.l3 .sheet{border-left:3.2cqw solid var(--p);padding-left:8cqw}
+.l3 .l-head{border-bottom:.3cqw solid var(--line2,#dbe3ef)}
+.l3 .l-mono{border-radius:50%;background:var(--a)}
+.l3 .l-subject{background:var(--soft);padding:2.6cqw 3.4cqw;border-radius:1.6cqw}
+.l4 .l-head{border-bottom:.28cqw solid #cbd6e6}
+.l4 .l-mono{background:transparent;color:var(--p);border:.45cqw solid var(--p);border-radius:50%}
+.l4 .l-place{text-align:left}
+.l4 .l-sign .line{border-top-color:var(--a)}
+.l5 .l-head{flex-direction:column;align-items:center;text-align:center;border-bottom:.3cqw double var(--a);padding-bottom:4cqw}
+.l5 .l-brand{flex-direction:column;gap:2.2cqw}
+.l5 .l-mono{border-radius:50%}
+.l5 .l-type{text-align:center;padding-top:0}
+.l5 .l-place,.l5 .l-sign{text-align:center}
+.l5 .l-sign .line{margin-left:auto;margin-right:auto}
+.l6 .sheet{border:.45cqw solid var(--p);outline:.28cqw solid var(--a);outline-offset:-2.6cqw;padding:9.5cqw 10.5cqw 7.5cqw}
+.l6 .l-head{border-bottom:.3cqw solid var(--soft)}
+.l6 .l-foot{margin-left:-10.5cqw;margin-right:-10.5cqw;padding-left:10.5cqw;padding-right:10.5cqw;margin-bottom:-7.5cqw}
+.l7 .sheet::before{content:"";position:absolute;top:0;right:0;width:34cqw;height:3.2cqw;background:linear-gradient(90deg,var(--a),var(--p))}
+.l7 .l-head{border-bottom:none;padding-bottom:1cqw}
+.l7 .l-mono{background:var(--a);border-radius:50% 50% 50% 1.6cqw}
+.l7 .l-subject{border-left:1.1cqw solid var(--a);padding-left:3cqw}
+.l8 .l-head{flex-direction:column;align-items:center;text-align:center;border-bottom:none;padding-bottom:0}
+.l8 .l-brand{flex-direction:column;gap:2cqw}
+.l8 .l-mono{border-radius:50%;background:#fff;color:var(--p);border:.5cqw double var(--a);width:12cqw;height:12cqw}
+.l8 .l-type{border-top:.3cqw solid var(--a);border-bottom:.3cqw solid var(--a);padding:1.4cqw 4cqw;margin-top:3.4cqw;max-width:none}
+.l8 .l-place{text-align:center}
+.l9 .l-head{background:var(--soft);margin:-7.5cqw -9cqw 0;padding:6cqw 9cqw 5cqw;border-bottom:.7cqw solid var(--a)}
+.l9 .l-mono{background:#fff;color:var(--p)}
+.l9 .l-subject span{background:var(--p);color:#fff;padding:.7cqw 2cqw;border-radius:1cqw;margin-right:1.6cqw}
+.l10 .l-head{border-bottom:none;padding-bottom:0}
+.l10 .l-mono{border-radius:1.2cqw;background:var(--a)}
+.l10 .l-type{color:#fff;background:var(--p);padding:1.6cqw 3cqw;border-radius:99cqw}
+.l10 .sheet::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.4cqw;background:linear-gradient(90deg,var(--p),var(--a))}
+.l10 .l-body p:first-child::first-letter{font-size:6.4cqw;font-weight:800;color:var(--p);line-height:1}
+
+</style>
 <style id="fondo-supabase-css">
   html.con-foto body{background:#155A83}
   html.con-foto body::before{content:"";position:fixed;inset:0;z-index:-1;
@@ -146,14 +231,20 @@ header p{animation-delay:.08s}.card{animation-delay:.14s}
 })();
 </script>
 
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700;800&family=Public+Sans:wght@400;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
 </head>
 <body>
 <header>
   <div class="logo"><img src="https://iogkqxlnejcrztwhntec.supabase.co/storage/v1/object/public/imagenes/logo.png" alt="El Asistente Digital"></div>
-  <h1>Modelos de currículum</h1>
-  <p>Elige el diseño que más te guste y el color que prefieras. Lo hacemos con tus datos, en una sola hoja, listo para enviar a las empresas.</p>
+  <h1 id="tituloPagina">Modelos de currículum</h1>
+  <p id="subtituloPagina">Elige el diseño que más te guste y el color que prefieras. Lo hacemos con tus datos, en una sola hoja, listo para enviar a las empresas.</p>
 </header>
 <main>
+  <nav class="pestanas" aria-label="Modelos">
+    <button id="tab-btn-cv" type="button" class="activo">Modelos CV<small>RD$350 y RD$500</small></button>
+    <button id="tab-btn-cartas" type="button">Modelos de cartas<small>RD$200 · 35 modelos</small></button>
+  </nav>
+  <section id="tab-cv">
   <section class="card">
     <div class="precios">
       <div class="precio"><div class="tipo">Sencillo</div><div class="monto">RD$350</div><div class="desc">Para ti si buscas empleo rápido y quieres aplicar ya con un currículum claro y directo.</div></div>
@@ -167,6 +258,18 @@ header p{animation-delay:.08s}.card{animation-delay:.14s}
   </nav>
   <p class="conteo" id="conteo"></p>
   <section class="rejilla" id="rejilla"></section>
+  </section>
+  <section id="tab-cartas" hidden>
+    <section class="card">
+      <div class="precios" style="grid-template-columns:1fr">
+        <div class="precio destacado"><div class="tipo">Cualquier carta</div><div class="monto">RD$200</div><div class="desc">Renuncia, recomendación, presentación, solicitud de empleo, permiso, autorización o invitación. La hacemos con tus datos, en una sola hoja, lista para imprimir o enviar.</div></div>
+      </div>
+      <p style="margin:14px 2px 0;color:var(--suave)">Son 35 modelos, 5 por cada tipo de carta, con datos de ejemplo para que veas cómo queda. Toca un modelo para verlo grande y pide el tuyo llenando el formulario corto.</p>
+    </section>
+    <div class="chips" id="chipsCartas" role="tablist" aria-label="Tipo de carta"></div>
+    <p class="conteo" id="conteoCartas"></p>
+    <section class="rejilla" id="rejillaCartas"></section>
+  </section>
 </main>
 <footer>
   <p><strong>El Asistente Digital</strong><br>WhatsApp <a href="https://wa.me/18294256997">829-425-6997</a></p>
@@ -178,6 +281,11 @@ header p{animation-delay:.08s}.card{animation-delay:.14s}
   <div class="lienzo" id="grande-lienzo"><img id="grande-img" alt="Modelo de currículum en grande"></div>
   <div class="paletas" id="grande-paletas"></div>
   <a class="pedido" id="grande-pedido" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51h-.57c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span id="grande-pedido-txt"></span></a>
+</div>
+<div class="grande" id="grande-carta" role="dialog" aria-modal="true" aria-label="Vista grande del modelo de carta">
+  <div class="barra"><div class="titulo" id="grande-carta-titulo"></div><button class="cerrar" id="grande-carta-cerrar" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="lienzo" id="grande-carta-lienzo"></div>
+  <a class="pedido" id="grande-carta-pedido" href="../cartas/">Pedir esta carta · RD$200</a>
 </div>
 <script>
 var SUPABASE_URL="https://iogkqxlnejcrztwhntec.supabase.co";
@@ -252,6 +360,426 @@ document.getElementById("grande-img").addEventListener("click",function(){this.c
 document.addEventListener("keydown",function(e){if(e.key==="Escape")cerrar();});
 cargarModelos();
 setInterval(cargarModelos,5000);
+</script>
+
+<script>
+/* ===== Modelos de cartas (35) ===== */
+var TYPES = {
+  renuncia:      { label:"Renuncia",            full:"Carta de renuncia" },
+  recomendacion: { label:"Recomendación",       full:"Carta de recomendación" },
+  presentacion:  { label:"Presentación",        full:"Carta de presentación" },
+  solicitud:     { label:"Solicitud de empleo", full:"Solicitud de empleo" },
+  permiso:       { label:"Permiso",             full:"Carta de permiso" },
+  autorizacion:  { label:"Autorización",        full:"Carta de autorización" },
+  invitacion:    { label:"Invitación",          full:"Carta de invitación" }
+};
+
+/* Paletas: [principal, acento, fondo suave] */
+var PALETTES = [
+  ["#14467c","#c9962e","#e9f0f8"], ["#0d6e5f","#e0a458","#e6f3f0"], ["#5b2a86","#d97706","#f1eaf9"],
+  ["#8c2f39","#c9962e","#f9ecec"], ["#1d4e89","#0d9488","#e8f1f9"], ["#374151","#b45309","#eef0f3"],
+  ["#7c2d12","#0d6e5f","#f8eee8"], ["#14532d","#ca8a04","#eaf3ec"], ["#9d174d","#334155","#fbeaf2"],
+  ["#0f4c5c","#e36414","#e7f1f4"], ["#4338ca","#0891b2","#eceafd"], ["#713f12","#166534","#f6f0e2"],
+  ["#831843","#b45309","#f9eaf1"], ["#164e63","#65a30d","#e8f2f5"], ["#3b2f63","#c2410c","#eeecf6"]
+];
+var FONTS = [
+  '"Public Sans",sans-serif','"Libre Franklin",sans-serif','"Lora",serif','"Archivo",sans-serif',
+  '"Playfair Display",serif','"Source Serif 4",serif','"Libre Franklin",sans-serif','"Merriweather",serif',
+  '"Archivo",sans-serif','"Libre Baskerville",serif'
+];
+var DESIGNS = ["Aurora Ejecutiva","Horizonte Formal","Línea Serena","Prisma Corporativo","Alba Profesional",
+  "Ruta Clara","Vértice","Serena Mayor","Capital Clásico","Brisa Formal","Ónix Elegante","Palma Real",
+  "Meridiano","Cumbre","Litoral","Vector","Ámbar","Norte Claro","Esencia","Trópico Formal","Galileo",
+  "Faro Azul","Jardín Urbano","Eje Central","Valle Sereno","Coral Formal","Monte Claro","Puente Real",
+  "Sol Naciente","Tinta y Papel","Brindis Real","Jardín de Fiesta","Luz de Celebración",
+  "Puerta Abierta","Encuentro Familiar"];
+
+/* t=tipo h=encabezado hs=subtítulo place=lugar y fecha to=destinatario subj=asunto
+   greet=saludo body=párrafos close=despedida name=firmante role=cargo contact=datos */
+var MODELS = [
+/* ---------------- RENUNCIA ---------------- */
+{t:"renuncia",h:"María Fernanda López",hs:"Cajera · Comercial Brisas del Este",place:"Santo Domingo Este, 17 de diciembre de 2026",
+ to:["Señores","Gerencia de Recursos Humanos","Comercial Brisas del Este"],subj:"Renuncia al puesto de cajera",
+ greet:"Estimados señores:",
+ body:["Por medio de la presente les comunico mi renuncia al puesto de cajera que he desempeñado en esta empresa durante los últimos tres años. Mi último día de trabajo será el 31 de diciembre de 2026, por lo que cumplo con el aviso previo correspondiente.",
+ "La decisión responde a un proyecto familiar que requiere mi presencia a tiempo completo a partir de enero. Me voy agradecida por la confianza depositada en mí, por todo lo aprendido en el manejo de caja y por el trato siempre respetuoso de mis supervisores y compañeros.",
+ "Durante estos días dejaré mi caja cuadrada, el inventario de mi área actualizado y a la persona que me sustituya debidamente orientada. Quedo a su disposición para firmar los documentos de lugar y completar el proceso de salida."],
+ close:"Atentamente,",name:"María Fernanda López",role:"Cédula 402-1184756-3 · Cajera",contact:"809-555-0142 · maria.lopez@correo.com"},
+
+{t:"renuncia",h:"José Miguel Herrera",hs:"Auxiliar de Almacén · Distribuidora Horizonte",place:"Santiago de los Caballeros, 15 de diciembre de 2026",
+ to:["Señor","Lic. Ramón Almonte, Gerente de Operaciones","Distribuidora Horizonte, S.R.L."],subj:"Renuncia voluntaria — Auxiliar de Almacén",
+ greet:"Estimado licenciado Almonte:",
+ body:["Le escribo para presentar mi renuncia voluntaria al puesto de auxiliar de almacén, efectiva a partir del 15 de enero de 2027. El motivo es mi traslado definitivo a la ciudad de Santiago por razones familiares, lo que me impide seguir cumpliendo el horario en la planta.",
+ "Agradezco las oportunidades de crecimiento que recibí en estos cuatro años, desde mi ingreso como ayudante hasta encargarme del despacho de rutas del Cibao. La empresa siempre cumplió conmigo y me llevo una gran experiencia en inventario y logística.",
+ "Me comprometo a entrenar a quien ocupará mi posición, entregar las llaves, el escáner y el reporte de existencias al día. Agradezco de antemano la carta de trabajo y el pago de mis prestaciones conforme a la ley."],
+ close:"Con respeto y gratitud,",name:"José Miguel Herrera",role:"Cédula 031-0421875-9 · Auxiliar de Almacén",contact:"829-555-0176 · jm.herrera@correo.com"},
+
+{t:"renuncia",h:"Ana Lucía Pérez",hs:"Recepcionista · Centro Médico Vida Plena",place:"San Cristóbal, 16 de diciembre de 2026",
+ to:["Señora","Dra. Yamilka Suero, Directora Administrativa","Centro Médico Vida Plena"],subj:"Renuncia al cargo de recepcionista",
+ greet:"Estimada doctora Suero:",
+ body:["Me dirijo a usted para comunicarle mi decisión de renunciar al cargo de recepcionista, el cual ocupo desde marzo de 2024. Mi último día de labores será el 30 de diciembre de 2026.",
+ "En enero inicio mis estudios universitarios en horario diurno, lo que resulta incompatible con mi jornada actual. No fue una decisión fácil, porque en este centro encontré un equipo humano excepcional y pacientes a los que atendí siempre con cariño.",
+ "Dejaré la agenda de citas organizada, los expedientes archivados y un manual breve de los procedimientos de recepción para facilitar la transición. Gracias por su apoyo y por las facilidades que me brindó durante este tiempo."],
+ close:"Reciba un cordial saludo,",name:"Ana Lucía Pérez",role:"Cédula 402-0934512-7 · Recepcionista",contact:"849-555-0119 · analucia.perez@correo.com"},
+
+{t:"renuncia",h:"Carlos Manuel Díaz",hs:"Chofer Repartidor · Logística TransCaribe",place:"La Vega, 14 de diciembre de 2026",
+ to:["Señores","Departamento de Recursos Humanos","Logística TransCaribe, S.R.L."],subj:"Renuncia — Chofer repartidor, ruta La Vega",
+ greet:"Estimados señores:",
+ body:["Por esta vía presento mi renuncia al puesto de chofer repartidor de la ruta La Vega–Moca, efectiva el 28 de diciembre de 2026. He decidido emprender mi propio negocio de transporte, un proyecto que vengo preparando desde hace meses.",
+ "Durante mis cinco años en la empresa recorrí miles de kilómetros sin un solo accidente y mantuve las entregas a tiempo. Agradezco la confianza de asignarme clientes importantes y el mantenimiento puntual que siempre recibió mi unidad.",
+ "Haré entrega formal del camión, las herramientas, la tarjeta de combustible y las guías pendientes, con el acta correspondiente. Quedo disponible para apoyar en la capacitación del nuevo chofer durante mi última semana."],
+ close:"Atentamente,",name:"Carlos Manuel Díaz",role:"Cédula 047-0156238-4 · Licencia categoría 03",contact:"809-555-0163 · carlos.diaz@correo.com"},
+
+{t:"renuncia",h:"Yudelka Ramírez",hs:"Asistente Administrativa · Cooperativa Horizonte",place:"Higüey, 17 de diciembre de 2026",
+ to:["Señor","Lic. Pedro Santana, Gerente General","Cooperativa Horizonte"],subj:"Renuncia al puesto de asistente administrativa",
+ greet:"Estimado licenciado Santana:",
+ body:["Con la presente le notifico mi renuncia al puesto de asistente administrativa, con efectividad al 31 de diciembre de 2026. He aceptado una oportunidad de crecimiento profesional en otra institución, acorde con mi formación en contabilidad.",
+ "En la cooperativa aprendí el manejo de archivos, la atención al socio y la elaboración de informes mensuales. Valoro profundamente el ambiente de respeto y las capacitaciones que la institución me facilitó durante estos dos años y medio.",
+ "Dejaré los expedientes al día, las claves entregadas a su despacho y un resumen de los asuntos pendientes de enero. Le agradezco su comprensión y espero que mantengamos una relación de aprecio y colaboración."],
+ close:"Con alta estima,",name:"Yudelka Ramírez",role:"Cédula 028-0087419-2 · Asistente Administrativa",contact:"829-555-0138 · yudelka.ramirez@correo.com"},
+
+/* ---------------- RECOMENDACIÓN ---------------- */
+{t:"recomendacion",h:"Ing. Roberto Castillo",hs:"Gerente de Operaciones · Industrias del Litoral",place:"Santo Domingo, 12 de diciembre de 2026",
+ to:["A quien pueda interesar:"],subj:"Recomendación de Luis Alberto Núñez — Técnico de Mantenimiento",
+ greet:"Estimados señores:",
+ body:["Me complace recomendar al señor Luis Alberto Núñez, cédula 001-1745236-8, quien laboró bajo mi supervisión como técnico de mantenimiento durante seis años en Industrias del Litoral, desde 2019 hasta 2025.",
+ "Luis Alberto se destacó por su dominio de sistemas eléctricos e hidráulicos, su puntualidad ejemplar y su capacidad para resolver averías bajo presión sin detener la línea de producción. En su último año redujo los tiempos de parada de su área en más de un 30 por ciento.",
+ "Es una persona honesta, responsable y de trato respetuoso con todo el personal. Lo recomiendo sin reservas para cualquier posición acorde con su experiencia y quedo a su disposición para ampliar esta información en el teléfono indicado."],
+ close:"Atentamente,",name:"Ing. Roberto Castillo",role:"Gerente de Operaciones · Industrias del Litoral",contact:"809-555-0127 · r.castillo@industriaslitoral.com"},
+
+{t:"recomendacion",h:"Dra. Carmen Vásquez",hs:"Directora Médica · Centro Médico Vida Plena",place:"San Cristóbal, 10 de diciembre de 2026",
+ to:["A quien pueda interesar:"],subj:"Recomendación de Paola Jiménez — Enfermera",
+ greet:"Estimados señores:",
+ body:["Por medio de la presente recomiendo a la licenciada Paola Jiménez, cédula 402-2214785-6, quien se desempeñó como enfermera en el área de emergencias de este centro médico durante cuatro años consecutivos.",
+ "Paola posee sólidos conocimientos clínicos, maneja con destreza la canalización y la administración de medicamentos, y se distingue por su serenidad ante situaciones críticas. Los pacientes y sus familiares siempre destacaron su trato humano y su vocación de servicio.",
+ "Su salida obedeció a un traslado familiar y no a ninguna causa laboral. La recomiendo ampliamente para cualquier institución de salud que busque una profesional competente, ética y comprometida con el cuidado del paciente."],
+ close:"Cordialmente,",name:"Dra. Carmen Vásquez",role:"Directora Médica · Exequátur 45218",contact:"809-555-0184 · direccion@vidaplena.com"},
+
+{t:"recomendacion",h:"Lic. Fernando Ortiz",hs:"Contador Público Autorizado · Ortiz & Asociados",place:"Santiago de los Caballeros, 11 de diciembre de 2026",
+ to:["Señores","Gerencia de Recursos Humanos"],subj:"Recomendación de Miguel Ángel Santos — Auxiliar Contable",
+ greet:"Estimados señores:",
+ body:["Recomiendo al señor Miguel Ángel Santos, cédula 031-0567891-3, quien trabajó en nuestra firma como auxiliar contable durante tres años, apoyando en registros, conciliaciones bancarias y preparación de impuestos.",
+ "Miguel Ángel domina Excel, el manejo de comprobantes fiscales y los procesos ante la DGII. Es meticuloso con los números, cumple los plazos de cierre sin necesidad de supervisión constante y mantiene absoluta discreción con la información financiera de los clientes.",
+ "Considero que será un aporte valioso para cualquier departamento de contabilidad. Pueden contactarme para verificar cualquier dato de esta recomendación; con gusto les atenderé."],
+ close:"Atentamente,",name:"Lic. Fernando Ortiz",role:"Contador Público Autorizado · CPA 12847",contact:"829-555-0151 · fortiz@ortizasociados.com"},
+
+{t:"recomendacion",h:"Prof. Elena Marrero",hs:"Directora · Colegio Luz del Saber",place:"La Vega, 9 de diciembre de 2026",
+ to:["A quien pueda interesar:"],subj:"Recomendación de Gabriela Torres — Maestra de Nivel Primario",
+ greet:"Estimados señores:",
+ body:["Es un honor recomendar a la licenciada Gabriela Torres, cédula 047-0198234-5, quien impartió docencia en el nivel primario de nuestro colegio durante cinco años, con evaluaciones sobresalientes en cada período.",
+ "Gabriela planifica sus clases con creatividad, domina el currículo por competencias y logra que sus estudiantes avancen notablemente en lectura y matemáticas. Además, mantiene una comunicación cercana y respetuosa con los padres de familia.",
+ "Su compromiso, puntualidad y amor por la enseñanza la convierten en una maestra ejemplar. La recomiendo con plena confianza para cualquier centro educativo que desee fortalecer su equipo docente."],
+ close:"Con aprecio,",name:"Prof. Elena Marrero",role:"Directora · Colegio Luz del Saber",contact:"809-555-0192 · direccion@luzdelsaber.edu.do"},
+
+{t:"recomendacion",h:"Arq. Daniel Peña",hs:"Director de Proyectos · Constructora Peña & Asociados",place:"Puerto Plata, 13 de diciembre de 2026",
+ to:["Señores","Departamento de Recursos Humanos"],subj:"Recomendación de Rafael Cruz — Supervisor de Obra",
+ greet:"Estimados señores:",
+ body:["Recomiendo al señor Rafael Cruz, cédula 037-0084567-1, quien se desempeñó como supervisor de obra en tres de nuestros proyectos residenciales en Puerto Plata y Sosúa entre 2021 y 2026.",
+ "Rafael coordina cuadrillas de hasta veinticinco obreros, controla el consumo de materiales y lee planos con precisión. Bajo su supervisión, las obras se entregaron dentro del cronograma y sin accidentes laborales que lamentar.",
+ "Es un hombre íntegro, puntual y con liderazgo natural en el terreno. Lo recomiendo sin ninguna reserva para posiciones de supervisión o maestro constructor en su empresa."],
+ close:"Atentamente,",name:"Arq. Daniel Peña",role:"Director de Proyectos · CODIA 21456",contact:"849-555-0147 · dpena@penaasociados.com"},
+
+/* ---------------- PRESENTACIÓN ---------------- */
+{t:"presentacion",h:"Katherine Méndez",hs:"Diseñadora Gráfica · Santo Domingo",place:"Santo Domingo, 17 de diciembre de 2026",
+ to:["Señores","Agencia Creativa Prisma","Departamento de Talento Humano"],subj:"Presentación — Diseñadora gráfica",
+ greet:"Estimados señores:",
+ body:["Me permito presentarme como diseñadora gráfica con cuatro años de experiencia en identidad visual, redes sociales y material impreso para marcas del sector comercial y gastronómico. Conozco el trabajo de su agencia y me identifico con su estilo fresco y profesional.",
+ "Domino Illustrator, Photoshop y Figma; he desarrollado más de sesenta proyectos, entre ellos la identidad completa de tres restaurantes y campañas digitales que aumentaron la interacción de las marcas en más de un 40 por ciento.",
+ "Adjunto mi currículum y el enlace a mi portafolio. Me encantaría conversar sobre cómo puedo aportar a su equipo creativo y quedo disponible para una entrevista en el horario que ustedes dispongan."],
+ close:"Cordialmente,",name:"Katherine Méndez",role:"Diseñadora Gráfica · Cédula 402-2567418-9",contact:"809-555-0115 · katherine.mendez@correo.com"},
+
+{t:"presentacion",h:"Pedro Antonio Gil",hs:"Técnico en Soporte de TI · Santiago",place:"Santiago de los Caballeros, 16 de diciembre de 2026",
+ to:["Señores","Soluciones Digitales del Caribe","Gerencia de Tecnología"],subj:"Presentación — Técnico en soporte de TI",
+ greet:"Estimados señores:",
+ body:["Soy técnico en soporte de tecnologías de la información, egresado del INFOTEP, con tres años de experiencia atendiendo usuarios, instalando redes locales y dando mantenimiento preventivo y correctivo a equipos de cómputo.",
+ "En mi empleo anterior atendía un promedio de veinticinco casos semanales con un 96 por ciento de resolución en la primera visita. Manejo Windows, redes cableadas e inalámbricas, impresoras en red y herramientas de acceso remoto.",
+ "Adjunto mi currículum con el detalle de mi formación. Agradeceré la oportunidad de una entrevista para ampliarle mi experiencia y demostrarle mi disposición de integrarme a su equipo de soporte."],
+ close:"Atentamente,",name:"Pedro Antonio Gil",role:"Técnico en Soporte de TI · Cédula 031-0456321-7",contact:"829-555-0188 · pedro.gil@correo.com"},
+
+{t:"presentacion",h:"Laura Beatriz Santana",hs:"Asesora de Ventas · Santo Domingo Este",place:"Santo Domingo Este, 15 de diciembre de 2026",
+ to:["Señora","Lic. Maribel Duarte, Gerente Comercial","Comercial del Este, S.R.L."],subj:"Presentación — Asesora de ventas",
+ greet:"Estimada licenciada Duarte:",
+ body:["Me presento como asesora de ventas con cinco años de experiencia en el sector retail, especializada en atención al cliente, manejo de objeciones y cumplimiento de metas mensuales de forma constante.",
+ "En mi posición actual supero la cuota asignada en un promedio del 18 por ciento y mantengo una cartera de clientes que regresa a comprar conmigo por la confianza construida. Domino el punto de venta, el inventario y las ventas por WhatsApp.",
+ "Me interesa formar parte de una empresa en crecimiento como la suya. Adjunto mi currículum y quedo atenta a una posible entrevista para conversar sobre los aportes que puedo hacer a su equipo comercial."],
+ close:"Reciba un cordial saludo,",name:"Laura Beatriz Santana",role:"Asesora de Ventas · Cédula 402-1874523-4",contact:"849-555-0123 · laura.santana@correo.com"},
+
+{t:"presentacion",h:"Manuel Eduardo Reyes",hs:"Cocinero · Puerto Plata",place:"Puerto Plata, 14 de diciembre de 2026",
+ to:["Señores","Restaurante Brisa Marina","Administración"],subj:"Presentación — Cocinero",
+ greet:"Estimados señores:",
+ body:["Soy cocinero con siete años de experiencia en cocina criolla e internacional, formado en el INFOTEP y con trayectoria en hoteles y restaurantes de la zona norte del país.",
+ "Domino la preparación de mariscos, carnes a la parrilla y platos típicos dominicanos, así como el control de porciones, la rotación de inventario y las normas de higiene y manipulación de alimentos. Trabajo bien bajo presión en horas pico.",
+ "Adjunto mi currículum y referencias de mis empleos anteriores. Me gustaría optar por una oportunidad en su cocina y estoy disponible para una prueba práctica cuando ustedes lo consideren."],
+ close:"Atentamente,",name:"Manuel Eduardo Reyes",role:"Cocinero · Cédula 037-0125487-6",contact:"809-555-0171 · manuel.reyes@correo.com"},
+
+{t:"presentacion",h:"Rosanna Cabrera",hs:"Asistente Administrativa · San Cristóbal",place:"San Cristóbal, 17 de diciembre de 2026",
+ to:["Señores","Empresas del Litoral","Departamento de Recursos Humanos"],subj:"Presentación — Asistente administrativa",
+ greet:"Estimados señores:",
+ body:["Me dirijo a ustedes para presentarme como asistente administrativa con experiencia en archivo, digitación, atención telefónica y apoyo a gerencias en empresas de servicios durante los últimos cuatro años.",
+ "Manejo con fluidez Word, Excel y correo corporativo; redacto comunicaciones formales y organizo agendas y expedientes con orden y discreción. Me caracterizo por la puntualidad, la buena ortografía y el trato amable con el público.",
+ "Adjunto mi currículum para su consideración. Agradeceré ser tomada en cuenta para futuras vacantes administrativas y quedo disponible para una entrevista en el momento que lo requieran."],
+ close:"Cordialmente,",name:"Rosanna Cabrera",role:"Asistente Administrativa · Cédula 402-1458963-2",contact:"829-555-0166 · rosanna.cabrera@correo.com"},
+
+/* ---------------- SOLICITUD DE EMPLEO ---------------- */
+{t:"solicitud",h:"Juan Carlos Mejía",hs:"Agente de Seguridad · Santo Domingo",place:"Santo Domingo, 17 de diciembre de 2026",
+ to:["Señores","Seguridad Integral del Caribe","Departamento de Recursos Humanos"],subj:"Solicitud de empleo — Agente de seguridad",
+ greet:"Estimados señores:",
+ body:["Por medio de la presente solicito ser considerado para la vacante de agente de seguridad publicada por su empresa. Cuento con tres años de experiencia en vigilancia de residenciales y plazas comerciales, con entrenamiento en control de acceso y rondas preventivas.",
+ "Poseo certificado de buena conducta vigente, no tengo antecedentes penales y estoy disponible para trabajar en turnos rotativos, incluidos fines de semana y días feriados. Mantengo buena condición física y trato respetuoso con el público.",
+ "Adjunto mi currículum, copia de cédula y certificado de buena conducta. Agradeceré la oportunidad de una entrevista y quedo atento a su llamada en el número indicado al pie de esta carta."],
+ close:"Atentamente,",name:"Juan Carlos Mejía",role:"Cédula 001-1856324-7 · Agente de Seguridad",contact:"809-555-0134 · juancarlos.mejia@correo.com"},
+
+{t:"solicitud",h:"Diana Carolina Féliz",hs:"Cajera · Barahona",place:"Barahona, 16 de diciembre de 2026",
+ to:["Señores","Cooperativa Horizonte","Gerencia de Recursos Humanos"],subj:"Solicitud de empleo — Cajera",
+ greet:"Estimados señores:",
+ body:["Me dirijo a ustedes para solicitar la posición de cajera vacante en su sucursal de Barahona. Tengo dos años de experiencia en caja de supermercado, con manejo de efectivo, tarjetas, transferencias y cuadre diario sin diferencias.",
+ "Soy estudiante de contabilidad, manejo Excel y sistemas de punto de venta, y me distingo por la rapidez y la amabilidad en la atención al cliente, incluso en las horas de mayor movimiento.",
+ "Adjunto mi currículum y copias de mis documentos. Quedo disponible para una entrevista y para iniciar de inmediato si resulto seleccionada. Agradezco de antemano la atención prestada a mi solicitud."],
+ close:"Cordialmente,",name:"Diana Carolina Féliz",role:"Cédula 018-0074521-8 · Cajera",contact:"849-555-0197 · diana.feliz@correo.com"},
+
+{t:"solicitud",h:"Héctor Luis Vargas",hs:"Auxiliar de Almacén · Santo Domingo Este",place:"Santo Domingo Este, 15 de diciembre de 2026",
+ to:["Señores","Distribuidora Horizonte, S.R.L.","Departamento de Logística"],subj:"Solicitud de empleo — Auxiliar de almacén",
+ greet:"Estimados señores:",
+ body:["Solicito formalmente la vacante de auxiliar de almacén anunciada por su empresa. Tengo experiencia en recepción de mercancía, conteo, organización por códigos, preparación de pedidos y despacho, adquirida durante cuatro años en un centro de distribución.",
+ "Manejo escáner de códigos de barras, transpaleta manual y registros de inventario en computadora. Soy puntual, organizado y estoy acostumbrado al trabajo físico y a cumplir metas diarias de despacho.",
+ "Adjunto mi currículum con referencias comprobables. Agradeceré ser tomado en cuenta en su proceso de selección y quedo atento a una posible entrevista en sus instalaciones."],
+ close:"Atentamente,",name:"Héctor Luis Vargas",role:"Cédula 402-0987412-5 · Auxiliar de Almacén",contact:"809-555-0158 · hector.vargas@correo.com"},
+
+{t:"solicitud",h:"Ingrid Josefina Polanco",hs:"Representante de Servicio al Cliente · Santiago",place:"Santiago de los Caballeros, 14 de diciembre de 2026",
+ to:["Señores","Centro de Contacto del Cibao","Departamento de Reclutamiento"],subj:"Solicitud de empleo — Servicio al cliente",
+ greet:"Estimados señores:",
+ body:["Por esta vía solicito la posición de representante de servicio al cliente. Cuento con experiencia atendiendo llamadas, chats y correos en una empresa de telecomunicaciones, con indicadores de satisfacción superiores al 92 por ciento.",
+ "Tengo excelente dicción, manejo de computadoras y capacidad para resolver reclamos con calma y empatía. Poseo nivel intermedio de inglés y disponibilidad para turnos rotativos, incluidos los fines de semana.",
+ "Adjunto mi currículum y quedo disponible para las evaluaciones que su proceso requiera. Agradezco su atención y espero la oportunidad de formar parte de su equipo."],
+ close:"Cordialmente,",name:"Ingrid Josefina Polanco",role:"Cédula 031-0521478-9 · Servicio al Cliente",contact:"829-555-0112 · ingrid.polanco@correo.com"},
+
+{t:"solicitud",h:"Samuel David Ortiz",hs:"Electricista Industrial · La Romana",place:"La Romana, 13 de diciembre de 2026",
+ to:["Señores","Industrias del Litoral","Gerencia de Mantenimiento"],subj:"Solicitud de empleo — Electricista industrial",
+ greet:"Estimados señores:",
+ body:["Me permito solicitar la vacante de electricista industrial publicada por su empresa. Soy técnico electricista egresado del INFOTEP, con cinco años de experiencia en mantenimiento de tableros, motores y sistemas de iluminación industrial.",
+ "Domino la lectura de planos eléctricos, el uso de instrumentos de medición y las normas de seguridad para trabajos en altura y con energía. En mi empleo anterior participé en la reducción de fallas eléctricas de la planta.",
+ "Adjunto mi currículum, certificados de formación y referencias laborales. Quedo atento a una entrevista y disponible para incorporarme de inmediato si soy seleccionado."],
+ close:"Atentamente,",name:"Samuel David Ortiz",role:"Cédula 026-0114785-3 · Electricista Industrial",contact:"849-555-0169 · samuel.ortiz@correo.com"},
+
+/* ---------------- PERMISO ---------------- */
+{t:"permiso",h:"Carmen Rosa Jiménez",hs:"Secretaria · Colegio Luz del Saber",place:"La Vega, 17 de diciembre de 2026",
+ to:["Señora","Prof. Elena Marrero, Directora","Colegio Luz del Saber"],subj:"Solicitud de permiso — Tres días por asunto familiar",
+ greet:"Estimada directora Marrero:",
+ body:["Por medio de la presente solicito un permiso de tres días laborables, del lunes 12 al miércoles 14 de enero de 2027, para atender un asunto familiar fuera de la ciudad que requiere mi presencia de manera impostergable.",
+ "Antes de mi salida dejaré las comunicaciones de la semana redactadas, la agenda de la dirección actualizada y a mi compañera de recepción orientada sobre los asuntos pendientes, de modo que el trabajo no se vea afectado.",
+ "Me reincorporaré el jueves 15 de enero en mi horario habitual y estoy dispuesta a recuperar las horas si la institución lo considera necesario. Agradezco de antemano su comprensión y apoyo."],
+ close:"Atentamente,",name:"Carmen Rosa Jiménez",role:"Secretaria · Cédula 047-0165238-1",contact:"809-555-0149 · carmen.jimenez@correo.com"},
+
+{t:"permiso",h:"Luis Fernando Acosta",hs:"Auxiliar de Contabilidad · Ortiz & Asociados",place:"Santiago de los Caballeros, 16 de diciembre de 2026",
+ to:["Señor","Lic. Fernando Ortiz, Gerente","Ortiz & Asociados"],subj:"Solicitud de permiso — Salida temprana por cita médica",
+ greet:"Estimado licenciado Ortiz:",
+ body:["Le solicito autorización para retirarme a las 3:00 de la tarde el próximo viernes 19 de diciembre de 2026, a fin de asistir a una cita médica de control que tengo programada desde hace dos meses y que no puede ser reprogramada.",
+ "Ese día dejaré adelantadas las conciliaciones bancarias y los registros pendientes, y el lunes siguiente llegaré una hora más temprano para compensar el tiempo, si usted lo estima conveniente.",
+ "Adjunto copia de la confirmación de la cita. Agradezco su comprensión y quedo atento a su aprobación."],
+ close:"Cordialmente,",name:"Luis Fernando Acosta",role:"Auxiliar de Contabilidad · Cédula 031-0478965-2",contact:"829-555-0173 · luis.acosta@correo.com"},
+
+{t:"permiso",h:"Marisol de la Cruz",hs:"Vendedora · Comercial Brisas del Este",place:"Santo Domingo Este, 15 de diciembre de 2026",
+ to:["Señores","Gerencia de Recursos Humanos","Comercial Brisas del Este"],subj:"Solicitud de permiso — Cinco días por mudanza",
+ greet:"Estimados señores:",
+ body:["Solicito un permiso de cinco días, del 5 al 9 de enero de 2027, con motivo de mi mudanza de vivienda, proceso que incluye la entrega del inmueble actual y la instalación de servicios en el nuevo hogar.",
+ "Durante mi ausencia, mi compañera de área atenderá a mis clientes habituales, a quienes dejaré informados con anticipación. Mis metas del mes quedarán encaminadas antes de mi salida para no afectar los resultados del departamento.",
+ "Regresaré a mis labores el lunes 12 de enero. Agradezco la atención a esta solicitud y quedo atenta a la respuesta de la gerencia."],
+ close:"Atentamente,",name:"Marisol de la Cruz",role:"Vendedora · Cédula 402-1124785-6",contact:"849-555-0131 · marisol.delacruz@correo.com"},
+
+{t:"permiso",h:"Anthony Rafael Cruz",hs:"Mensajero · Empresas del Litoral",place:"San Cristóbal, 14 de diciembre de 2026",
+ to:["Señor","Lic. Jorge Medina, Supervisor de Operaciones","Empresas del Litoral"],subj:"Solicitud de permiso — Asistencia a examen universitario",
+ greet:"Estimado licenciado Medina:",
+ body:["Por medio de la presente solicito permiso para ausentarme el miércoles 21 de enero de 2027, fecha en la que presentaré el examen final de mi carrera universitaria, requisito indispensable para completar mi pensum.",
+ "Coordiné con mi compañero de ruta para que cubra las entregas de ese día y dejaré los paquetes organizados por zona desde la tarde anterior, de manera que no se produzcan retrasos en el servicio.",
+ "Agradezco el apoyo que la empresa siempre ha brindado a mis estudios y me comprometo a entregar constancia de asistencia al examen al reincorporarme el día siguiente."],
+ close:"Cordialmente,",name:"Anthony Rafael Cruz",role:"Mensajero · Cédula 402-2254781-9",contact:"809-555-0182 · anthony.cruz@correo.com"},
+
+{t:"permiso",h:"Belkis Altagracia Núñez",hs:"Enfermera · Centro Médico Vida Plena",place:"San Cristóbal, 17 de diciembre de 2026",
+ to:["Señora","Dra. Carmen Vásquez, Directora Médica","Centro Médico Vida Plena"],subj:"Solicitud de permiso — Cuidado de familiar tras cirugía",
+ greet:"Estimada doctora Vásquez:",
+ body:["Me dirijo a usted para solicitar un permiso de diez días, del 22 de diciembre de 2026 al 2 de enero de 2027, para cuidar a mi madre, quien será sometida a una cirugía y requerirá asistencia permanente durante su recuperación inicial.",
+ "Ya conversé con dos compañeras del área de enfermería que están dispuestas a cubrir mis turnos, por lo que el servicio no quedará desatendido. Dejaré mis pacientes asignados con las notas de enfermería actualizadas.",
+ "Me reincorporaré el 3 de enero de 2027 y presentaré la constancia médica correspondiente. Agradezco profundamente su comprensión en este momento familiar."],
+ close:"Con gratitud,",name:"Belkis Altagracia Núñez",role:"Enfermera · Cédula 402-0745123-8",contact:"829-555-0144 · belkis.nunez@correo.com"},
+
+/* ---------------- AUTORIZACIÓN ---------------- */
+{t:"autorizacion",h:"José Ramón Castillo",hs:"Cédula 001-1245789-6 · Santo Domingo",place:"Santo Domingo, 17 de diciembre de 2026",
+ to:["Señores","Registro y Admisiones","Universidad del Caribe"],subj:"Autorización para retirar título universitario",
+ greet:"Estimados señores:",
+ body:["Yo, José Ramón Castillo, dominicano, mayor de edad, cédula de identidad y electoral número 001-1245789-6, autorizo a mi esposa, María Isabel Duarte, cédula número 001-1452367-8, a retirar en mi nombre el título de Licenciado en Administración de Empresas que me fue conferido por esa universidad.",
+ "Esta autorización obedece a que me encuentro laborando fuera de la ciudad y no puedo presentarme personalmente en el horario de entrega. Mi esposa presentará su cédula original y copia de la mía para los fines de verificación.",
+ "Agradezco las atenciones que puedan brindarle y dejo constancia de que la entrega realizada a su persona tendrá la misma validez que si me fuera entregado a mí directamente."],
+ close:"Atentamente,",name:"José Ramón Castillo",role:"Cédula 001-1245789-6",contact:"809-555-0126 · jose.castillo@correo.com"},
+
+{t:"autorizacion",h:"María Altagracia Santos",hs:"Cédula 402-0874512-3 · Santiago",place:"Santiago de los Caballeros, 16 de diciembre de 2026",
+ to:["Señores","Courier Express del Cibao","Sucursal Santiago"],subj:"Autorización para retirar paquete",
+ greet:"Estimados señores:",
+ body:["Yo, María Altagracia Santos, cédula de identidad y electoral número 402-0874512-3, autorizo a mi hermano, Pedro Santos, cédula número 031-0236547-1, a retirar el paquete a mi nombre con el número de rastreo CE-884120, contentivo de artículos personales comprados por internet.",
+ "Por motivos de trabajo no podré pasar por su sucursal en el plazo establecido. Mi hermano presentará su cédula original y copia de la mía, así como la factura de compra correspondiente.",
+ "Autorizo expresamente a su empresa a hacerle entrega del paquete, liberándola de toda responsabilidad una vez verificados los documentos indicados. Agradezco su colaboración."],
+ close:"Cordialmente,",name:"María Altagracia Santos",role:"Cédula 402-0874512-3",contact:"829-555-0155 · maria.santos@correo.com"},
+
+{t:"autorizacion",h:"Ramón Emilio Duarte",hs:"Cédula 047-0098745-2 · La Vega",place:"La Vega, 15 de diciembre de 2026",
+ to:["Señores","Dirección General de Impuestos Internos","Administración Local La Vega"],subj:"Autorización para trámite de placa de vehículo",
+ greet:"Estimados señores:",
+ body:["Yo, Ramón Emilio Duarte, cédula de identidad y electoral número 047-0098745-2, propietario del vehículo marca Toyota, modelo Corolla, año 2019, placa A-784512, autorizo a la señora Yessica María Peña, cédula número 047-0187452-6, a realizar en mi nombre el trámite de renovación de la placa y el marbete correspondientes.",
+ "La presente autorización incluye la presentación de documentos, el pago de los impuestos de lugar y el retiro de la placa renovada. La autorizada presentará su cédula original y copia de la mía y de la matrícula del vehículo.",
+ "Agradezco las facilidades que puedan ofrecerle para completar este trámite en el menor tiempo posible."],
+ close:"Atentamente,",name:"Ramón Emilio Duarte",role:"Cédula 047-0098745-2",contact:"809-555-0191 · ramon.duarte@correo.com"},
+
+{t:"autorizacion",h:"Francisca Elena Rojas",hs:"Cédula 001-0987456-4 · Santo Domingo",place:"Santo Domingo, 14 de diciembre de 2026",
+ to:["Señores","Laboratorio Clínico Central","Departamento de Entrega de Resultados"],subj:"Autorización para retirar resultados médicos",
+ greet:"Estimados señores:",
+ body:["Yo, Francisca Elena Rojas, cédula de identidad y electoral número 001-0987456-4, autorizo a mi hija, Carolina Rojas, cédula número 402-2014785-7, a retirar en mi nombre los resultados de los estudios de laboratorio realizados el 10 de diciembre de 2026.",
+ "Debido a mi condición de salud, me resulta difícil trasladarme hasta sus instalaciones. Mi hija presentará su cédula original, copia de la mía y el comprobante de pago de los estudios.",
+ "Autorizo la entrega de dichos resultados a su persona y agradezco la confidencialidad y el trato amable que siempre han caracterizado a su institución."],
+ close:"Con agradecimiento,",name:"Francisca Elena Rojas",role:"Cédula 001-0987456-4",contact:"849-555-0178 · francisca.rojas@correo.com"},
+
+{t:"autorizacion",h:"Víctor Manuel Peña",hs:"Propietario · Ferretería Peña Hermanos",place:"Higüey, 13 de diciembre de 2026",
+ to:["Señores","Distribuidora Horizonte, S.R.L.","Almacén de Despacho"],subj:"Autorización para retirar mercancía",
+ greet:"Estimados señores:",
+ body:["Yo, Víctor Manuel Peña, cédula de identidad y electoral número 028-0056321-9, propietario de Ferretería Peña Hermanos, autorizo al señor José Luis Cedeño, cédula número 028-0124785-4, empleado de nuestro negocio, a retirar la mercancía correspondiente a la orden de compra número 4521, ya pagada mediante transferencia bancaria.",
+ "El señor Cedeño se presentará con su cédula original, copia de la mía y copia de la orden de compra, y firmará el conduce de salida en representación de la ferretería.",
+ "Agradezco verificar la mercancía junto a él antes de la carga y quedo atento a cualquier confirmación que requieran por teléfono."],
+ close:"Atentamente,",name:"Víctor Manuel Peña",role:"Propietario · Cédula 028-0056321-9",contact:"809-555-0164 · victor.pena@correo.com"},
+
+/* ---------------- INVITACIÓN ---------------- */
+{t:"invitacion",h:"Familia Duarte Peña",hs:"Santo Domingo Este · República Dominicana",place:"Santo Domingo Este, 17 de diciembre de 2026",
+ to:["Señores","Carlos Méndez y familia"],subj:"Invitación a la boda de Laura Duarte y Miguel Peña",
+ greet:"Queridos Carlos y familia:",
+ body:["Con mucha alegría les invitamos a la boda de nuestra hija Laura Duarte con Miguel Peña, que se celebrará el sábado 14 de febrero de 2027 a las 5:00 de la tarde en el Salón Jardín del Este, avenida Charles de Gaulle, Santo Domingo Este.",
+ "Después de la ceremonia compartiremos una cena y una fiesta en el mismo lugar. Su presencia es muy importante para nosotros, porque han sido parte de la vida de Laura desde su niñez y queremos celebrar este momento junto a las personas que más queremos.",
+ "Les agradecemos confirmar su asistencia antes del 31 de enero de 2027 al teléfono indicado al pie de esta carta, para reservar sus lugares. El código de vestimenta es formal. ¡Les esperamos con los brazos abiertos!"],
+ close:"Con cariño,",name:"Roberto Duarte y Carmen Peña",role:"Padres de la novia",contact:"809-555-0143 · familia.duartepena@correo.com"},
+
+{t:"invitacion",h:"María Teresa Gómez",hs:"Cumpleaños 50 · Santiago de los Caballeros",place:"Santiago de los Caballeros, 16 de diciembre de 2026",
+ to:["Señora","Josefina Ramírez"],subj:"Invitación a mi cumpleaños número 50",
+ greet:"Querida Josefina:",
+ body:["Tengo el gusto de invitarte a celebrar conmigo mi cumpleaños número 50, el sábado 24 de enero de 2027 a partir de las 7:00 de la noche en mi residencia, calle Las Palmas número 18, sector Los Jardines, Santiago de los Caballeros.",
+ "Será una noche sencilla y alegre, con cena, música de los años que crecimos juntas y un brindis por la vida. No hace falta traer regalo; tu compañía y tu abrazo son el mejor obsequio para mí en esta fecha tan especial.",
+ "Por favor confírmame tu asistencia antes del 18 de enero para organizar los lugares y la cena. Puedes venir acompañada de tu esposo. ¡Espero verte esa noche y celebrar como se debe!"],
+ close:"Un abrazo fuerte,",name:"María Teresa Gómez",role:"Anfitriona",contact:"829-555-0129 · mariateresa.gomez@correo.com"},
+
+{t:"invitacion",h:"Familia Cabrera Núñez",hs:"Graduación · San Cristóbal",place:"San Cristóbal, 15 de diciembre de 2026",
+ to:["Señor","Lic. Ramón Cabrera"],subj:"Invitación a la graduación de Gabriela Cabrera",
+ greet:"Estimado tío Ramón:",
+ body:["Nos complace invitarle al acto de graduación de nuestra hija Gabriela Cabrera Núñez, quien recibirá su título de Licenciada en Educación el viernes 30 de enero de 2027 a las 10:00 de la mañana en el auditorio de la Universidad del Caribe, recinto San Cristóbal.",
+ "Al concluir la ceremonia, la familia ofrecerá un almuerzo de celebración en nuestra residencia, calle Duarte número 42, a partir de la 1:00 de la tarde. Gabriela desea compartir este logro con usted, que siempre la apoyó en sus estudios.",
+ "Le agradecemos confirmar su asistencia antes del 23 de enero, tanto al acto como al almuerzo, para gestionar su entrada y reservar su lugar. Será un honor contar con su presencia en este día tan importante."],
+ close:"Con aprecio,",name:"Luis Cabrera y Ana Núñez",role:"Padres de la graduada",contact:"849-555-0156 · familia.cabreranunez@correo.com"},
+
+{t:"invitacion",h:"Salón Belleza Aura",hs:"Inauguración · Santo Domingo Este",place:"Santo Domingo Este, 17 de diciembre de 2026",
+ to:["Señoras","Clientas y vecinas del sector"],subj:"Invitación a la inauguración de Salón Belleza Aura",
+ greet:"Estimadas clientas y vecinas:",
+ body:["Tenemos el placer de invitarles a la inauguración de Salón Belleza Aura, nuestro nuevo espacio de cuidado personal, el sábado 10 de enero de 2027 a las 4:00 de la tarde en la avenida San Vicente de Paúl número 215, Santo Domingo Este.",
+ "Durante la actividad ofreceremos evaluación capilar gratuita, demostraciones de peinados, descuentos de apertura en todos los servicios y un brindis para celebrar junto a ustedes el inicio de este proyecto hecho con mucho cariño.",
+ "La entrada es libre y pueden venir acompañadas. Las primeras veinte clientas recibirán un obsequio de bienvenida. ¡Les esperamos para celebrar juntas y conocer su nuevo salón!"],
+ close:"Cordialmente,",name:"Yasmin Herrera",role:"Propietaria · Salón Belleza Aura",contact:"809-555-0177 · salonbellezaaura@correo.com"},
+
+{t:"invitacion",h:"Rosa Elena Martínez",hs:"Cédula 001-1345789-2 · Santo Domingo",place:"Santo Domingo, 14 de diciembre de 2026",
+ to:["Señora","Elena Martínez, Madrid, España"],subj:"Invitación a visitarme en República Dominicana",
+ greet:"Querida hermana Elena:",
+ body:["Por medio de esta carta te invito formalmente a visitarme en República Dominicana durante tus vacaciones, del 1 al 21 de marzo de 2027. Durante tu estadía te hospedarás en mi residencia, calle El Conde número 128, Zona Colonial, Santo Domingo, sin costo alguno para ti.",
+ "Yo cubriré tu alojamiento y alimentación mientras estés en el país, y te acompañaré a conocer Santo Domingo, la playa de Boca Chica y la casa de nuestros padres en San Cristóbal. Serán tres semanas para compartir en familia después de tantos años.",
+ "Esta carta puede servirte como constancia de invitación y hospedaje para los trámites que necesites realizar. Confírmame las fechas de tu vuelo para esperarte en el aeropuerto. ¡Te espero con mucha alegría!"],
+ close:"Con todo mi cariño,",name:"Rosa Elena Martínez",role:"Cédula 001-1345789-2",contact:"829-555-0133 · rosaelena.martinez@correo.com"}
+];
+
+MODELS.forEach(function(m,i){
+  m.id = i;
+  m.design = DESIGNS[i];
+  m.layout = (i % 10) + 1;
+  m.palette = PALETTES[(i * 7 + Math.floor(i/5)) % PALETTES.length];
+  m.font = FONTS[m.layout - 1];
+  m.num = (i % 5) + 1;
+});
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function initials(name){
+  var clean = name.replace(/^(Ing\.|Dra\.|Dr\.|Lic\.|Prof\.|Arq\.)\s+/,"");
+  var parts = clean.split(/\s+/).filter(function(w){return w.length>1;});
+  return ((parts[0]||"C")[0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+}
+
+function letterHTML(m){
+  var p = m.palette;
+  var style = "--p:"+p[0]+";--a:"+p[1]+";--soft:"+p[2]+";--font:"+m.font;
+  var to = m.to.map(function(line,i){ return i===0 ? "<strong>"+esc(line)+"</strong>" : esc(line); }).join("<br>");
+  var body = m.body.map(function(par){ return "<p>"+esc(par)+"</p>"; }).join("");
+  return '<article class="letter l'+m.layout+'" style="'+style+'" aria-label="'+esc(TYPES[m.t].full)+' modelo '+esc(m.design)+'">'
+    + '<div class="sheet">'
+    +   '<header class="l-head"><div class="l-brand"><span class="l-mono">'+esc(initials(m.h))+'</span>'
+    +   '<div><strong>'+esc(m.h)+'</strong><small>'+esc(m.hs)+'</small></div></div>'
+    +   '<div class="l-type">'+esc(TYPES[m.t].full)+'</div></header>'
+    +   '<p class="l-place">'+esc(m.place)+'</p>'
+    +   '<div class="l-to">'+to+'</div>'
+    +   '<p class="l-subject"><span>Asunto:</span> '+esc(m.subj)+'</p>'
+    +   '<p class="l-greet">'+esc(m.greet)+'</p>'
+    +   '<div class="l-body">'+body+'</div>'
+    +   '<p class="l-close">'+esc(m.close)+'</p>'
+    +   '<div class="l-sign"><div class="line"></div><strong>'+esc(m.name)+'</strong><small>'+esc(m.role)+'<br>'+esc(m.contact)+'</small></div>'
+    + '</div></article>';
+}
+
+
+var filtroCarta="todos";
+function enlacePedirCarta(mod){return "../cartas/?tipo="+encodeURIComponent(mod.t)+"&modelo="+encodeURIComponent(mod.design);}
+function pintarChipsCartas(){
+  var defs=[{k:"todos",label:"Todas",n:MODELS.length}];
+  Object.keys(TYPES).forEach(function(k){defs.push({k:k,label:TYPES[k].label,n:MODELS.filter(function(x){return x.t===k;}).length});});
+  document.getElementById("chipsCartas").innerHTML=defs.map(function(d){
+    return '<button type="button" class="chip'+(filtroCarta===d.k?" activo":"")+'" data-tipo-carta="'+d.k+'">'+d.label+' <small>'+d.n+'</small></button>';
+  }).join("");
+  document.querySelectorAll("[data-tipo-carta]").forEach(function(b){b.addEventListener("click",function(){filtroCarta=b.getAttribute("data-tipo-carta");pintarCartas();});});
+}
+function pintarCartas(){
+  pintarChipsCartas();
+  var lista=MODELS.filter(function(x){return filtroCarta==="todos"||x.t===filtroCarta;});
+  document.getElementById("conteoCartas").textContent=lista.length+" modelos · Cualquier carta RD$200";
+  document.getElementById("rejillaCartas").innerHTML=lista.map(function(mod){
+    return '<article class="carta-card"><h2>'+esc(mod.design)+'</h2>'
+      +'<span class="etiqueta">'+esc(TYPES[mod.t].full)+' · <b>RD$200</b></span>'
+      +'<button class="carta-vista" type="button" data-ver-carta="'+mod.id+'" aria-label="Ver grande el modelo '+esc(mod.design)+'">'+letterHTML(mod)+'</button>'
+      +'<p class="toca">Toca la carta para verla grande</p>'
+      +'<div class="carta-acciones"><button class="btn-ver" type="button" data-ver-carta="'+mod.id+'">Ver grande</button>'
+      +'<a class="btn-pedir" href="'+enlacePedirCarta(mod)+'">Pedir esta carta</a></div></article>';
+  }).join("");
+  document.querySelectorAll("[data-ver-carta]").forEach(function(b){b.addEventListener("click",function(){abrirCarta(+b.getAttribute("data-ver-carta"));});});
+}
+function abrirCarta(id){
+  var mod=MODELS[id];
+  document.getElementById("grande-carta-titulo").textContent=mod.design+" · "+TYPES[mod.t].full+" · RD$200";
+  document.getElementById("grande-carta-lienzo").innerHTML=letterHTML(mod);
+  document.getElementById("grande-carta-pedido").href=enlacePedirCarta(mod);
+  document.getElementById("grande-carta").classList.add("abierta");
+  document.body.style.overflow="hidden";
+}
+function cerrarCarta(){document.getElementById("grande-carta").classList.remove("abierta");document.body.style.overflow="";}
+document.getElementById("grande-carta-cerrar").addEventListener("click",cerrarCarta);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")cerrarCarta();});
+
+/* ===== Pestañas Modelos CV / Modelos de cartas ===== */
+function mostrarTab(tab){
+  var esCartas=tab==="cartas";
+  document.getElementById("tab-cv").hidden=esCartas;
+  document.getElementById("tab-cartas").hidden=!esCartas;
+  document.getElementById("tab-btn-cv").classList.toggle("activo",!esCartas);
+  document.getElementById("tab-btn-cartas").classList.toggle("activo",esCartas);
+  document.getElementById("tituloPagina").textContent=esCartas?"Modelos de cartas":"Modelos de currículum";
+  document.getElementById("subtituloPagina").textContent=esCartas
+    ?"Elige tu modelo entre 35 diseños y te hacemos la carta con tus datos por RD$200, en una sola hoja, lista para imprimir o enviar."
+    :"Elige el diseño que más te guste y el color que prefieras. Lo hacemos con tus datos, en una sola hoja, listo para enviar a las empresas.";
+  document.title=(esCartas?"Modelos de cartas RD$200":"Modelos de currículum")+" | El Asistente Digital";
+  if(esCartas&&!document.getElementById("rejillaCartas").innerHTML)pintarCartas();
+}
+document.getElementById("tab-btn-cv").addEventListener("click",function(){mostrarTab("cv");});
+document.getElementById("tab-btn-cartas").addEventListener("click",function(){mostrarTab("cartas");});
+(function(){
+  var q=new URLSearchParams(location.search);
+  var tipo=q.get("tipo");
+  if(tipo&&TYPES[tipo])filtroCarta=tipo;
+  if(q.get("tab")==="cartas"||location.hash==="#cartas")mostrarTab("cartas");
+})();
 </script>
 </body>
 </html>
